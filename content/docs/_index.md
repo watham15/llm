@@ -1,3 +1,6 @@
 ---
 title: Documentation
+
+url: "/docs/"
+
 ---

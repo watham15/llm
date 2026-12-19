@@ -1,296 +1,34 @@
-<!DOCTYPE html>
-<html lang="en" dir="ltr"
-    data-theme="ayu-auto"
-    data-layout="centered">
-
-<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
-  
-  <meta name="generator" content="Hugo 0.168.0">
-  <meta name="generator-theme" content="Book Theme: https://github.com/alex-shpak/hugo-book">
-
-
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Multi-Head Attention In the previous lecture, we worked through the computation of a single self-attention mechanism. Given an input sequence, we projected the embeddings into query, key and value vectors, calculated the attention weights and obtained a contextualized representation for each token.
+<!doctype html><html lang=en dir=ltr data-theme=ayu-auto data-layout=centered><head><meta name=generator content="Hugo 0.168.0"><meta name=generator-theme content="Book Theme: https://github.com/alex-shpak/hugo-book"><meta charset=UTF-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=description content="Multi-Head Attention In the previous lecture, we worked through the computation of a single self-attention mechanism. Given an input sequence, we projected the embeddings into query, key and value vectors, calculated the attention weights and obtained a contextualized representation for each token.
 There is, however, no particular reason why we should restrict ourselves to just one set of query, key and value projections.
 Why Multiple Attention Heads? Consider the sentence:
-">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
-<meta name="color-scheme" content="light dark">
-<meta name="format-detection" content="telephone=no"><meta property="og:url" content="http://localhost:1313/week-01/04-multi-head-attention/">
-	<meta property="og:site_name" content="The LLM Book">
-	<meta property="og:title" content="L4 — Multi-Head Attention">
-	<meta property="og:description" content="Multi-Head Attention In the previous lecture, we worked through the computation of a single self-attention mechanism. Given an input sequence, we projected the embeddings into query, key and value vectors, calculated the attention weights and obtained a contextualized representation for each token.
+"><meta name=theme-color media="(prefers-color-scheme: light)" content="#ffffff"><meta name=theme-color media="(prefers-color-scheme: dark)" content="#2e3440"><meta name=color-scheme content="light dark"><meta name=format-detection content="telephone=no"><meta property="og:url" content="https://llm.wathsachi.com/week-01/04-multi-head-attention/"><meta property="og:site_name" content="The LLM Book"><meta property="og:title" content="L4 — Multi-Head Attention"><meta property="og:description" content="Multi-Head Attention In the previous lecture, we worked through the computation of a single self-attention mechanism. Given an input sequence, we projected the embeddings into query, key and value vectors, calculated the attention weights and obtained a contextualized representation for each token.
 There is, however, no particular reason why we should restrict ourselves to just one set of query, key and value projections.
-Why Multiple Attention Heads? Consider the sentence:">
-	<meta property="og:locale" content="en">
-	<meta property="og:type" content="article">
-		<meta property="article:section" content="docs">
-
-
-	<meta itemprop="name" content="L4 — Multi-Head Attention">
-	<meta itemprop="description" content="Multi-Head Attention In the previous lecture, we worked through the computation of a single self-attention mechanism. Given an input sequence, we projected the embeddings into query, key and value vectors, calculated the attention weights and obtained a contextualized representation for each token.
+Why Multiple Attention Heads? Consider the sentence:"><meta property="og:locale" content="en"><meta property="og:type" content="article"><meta property="article:section" content="docs"><meta itemprop=name content="L4 — Multi-Head Attention"><meta itemprop=description content="Multi-Head Attention In the previous lecture, we worked through the computation of a single self-attention mechanism. Given an input sequence, we projected the embeddings into query, key and value vectors, calculated the attention weights and obtained a contextualized representation for each token.
 There is, however, no particular reason why we should restrict ourselves to just one set of query, key and value projections.
-Why Multiple Attention Heads? Consider the sentence:">
-	<meta itemprop="wordCount" content="2147">
-
-<title>L4 — Multi-Head Attention • The LLM Book</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.png" sizes="any">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
-<link rel="manifest" href="/manifest.json">
-<link rel="canonical" href="http://localhost:1313/week-01/04-multi-head-attention/">
-<link rel="stylesheet" href="/book.min.3356af1ce034044d429a7f733159991ae643dd20f838cbc39b7e36f1bd2fcb2e.css" integrity="sha256-M1avHOA0BE1Cmn9zMVmZGuZD3SD4OMvDm3428b0vyy4=" crossorigin="anonymous">
-
-
-<script type="module" src="/en.search.min.df1a4f8a779d77803b0e9dde1556bd027c29c28e39a185c1a86c309335582535.js" integrity="sha256-3xpPinedd4A7Dp3eFVa9Anwpwo45oYXBqGwwkzVYJTU=" crossorigin="anonymous"></script>
-  
-</head>
-
-<body dir="ltr" class="book-kind-page book-type-docs">
-  <div class="book-container flex">
-    
-<aside class="book-menu" aria-label="Menu">
-  <div class="book-menu-content">
-    
-  <nav>
-<div class="book-brand">
-  <a class="flex align-center" href="/"><span>The LLM Book</span>
-  </a>
-</div>
-
-<div class="book-search hidden">
-  <input id="book-search-input" type="text" role="searchbox" enterkeyhint="search"
-    placeholder="Search"
-    aria-label="Search"
-    maxlength="64" />
-  <div class="book-search-spinner hidden"></div>
-  <ul id="book-search-results" aria-live="polite"></ul>
-</div>
-<script>document.querySelector(".book-search").classList.remove("hidden")</script>
-
-
-
-
-
-
-
-
-
-
-
-  
-  <ul>
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <input type="checkbox" id="section-e27928996df0d46cf2d7dbdbe2e0debc" class="toggle" checked />
-    <label for="section-e27928996df0d46cf2d7dbdbe2e0debc" class="flex">
-      <a href="/docs/week-01/" class="">
-        Week 1</a>
-      <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"></use></svg>
-    </label>
-  
-
-          
-  <ul>
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/week-01/01-introduction/" class="">
-      L1 — Introduction to Transformers</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/week-01/02-transformer-architecture/" class="">
-      L2 — Attention Is All You Need</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/week-01/03-self-attention/" class="">
-      L3 — Self-Attention</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/week-01/04-multi-head-attention/" class="active">
-      L4 — Multi-Head Attention</a>
-  
-
-        </li>
-      
-    
-      
-        <li>
-          
-  
-  
-
-  
-    <a href="/week-01/05-encoder-parameters/" class="">
-      Counting Encoder Parameters</a>
-  
-
-        </li>
-      
-    
-  </ul>
-
-        </li>
-      
-    
-  </ul>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-</nav>
-
-
-
-
-  <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
-
-
-
-  </div>
-</aside>
- 
-
-    <header class="book-header hidden">
-      
-  <div class="flex align-center justify-between gap">
-  <input type="checkbox" class="toggle" id="menu-control" />
-  <label for="menu-control" aria-label="Menu">
-    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#menu"></use></svg>
-  </label>
-
-  <div class="book-brand">
-  <a class="flex align-center" href="/"><span>The LLM Book</span>
-  </a>
-</div>
-
-
-  
-  <input type="checkbox" class="toggle" id="toc-control" />
-  <label for="toc-control" aria-label="Table of Contents">
-    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#toc"></use></svg>
-  </label>
-  
-</div>
-
- 
-    </header>
-
-    <main class="book-page">
-      
-      
-  
-
-      
-  <article class="markdown book-article"><h1 id="multi-head-attention">Multi-Head Attention<a class="anchor" href="#multi-head-attention" aria-label="Link"></a></h1>
-<p>In the previous lecture, we worked through the computation of a single self-attention mechanism. Given an input sequence, we projected the embeddings into query, key and value vectors, calculated the attention weights and obtained a contextualized representation for each token.</p>
-<p>There is, however, no particular reason why we should restrict ourselves to just one set of query, key and value projections.</p>
-<h2 id="why-multiple-attention-heads">Why Multiple Attention Heads?<a class="anchor" href="#why-multiple-attention-heads" aria-label="Link"></a></h2>
-<p>Consider the sentence:</p>
-<blockquote class=''>
-<p>The animal didn&rsquo;t cross the street because it was too tired.</p>
-</blockquote><p>While constructing a representation for the word <em>it</em>, there are several relationships that could be useful.</p>
-<ul>
-<li>Its relationship with <em>animal</em>, which tells us what the pronoun refers to.</li>
-<li>Its relationship with <em>was</em>, which provides grammatical information.</li>
-<li>Its relationship with <em>tired</em>, which describes the state of the animal.</li>
-</ul>
-<p>A single attention head produces one distribution of attention weights for a given query. Although it can attend to multiple tokens, it uses the same distribution to combine information across all dimensions of the value vectors.</p>
-<p>What if we had multiple attention mechanisms, each learning its own projections and attending to the sequence differently?</p>
-<p>This is the idea behind multi-head attention.</p>
-<p>An analogy can be drawn with convolutional neural networks. Different convolutional filters learn to extract different features from the same input. Similarly, different attention heads can learn different ways of gathering information from the same sequence.</p>
-<p>We do not explicitly assign grammatical or semantic tasks to individual heads. Whatever specialization occurs is learned during training, and not every head necessarily has an easily interpretable purpose.</p>
-<h2 id="independent-query-key-and-value-projections">Independent Query, Key and Value Projections<a class="anchor" href="#independent-query-key-and-value-projections" aria-label="Link"></a></h2>
-<p>Suppose we have a total of (H) attention heads.</p>
-<p>Each head has its own set of trainable weight matrices.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mtext>Head</mtext><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>:</mo><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mtext>Head</mtext><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>:</mo><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mtext>  </mtext><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mtext>Head</mtext><mi>H</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>:</mo><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+Why Multiple Attention Heads? Consider the sentence:"><meta itemprop=wordCount content="2147"><title>L4 — Multi-Head Attention • The LLM Book</title><link rel=icon href=/favicon.svg type=image/svg+xml><link rel=icon href=/favicon.png sizes=any><link rel=apple-touch-icon href=/apple-touch-icon.png><link rel=manifest href=/manifest.json><link rel=canonical href=https://llm.wathsachi.com/week-01/04-multi-head-attention/><link rel=stylesheet href=/book.min.3356af1ce034044d429a7f733159991ae643dd20f838cbc39b7e36f1bd2fcb2e.css integrity="sha256-M1avHOA0BE1Cmn9zMVmZGuZD3SD4OMvDm3428b0vyy4=" crossorigin=anonymous><script type=module src=/en.search.min.c1a051b5d14402433812d7de0290961d526e8431b2b2e737080bd65d13c2646f.js integrity="sha256-waBRtdFEAkM4EtfeApCWHVJuhDGysuc3CAvWXRPCZG8=" crossorigin=anonymous></script></head><body dir=ltr class="book-kind-page book-type-docs"><div class="book-container flex"><aside class=book-menu aria-label=Menu><div class=book-menu-content><nav><div class=book-brand><a class="flex align-center" href=/><span>The LLM Book</span></a></div><div class="book-search hidden"><input id=book-search-input type=text role=searchbox enterkeyhint=search placeholder=Search aria-label=Search maxlength=64><div class="book-search-spinner hidden"></div><ul id=book-search-results aria-live=polite></ul></div><script>document.querySelector(".book-search").classList.remove("hidden")</script><ul><li><input type=checkbox id=section-e27928996df0d46cf2d7dbdbe2e0debc class=toggle checked>
+<label for=section-e27928996df0d46cf2d7dbdbe2e0debc class=flex><a href=/week-01/>Week 1</a>
+<svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"/></svg></label><ul><li><a href=/week-01/01-introduction/>L1 — Introduction to Transformers</a></li><li><a href=/week-01/02-transformer-architecture/>L2 — Attention Is All You Need</a></li><li><a href=/week-01/03-self-attention/>L3 — Self-Attention</a></li><li><a href=/week-01/04-multi-head-attention/ class=active>L4 — Multi-Head Attention</a></li><li><a href=/week-01/05-encoder-parameters/>Counting Encoder Parameters</a></li></ul></li></ul></nav><script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script></div></aside><header class="book-header hidden"><div class="flex align-center justify-between gap"><input type=checkbox class=toggle id=menu-control>
+<label for=menu-control aria-label=Menu><svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#menu"/></svg></label><div class=book-brand><a class="flex align-center" href=/><span>The LLM Book</span></a></div><input type=checkbox class=toggle id=toc-control>
+<label for=toc-control aria-label="Table of Contents"><svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#toc"/></svg></label></div></header><main class=book-page><article class="markdown book-article"><h1 id=multi-head-attention>Multi-Head Attention<a class=anchor href=#multi-head-attention aria-label=Link></a></h1><p>In the previous lecture, we worked through the computation of a single self-attention mechanism. Given an input sequence, we projected the embeddings into query, key and value vectors, calculated the attention weights and obtained a contextualized representation for each token.</p><p>There is, however, no particular reason why we should restrict ourselves to just one set of query, key and value projections.</p><h2 id=why-multiple-attention-heads>Why Multiple Attention Heads?<a class=anchor href=#why-multiple-attention-heads aria-label=Link></a></h2><p>Consider the sentence:</p><blockquote><p>The animal didn&rsquo;t cross the street because it was too tired.</p></blockquote><p>While constructing a representation for the word <em>it</em>, there are several relationships that could be useful.</p><ul><li>Its relationship with <em>animal</em>, which tells us what the pronoun refers to.</li><li>Its relationship with <em>was</em>, which provides grammatical information.</li><li>Its relationship with <em>tired</em>, which describes the state of the animal.</li></ul><p>A single attention head produces one distribution of attention weights for a given query. Although it can attend to multiple tokens, it uses the same distribution to combine information across all dimensions of the value vectors.</p><p>What if we had multiple attention mechanisms, each learning its own projections and attending to the sequence differently?</p><p>This is the idea behind multi-head attention.</p><p>An analogy can be drawn with convolutional neural networks. Different convolutional filters learn to extract different features from the same input. Similarly, different attention heads can learn different ways of gathering information from the same sequence.</p><p>We do not explicitly assign grammatical or semantic tasks to individual heads. Whatever specialization occurs is learned during training, and not every head necessarily has an easily interpretable purpose.</p><h2 id=independent-query-key-and-value-projections>Independent Query, Key and Value Projections<a class=anchor href=#independent-query-key-and-value-projections aria-label=Link></a></h2><p>Suppose we have a total of (H) attention heads.</p><p>Each head has its own set of trainable weight matrices.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mtext>Head</mtext><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>:</mo><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mtext>Head</mtext><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>:</mo><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mtext>  </mtext><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mtext>Head</mtext><mi>H</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>:</mo><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 \text{Head}_1 &amp;: W_Q^{(1)}, W_K^{(1)}, W_V^{(1)} \\[8pt]
 \text{Head}_2 &amp;: W_Q^{(2)}, W_K^{(2)}, W_V^{(2)} \\[8pt]
 &amp;\;\vdots \\[8pt]
 \text{Head}_H &amp;: W_Q^{(H)}, W_K^{(H)}, W_V^{(H)}
 \end{aligned}
-</annotation></semantics></math></span><link rel="stylesheet" href="/katex/katex.min.css" />
-<p>Although every head receives the same input matrix, the projections can be different because the weight matrices are different.</p>
-<p>For the head at index (i):</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>Q</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>K</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>V</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><link rel=stylesheet href=/katex/katex.min.css><p>Although every head receives the same input matrix, the projections can be different because the weight matrices are different.</p><p>For the head at index (i):</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>Q</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>K</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>V</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 Q_i &amp;= XW_Q^{(i)} \\[8pt]
 K_i &amp;= XW_K^{(i)} \\[8pt]
 V_i &amp;= XW_V^{(i)}
 \end{aligned}
-</annotation></semantics></math></span>
-<p>Each head then performs scaled dot-product attention independently.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Z</mi><mi>i</mi></msub><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><msub><mi>Q</mi><mi>i</mi></msub><msubsup><mi>K</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo fence="true">)</mo></mrow><msub><mi>V</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Each head then performs scaled dot-product attention independently.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Z</mi><mi>i</mi></msub><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><msub><mi>Q</mi><mi>i</mi></msub><msubsup><mi>K</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo fence="true">)</mo></mrow><msub><mi>V</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
 Z_i =
 \operatorname{softmax}
 \left(
 \frac{Q_iK_i^\top}{\sqrt{d_k}}
 \right)V_i
-</annotation></semantics></math></span>
-<p>Since the projection matrices are different, the heads can produce different attention matrices and consequently different contextual representations.</p>
-<h2 id="dimensions-of-an-attention-head">Dimensions of an Attention Head<a class="anchor" href="#dimensions-of-an-attention-head" aria-label="Link"></a></h2>
-<p>The original Transformer uses an embedding dimension of 512 and eight attention heads.</p>
-<p>Rather than giving every head a dimension of 512, the model dimension is divided equally among the heads.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>d</mi><mtext>model</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>512</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>H</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>8</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>d</mi><mi>k</mi></msub><mo>=</mo><msub><mi>d</mi><mi>v</mi></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><msub><mi>d</mi><mtext>model</mtext></msub><mi>H</mi></mfrac><mo>=</mo><mfrac><mn>512</mn><mn>8</mn></mfrac><mo>=</mo><mn>64</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Since the projection matrices are different, the heads can produce different attention matrices and consequently different contextual representations.</p><h2 id=dimensions-of-an-attention-head>Dimensions of an Attention Head<a class=anchor href=#dimensions-of-an-attention-head aria-label=Link></a></h2><p>The original Transformer uses an embedding dimension of 512 and eight attention heads.</p><p>Rather than giving every head a dimension of 512, the model dimension is divided equally among the heads.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>d</mi><mtext>model</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>512</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>H</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>8</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>d</mi><mi>k</mi></msub><mo>=</mo><msub><mi>d</mi><mi>v</mi></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><msub><mi>d</mi><mtext>model</mtext></msub><mi>H</mi></mfrac><mo>=</mo><mfrac><mn>512</mn><mn>8</mn></mfrac><mo>=</mo><mn>64</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 d_{\text{model}} &amp;= 512 \\[8pt]
 H &amp;= 8 \\[8pt]
@@ -299,49 +37,29 @@ d_k=d_v
 =\frac{512}{8}
 =64
 \end{aligned}
-</annotation></semantics></math></span>
-<p>The weight matrices for each head therefore have dimensions:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>512</mn><mo>×</mo><mn>64</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The weight matrices for each head therefore have dimensions:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>512</mn><mo>×</mo><mn>64</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
 W_Q^{(i)},W_K^{(i)},W_V^{(i)}
 \in\mathbb{R}^{512\times64}
-</annotation></semantics></math></span>
-<p>For an input sequence of length (T):</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mn>512</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>For an input sequence of length (T):</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mn>512</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
 X\in\mathbb{R}^{T\times512}
-</annotation></semantics></math></span>
-<p>The corresponding projected matrices are:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Q</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>K</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>V</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mn>64</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The corresponding projected matrices are:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Q</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>K</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>V</mi><mi>i</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mn>64</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
 Q_i,K_i,V_i\in\mathbb{R}^{T\times64}
-</annotation></semantics></math></span>
-<p>The attention computation within each head becomes:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>Q</mi><mi>i</mi></msub><msubsup><mi>K</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mi>T</mi></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>A</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mi>T</mi></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>Z</mi><mi>i</mi></msub><mo>=</mo><msub><mi>A</mi><mi>i</mi></msub><msub><mi>V</mi><mi>i</mi></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mn>64</mn></mrow></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The attention computation within each head becomes:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>Q</mi><mi>i</mi></msub><msubsup><mi>K</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mi>T</mi></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>A</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mi>T</mi></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>Z</mi><mi>i</mi></msub><mo>=</mo><msub><mi>A</mi><mi>i</mi></msub><msub><mi>V</mi><mi>i</mi></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mn>64</mn></mrow></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 Q_iK_i^\top &amp;\in\mathbb{R}^{T\times T} \\[8pt]
 A_i &amp;\in\mathbb{R}^{T\times T} \\[8pt]
 Z_i=A_iV_i &amp;\in\mathbb{R}^{T\times64}
 \end{aligned}
-</annotation></semantics></math></span>
-<p>Each head produces a representation of dimension 64 for every token.</p>
-<p>One thing to note is that we divide the embedding dimension, not the sequence length. All eight heads have access to the entire input sequence.</p>
-<h2 id="concatenating-the-attention-heads">Concatenating the Attention Heads<a class="anchor" href="#concatenating-the-attention-heads" aria-label="Link"></a></h2>
-<p>Once all heads have completed their attention computation, their outputs need to be combined.</p>
-<p>This is done by concatenating the output representations along the feature dimension.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Z</mi><mtext>concat</mtext></msub><mo>=</mo><mi mathvariant="normal">Concat</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>Z</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>Z</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>Z</mi><mi>H</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Each head produces a representation of dimension 64 for every token.</p><p>One thing to note is that we divide the embedding dimension, not the sequence length. All eight heads have access to the entire input sequence.</p><h2 id=concatenating-the-attention-heads>Concatenating the Attention Heads<a class=anchor href=#concatenating-the-attention-heads aria-label=Link></a></h2><p>Once all heads have completed their attention computation, their outputs need to be combined.</p><p>This is done by concatenating the output representations along the feature dimension.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Z</mi><mtext>concat</mtext></msub><mo>=</mo><mi mathvariant="normal">Concat</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>Z</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>Z</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>Z</mi><mi>H</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
 Z_{\text{concat}} =
 \operatorname{Concat}(Z_1,Z_2,\ldots,Z_H)
-</annotation></semantics></math></span>
-<p>For eight heads, each producing 64 features per token:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>Z</mi><mtext>concat</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mo stretchy="false">(</mo><mn>8</mn><mo>×</mo><mn>64</mn><mo stretchy="false">)</mo></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mn>512</mn></mrow></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>For eight heads, each producing 64 features per token:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>Z</mi><mtext>concat</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mo stretchy="false">(</mo><mn>8</mn><mo>×</mo><mn>64</mn><mo stretchy="false">)</mo></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mn>512</mn></mrow></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 Z_{\text{concat}}
 &amp;\in\mathbb{R}^{T\times(8\times64)} \\[8pt]
 &amp;\in\mathbb{R}^{T\times512}
 \end{aligned}
-</annotation></semantics></math></span>
-<p>We have effectively recovered the original model dimension.</p>
-<h3 id="example">Example<a class="anchor" href="#example" aria-label="Link"></a></h3>
-<p>Suppose we have two tokens and two attention heads, with each head producing a two-dimensional representation.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Z</mi><mn>1</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>5</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>6</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mspace width="2em"/><msub><mi>Z</mi><mn>2</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>4</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>7</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>8</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>We have effectively recovered the original model dimension.</p><h3 id=example>Example<a class=anchor href=#example aria-label=Link></a></h3><p>Suppose we have two tokens and two attention heads, with each head producing a two-dimensional representation.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Z</mi><mn>1</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>5</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>6</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mspace width="2em"/><msub><mi>Z</mi><mn>2</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>4</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>7</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>8</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
 Z_1 =
 \begin{bmatrix}
 1&amp;2\\
@@ -353,39 +71,22 @@ Z_2 =
 3&amp;4\\
 7&amp;8
 \end{bmatrix}
-</annotation></semantics></math></span>
-<p>Concatenating them gives:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Z</mi><mtext>concat</mtext></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>4</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>5</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>6</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>7</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>8</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Concatenating them gives:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Z</mi><mtext>concat</mtext></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>4</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>5</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>6</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>7</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>8</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
 Z_{\text{concat}}=
 \begin{bmatrix}
 1&amp;2&amp;3&amp;4\\
 5&amp;6&amp;7&amp;8
 \end{bmatrix}
-</annotation></semantics></math></span>
-<p>Notice that concatenation increases the number of columns but leaves the number of rows unchanged.</p>
-<p>We still have two tokens, but each token now contains features collected by both attention heads.</p>
-<h2 id="output-projection">Output Projection<a class="anchor" href="#output-projection" aria-label="Link"></a></h2>
-<p>Simply concatenating the heads would leave their individual representations next to each other without allowing their features to interact.</p>
-<p>We therefore introduce another trainable matrix, known as the output projection matrix.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>W</mi><mi>O</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>H</mi><msub><mi>d</mi><mi>v</mi></msub><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Notice that concatenation increases the number of columns but leaves the number of rows unchanged.</p><p>We still have two tokens, but each token now contains features collected by both attention heads.</p><h2 id=output-projection>Output Projection<a class=anchor href=#output-projection aria-label=Link></a></h2><p>Simply concatenating the heads would leave their individual representations next to each other without allowing their features to interact.</p><p>We therefore introduce another trainable matrix, known as the output projection matrix.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>W</mi><mi>O</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>H</mi><msub><mi>d</mi><mi>v</mi></msub><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
 W_O\in\mathbb{R}^{Hd_v\times d_{\text{model}}}
-</annotation></semantics></math></span>
-<p>The concatenated representation is multiplied by this matrix.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Z</mi><mo>=</mo><msub><mi>Z</mi><mtext>concat</mtext></msub><msub><mi>W</mi><mi>O</mi></msub></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The concatenated representation is multiplied by this matrix.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Z</mi><mo>=</mo><msub><mi>Z</mi><mtext>concat</mtext></msub><msub><mi>W</mi><mi>O</mi></msub></mrow><annotation encoding="application/x-tex">
 Z=Z_{\text{concat}}W_O
-</annotation></semantics></math></span>
-<p>For the original Transformer:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><munder><msub><mi>Z</mi><mtext>concat</mtext></msub><mo stretchy="true">⏟</mo></munder><mrow><mi>T</mi><mo>×</mo><mn>512</mn></mrow></munder><munder><munder><msub><mi>W</mi><mi>O</mi></msub><mo stretchy="true">⏟</mo></munder><mrow><mn>512</mn><mo>×</mo><mn>512</mn></mrow></munder><mo>=</mo><munder><munder><mi>Z</mi><mo stretchy="true">⏟</mo></munder><mrow><mi>T</mi><mo>×</mo><mn>512</mn></mrow></munder></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>For the original Transformer:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><munder><msub><mi>Z</mi><mtext>concat</mtext></msub><mo stretchy="true">⏟</mo></munder><mrow><mi>T</mi><mo>×</mo><mn>512</mn></mrow></munder><munder><munder><msub><mi>W</mi><mi>O</mi></msub><mo stretchy="true">⏟</mo></munder><mrow><mn>512</mn><mo>×</mo><mn>512</mn></mrow></munder><mo>=</mo><munder><munder><mi>Z</mi><mo stretchy="true">⏟</mo></munder><mrow><mi>T</mi><mo>×</mo><mn>512</mn></mrow></munder></mrow><annotation encoding="application/x-tex">
 \underbrace{Z_{\text{concat}}}_{T\times512}
 \underbrace{W_O}_{512\times512}
 =
 \underbrace{Z}_{T\times512}
-</annotation></semantics></math></span>
-<p>The output projection allows information obtained by different heads to be mixed together.</p>
-<p>It is worth distinguishing the output projection from the value projection. The value projection operates before attention is computed, whereas the output projection operates after the attention heads have been combined.</p>
-<h2 id="the-multi-head-attention-equation">The Multi-Head Attention Equation<a class="anchor" href="#the-multi-head-attention-equation" aria-label="Link"></a></h2>
-<p>Putting everything together, we obtain:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mrow><mi mathvariant="normal">head</mi><mo>⁡</mo></mrow><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi mathvariant="normal">Attention</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><mi>X</mi><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><mi>X</mi><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">MHA</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi mathvariant="normal">Concat</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mrow><mi mathvariant="normal">head</mi><mo>⁡</mo></mrow><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mrow><mi mathvariant="normal">head</mi><mo>⁡</mo></mrow><mi>H</mi></msub><mo stretchy="false">)</mo><msub><mi>W</mi><mi>O</mi></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The output projection allows information obtained by different heads to be mixed together.</p><p>It is worth distinguishing the output projection from the value projection. The value projection operates before attention is computed, whereas the output projection operates after the attention heads have been combined.</p><h2 id=the-multi-head-attention-equation>The Multi-Head Attention Equation<a class=anchor href=#the-multi-head-attention-equation aria-label=Link></a></h2><p>Putting everything together, we obtain:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mrow><mi mathvariant="normal">head</mi><mo>⁡</mo></mrow><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi mathvariant="normal">Attention</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><msubsup><mi>W</mi><mi>Q</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><mi>X</mi><msubsup><mi>W</mi><mi>K</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo separator="true">,</mo><mi>X</mi><msubsup><mi>W</mi><mi>V</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">MHA</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi mathvariant="normal">Concat</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mrow><mi mathvariant="normal">head</mi><mo>⁡</mo></mrow><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mrow><mi mathvariant="normal">head</mi><mo>⁡</mo></mrow><mi>H</mi></msub><mo stretchy="false">)</mo><msub><mi>W</mi><mi>O</mi></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 \operatorname{head}_i
 &amp;=
@@ -397,104 +98,14 @@ Z=Z_{\text{concat}}W_O
 \operatorname{Concat}
 (\operatorname{head}_1,\ldots,\operatorname{head}_H)W_O
 \end{aligned}
-</annotation></semantics></math></span>
-<p>Where:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">Attention</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>Q</mi><mo separator="true">,</mo><mi>K</mi><mo separator="true">,</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo fence="true">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Where:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">Attention</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>Q</mi><mo separator="true">,</mo><mi>K</mi><mo separator="true">,</mo><mi>V</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo fence="true">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">
 \operatorname{Attention}(Q,K,V)
 =
 \operatorname{softmax}
 \left(
 \frac{QK^\top}{\sqrt{d_k}}
 \right)V
-</annotation></semantics></math></span>
-<p>For a sequence of ten tokens in the original Transformer, the dimensions throughout the computation would be:</p>
-<table>
-	<thead>
-			<tr>
-					<th>Representation</th>
-					<th>Dimensions</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>Input</td>
-					<td>10 × 512</td>
-			</tr>
-			<tr>
-					<td>Query per head</td>
-					<td>10 × 64</td>
-			</tr>
-			<tr>
-					<td>Key per head</td>
-					<td>10 × 64</td>
-			</tr>
-			<tr>
-					<td>Value per head</td>
-					<td>10 × 64</td>
-			</tr>
-			<tr>
-					<td>Attention matrix per head</td>
-					<td>10 × 10</td>
-			</tr>
-			<tr>
-					<td>Output per head</td>
-					<td>10 × 64</td>
-			</tr>
-			<tr>
-					<td>Concatenated output</td>
-					<td>10 × 512</td>
-			</tr>
-			<tr>
-					<td>Output projection weights</td>
-					<td>512 × 512</td>
-			</tr>
-			<tr>
-					<td>Final output</td>
-					<td>10 × 512</td>
-			</tr>
-	</tbody>
-</table>
-<h2 id="does-increasing-the-number-of-heads-increase-parameters">Does Increasing the Number of Heads Increase Parameters?<a class="anchor" href="#does-increasing-the-number-of-heads-increase-parameters" aria-label="Link"></a></h2>
-<p>Not necessarily. This is something that can be slightly confusing when first looking at multi-head attention.</p>
-<p>Suppose we keep the model dimension fixed at 512.</p>
-<table>
-	<thead>
-			<tr>
-					<th style="text-align: right">Number of heads</th>
-					<th style="text-align: right">Dimension per head</th>
-					<th style="text-align: right">Combined dimension</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td style="text-align: right">1</td>
-					<td style="text-align: right">512</td>
-					<td style="text-align: right">512</td>
-			</tr>
-			<tr>
-					<td style="text-align: right">2</td>
-					<td style="text-align: right">256</td>
-					<td style="text-align: right">512</td>
-			</tr>
-			<tr>
-					<td style="text-align: right">4</td>
-					<td style="text-align: right">128</td>
-					<td style="text-align: right">512</td>
-			</tr>
-			<tr>
-					<td style="text-align: right">8</td>
-					<td style="text-align: right">64</td>
-					<td style="text-align: right">512</td>
-			</tr>
-			<tr>
-					<td style="text-align: right">16</td>
-					<td style="text-align: right">32</td>
-					<td style="text-align: right">512</td>
-			</tr>
-	</tbody>
-</table>
-<p>The total number of query projection weights across all heads is:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mi>Q</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>H</mi><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>k</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>H</mi><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub><mo>×</mo><mfrac><msub><mi>d</mi><mtext>model</mtext></msub><mi>H</mi></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msubsup><mi>d</mi><mtext>model</mtext><mn>2</mn></msubsup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>For a sequence of ten tokens in the original Transformer, the dimensions throughout the computation would be:</p><table><thead><tr><th>Representation</th><th>Dimensions</th></tr></thead><tbody><tr><td>Input</td><td>10 × 512</td></tr><tr><td>Query per head</td><td>10 × 64</td></tr><tr><td>Key per head</td><td>10 × 64</td></tr><tr><td>Value per head</td><td>10 × 64</td></tr><tr><td>Attention matrix per head</td><td>10 × 10</td></tr><tr><td>Output per head</td><td>10 × 64</td></tr><tr><td>Concatenated output</td><td>10 × 512</td></tr><tr><td>Output projection weights</td><td>512 × 512</td></tr><tr><td>Final output</td><td>10 × 512</td></tr></tbody></table><h2 id=does-increasing-the-number-of-heads-increase-parameters>Does Increasing the Number of Heads Increase Parameters?<a class=anchor href=#does-increasing-the-number-of-heads-increase-parameters aria-label=Link></a></h2><p>Not necessarily. This is something that can be slightly confusing when first looking at multi-head attention.</p><p>Suppose we keep the model dimension fixed at 512.</p><table><thead><tr><th style=text-align:right>Number of heads</th><th style=text-align:right>Dimension per head</th><th style=text-align:right>Combined dimension</th></tr></thead><tbody><tr><td style=text-align:right>1</td><td style=text-align:right>512</td><td style=text-align:right>512</td></tr><tr><td style=text-align:right>2</td><td style=text-align:right>256</td><td style=text-align:right>512</td></tr><tr><td style=text-align:right>4</td><td style=text-align:right>128</td><td style=text-align:right>512</td></tr><tr><td style=text-align:right>8</td><td style=text-align:right>64</td><td style=text-align:right>512</td></tr><tr><td style=text-align:right>16</td><td style=text-align:right>32</td><td style=text-align:right>512</td></tr></tbody></table><p>The total number of query projection weights across all heads is:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mi>Q</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>H</mi><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>k</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>H</mi><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub><mo>×</mo><mfrac><msub><mi>d</mi><mtext>model</mtext></msub><mi>H</mi></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msubsup><mi>d</mi><mtext>model</mtext><mn>2</mn></msubsup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 P_Q
 &amp;=H\times d_{\text{model}}\times d_k \\[8pt]
@@ -502,75 +113,47 @@ P_Q
 \frac{d_{\text{model}}}{H} \\[8pt]
 &amp;=d_{\text{model}}^2
 \end{aligned}
-</annotation></semantics></math></span>
-<p>The number of heads cancels out.</p>
-<p>As long as the model dimension remains fixed and the head dimension is adjusted accordingly, increasing the number of heads does not increase the number of projection parameters.</p>
-<p>It does, however, change how the representation is divided among the heads, the number of attention matrices produced and potentially the computational efficiency of the implementation.</p>
-<p>More heads are therefore not automatically better.</p>
-<h2 id="implementing-multi-head-attention">Implementing Multi-Head Attention<a class="anchor" href="#implementing-multi-head-attention" aria-label="Link"></a></h2>
-<p>PyTorch already provides an implementation of multi-head attention.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> torch
-</span></span><span style="display:flex;"><span><span style="color:#f92672">from</span> torch <span style="color:#f92672">import</span> nn
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>attention <span style="color:#f92672">=</span> nn<span style="color:#f92672">.</span>MultiheadAttention(
-</span></span><span style="display:flex;"><span>    embed_dim<span style="color:#f92672">=</span><span style="color:#ae81ff">512</span>,
-</span></span><span style="display:flex;"><span>    num_heads<span style="color:#f92672">=</span><span style="color:#ae81ff">8</span>,
-</span></span><span style="display:flex;"><span>    batch_first<span style="color:#f92672">=</span><span style="color:#66d9ef">True</span>
-</span></span><span style="display:flex;"><span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Batch size = 2</span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Sequence length = 10</span>
-</span></span><span style="display:flex;"><span><span style="color:#75715e"># Embedding dimension = 512</span>
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>X <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>randn(<span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">10</span>, <span style="color:#ae81ff">512</span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>output, weights <span style="color:#f92672">=</span> attention(
-</span></span><span style="display:flex;"><span>    X, X, X,
-</span></span><span style="display:flex;"><span>    average_attn_weights<span style="color:#f92672">=</span><span style="color:#66d9ef">False</span>
-</span></span><span style="display:flex;"><span>)
-</span></span><span style="display:flex;"><span>
-</span></span><span style="display:flex;"><span>print(output<span style="color:#f92672">.</span>shape)
-</span></span><span style="display:flex;"><span>print(weights<span style="color:#f92672">.</span>shape)</span></span></code></pre></div><p>Output:</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>torch.Size([2, 10, 512])
-</span></span><span style="display:flex;"><span>torch.Size([2, 8, 10, 10])</span></span></code></pre></div><p>The output retains the same shape as the input.</p>
-<p>The attention weights contain a separate 10 × 10 attention matrix for each of the eight heads, for every sequence in the batch.</p>
-<p>We pass <code>X</code> as the query, key and value inputs because we are performing self-attention. The module itself handles the learned projections.</p>
-<h2 id="position-wise-feed-forward-network">Position-Wise Feed-Forward Network<a class="anchor" href="#position-wise-feed-forward-network" aria-label="Link"></a></h2>
-<p>Multi-head attention is responsible for allowing tokens to exchange information.</p>
-<p>However, attention alone is not the entirety of a Transformer encoder layer. The output of the attention mechanism is also passed through a feed-forward neural network.</p>
-<p>The feed-forward network consists of two linear transformations with a nonlinear activation between them.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">ReLU</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><msub><mi>W</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mi>W</mi><mn>2</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The number of heads cancels out.</p><p>As long as the model dimension remains fixed and the head dimension is adjusted accordingly, increasing the number of heads does not increase the number of projection parameters.</p><p>It does, however, change how the representation is divided among the heads, the number of attention matrices produced and potentially the computational efficiency of the implementation.</p><p>More heads are therefore not automatically better.</p><h2 id=implementing-multi-head-attention>Implementing Multi-Head Attention<a class=anchor href=#implementing-multi-head-attention aria-label=Link></a></h2><p>PyTorch already provides an implementation of multi-head attention.</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-python data-lang=python><span style=display:flex><span><span style=color:#f92672>import</span> torch
+</span></span><span style=display:flex><span><span style=color:#f92672>from</span> torch <span style=color:#f92672>import</span> nn
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>attention <span style=color:#f92672>=</span> nn<span style=color:#f92672>.</span>MultiheadAttention(
+</span></span><span style=display:flex><span>    embed_dim<span style=color:#f92672>=</span><span style=color:#ae81ff>512</span>,
+</span></span><span style=display:flex><span>    num_heads<span style=color:#f92672>=</span><span style=color:#ae81ff>8</span>,
+</span></span><span style=display:flex><span>    batch_first<span style=color:#f92672>=</span><span style=color:#66d9ef>True</span>
+</span></span><span style=display:flex><span>)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Batch size = 2</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Sequence length = 10</span>
+</span></span><span style=display:flex><span><span style=color:#75715e># Embedding dimension = 512</span>
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>X <span style=color:#f92672>=</span> torch<span style=color:#f92672>.</span>randn(<span style=color:#ae81ff>2</span>, <span style=color:#ae81ff>10</span>, <span style=color:#ae81ff>512</span>)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>output, weights <span style=color:#f92672>=</span> attention(
+</span></span><span style=display:flex><span>    X, X, X,
+</span></span><span style=display:flex><span>    average_attn_weights<span style=color:#f92672>=</span><span style=color:#66d9ef>False</span>
+</span></span><span style=display:flex><span>)
+</span></span><span style=display:flex><span>
+</span></span><span style=display:flex><span>print(output<span style=color:#f92672>.</span>shape)
+</span></span><span style=display:flex><span>print(weights<span style=color:#f92672>.</span>shape)</span></span></code></pre></div><p>Output:</p><div class=highlight><pre tabindex=0 style=color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none><code class=language-text data-lang=text><span style=display:flex><span>torch.Size([2, 10, 512])
+</span></span><span style=display:flex><span>torch.Size([2, 8, 10, 10])</span></span></code></pre></div><p>The output retains the same shape as the input.</p><p>The attention weights contain a separate 10 × 10 attention matrix for each of the eight heads, for every sequence in the batch.</p><p>We pass <code>X</code> as the query, key and value inputs because we are performing self-attention. The module itself handles the learned projections.</p><h2 id=position-wise-feed-forward-network>Position-Wise Feed-Forward Network<a class=anchor href=#position-wise-feed-forward-network aria-label=Link></a></h2><p>Multi-head attention is responsible for allowing tokens to exchange information.</p><p>However, attention alone is not the entirety of a Transformer encoder layer. The output of the attention mechanism is also passed through a feed-forward neural network.</p><p>The feed-forward network consists of two linear transformations with a nonlinear activation between them.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">ReLU</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><msub><mi>W</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mi>W</mi><mn>2</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">
 \operatorname{FFN}(x)
 =
 \operatorname{ReLU}(xW_1+b_1)W_2+b_2
-</annotation></semantics></math></span>
-<p>In the original Transformer, the first linear layer expands the representation from 512 to 2048 dimensions.</p>
-<p>The second linear layer projects it back to 512 dimensions.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>512</mn><mo>⟶</mo><mn>2048</mn><mo>⟶</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>In the original Transformer, the first linear layer expands the representation from 512 to 2048 dimensions.</p><p>The second linear layer projects it back to 512 dimensions.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>512</mn><mo>⟶</mo><mn>2048</mn><mo>⟶</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">
 512\longrightarrow2048\longrightarrow512
-</annotation></semantics></math></span>
-<p>The corresponding weight and bias dimensions are:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>W</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>512</mn><mo>×</mo><mn>2048</mn></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>b</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>2048</mn></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>W</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>2048</mn><mo>×</mo><mn>512</mn></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>b</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>512</mn></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The corresponding weight and bias dimensions are:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>W</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>512</mn><mo>×</mo><mn>2048</mn></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>b</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>2048</mn></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>W</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>2048</mn><mo>×</mo><mn>512</mn></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>b</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>512</mn></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 W_1 &amp;\in\mathbb{R}^{512\times2048} \\[8pt]
 b_1 &amp;\in\mathbb{R}^{2048} \\[8pt]
 W_2 &amp;\in\mathbb{R}^{2048\times512} \\[8pt]
 b_2 &amp;\in\mathbb{R}^{512}
 \end{aligned}
-</annotation></semantics></math></span>
-<p>The intermediate dimension is commonly denoted by (d_{\text{ff}}).</p>
-<p>For the original Transformer:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>d</mi><mtext>model</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>512</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>d</mi><mtext>ff</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>2048</mn><mo>=</mo><mn>4</mn><msub><mi>d</mi><mtext>model</mtext></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The intermediate dimension is commonly denoted by (d_{\text{ff}}).</p><p>For the original Transformer:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>d</mi><mtext>model</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>512</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>d</mi><mtext>ff</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>2048</mn><mo>=</mo><mn>4</mn><msub><mi>d</mi><mtext>model</mtext></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 d_{\text{model}} &amp;=512 \\[8pt]
 d_{\text{ff}} &amp;=2048=4d_{\text{model}}
 \end{aligned}
-</annotation></semantics></math></span>
-<p>This intermediate dimension is a design choice. For example, a network could instead expand the representation to 1024 or some other dimension before projecting it back.</p>
-<h2 id="why-is-it-called-position-wise">Why Is It Called Position-Wise?<a class="anchor" href="#why-is-it-called-position-wise" aria-label="Link"></a></h2>
-<p>The same feed-forward network is applied independently to every token in the sequence.</p>
-<p>Suppose the output from the attention mechanism is:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Z</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>z</mi><mn>1</mn><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>z</mi><mn>2</mn><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>z</mi><mi>T</mi><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>This intermediate dimension is a design choice. For example, a network could instead expand the representation to 1024 or some other dimension before projecting it back.</p><h2 id=why-is-it-called-position-wise>Why Is It Called Position-Wise?<a class=anchor href=#why-is-it-called-position-wise aria-label=Link></a></h2><p>The same feed-forward network is applied independently to every token in the sequence.</p><p>Suppose the output from the attention mechanism is:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Z</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>z</mi><mn>1</mn><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>z</mi><mn>2</mn><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>z</mi><mi>T</mi><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
 Z=
 \begin{bmatrix}
 z_1^\top\\
@@ -578,9 +161,7 @@ z_2^\top\\
 \vdots\\
 z_T^\top
 \end{bmatrix}
-</annotation></semantics></math></span>
-<p>Applying the feed-forward network gives:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>Z</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><msubsup><mi>z</mi><mn>1</mn><mi mathvariant="normal">⊤</mi></msubsup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><msubsup><mi>z</mi><mn>2</mn><mi mathvariant="normal">⊤</mi></msubsup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><msubsup><mi>z</mi><mi>T</mi><mi mathvariant="normal">⊤</mi></msubsup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Applying the feed-forward network gives:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>Z</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><msubsup><mi>z</mi><mn>1</mn><mi mathvariant="normal">⊤</mi></msubsup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><msubsup><mi>z</mi><mn>2</mn><mi mathvariant="normal">⊤</mi></msubsup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><msubsup><mi>z</mi><mi>T</mi><mi mathvariant="normal">⊤</mi></msubsup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
 \operatorname{FFN}(Z)=
 \begin{bmatrix}
 \operatorname{FFN}(z_1^\top)\\
@@ -588,83 +169,19 @@ z_T^\top
 \vdots\\
 \operatorname{FFN}(z_T^\top)
 \end{bmatrix}
-</annotation></semantics></math></span>
-<p>The weights are shared across token positions within a layer. They are not shared between different Transformer layers in the original architecture.</p>
-<p>Unlike attention, the feed-forward network does not directly mix information between tokens. Instead, it applies a nonlinear transformation to the features of each contextualized token.</p>
-<table>
-	<thead>
-			<tr>
-					<th></th>
-					<th>Multi-Head Attention</th>
-					<th>Feed-Forward Network</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>Mixes information across tokens</td>
-					<td>Yes</td>
-					<td>No</td>
-			</tr>
-			<tr>
-					<td>Transforms token features</td>
-					<td>Yes</td>
-					<td>Yes</td>
-			</tr>
-			<tr>
-					<td>Uses nonlinear activation</td>
-					<td>Softmax</td>
-					<td>ReLU in the original Transformer</td>
-			</tr>
-			<tr>
-					<td>Parallelizable across positions</td>
-					<td>Yes</td>
-					<td>Yes</td>
-			</tr>
-			<tr>
-					<td>Output dimension</td>
-					<td>Model dimension</td>
-					<td>Model dimension</td>
-			</tr>
-	</tbody>
-</table>
-<h2 id="residual-connections-and-layer-normalization">Residual Connections and Layer Normalization<a class="anchor" href="#residual-connections-and-layer-normalization" aria-label="Link"></a></h2>
-<p>There are two other components of the Transformer architecture that are worth discussing before looking at the complete encoder.</p>
-<h3 id="residual-connections">Residual Connections<a class="anchor" href="#residual-connections" aria-label="Link"></a></h3>
-<p>Instead of directly replacing an input representation with the output of a sublayer, we add the original representation back to it.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The weights are shared across token positions within a layer. They are not shared between different Transformer layers in the original architecture.</p><p>Unlike attention, the feed-forward network does not directly mix information between tokens. Instead, it applies a nonlinear transformation to the features of each contextualized token.</p><table><thead><tr><th></th><th>Multi-Head Attention</th><th>Feed-Forward Network</th></tr></thead><tbody><tr><td>Mixes information across tokens</td><td>Yes</td><td>No</td></tr><tr><td>Transforms token features</td><td>Yes</td><td>Yes</td></tr><tr><td>Uses nonlinear activation</td><td>Softmax</td><td>ReLU in the original Transformer</td></tr><tr><td>Parallelizable across positions</td><td>Yes</td><td>Yes</td></tr><tr><td>Output dimension</td><td>Model dimension</td><td>Model dimension</td></tr></tbody></table><h2 id=residual-connections-and-layer-normalization>Residual Connections and Layer Normalization<a class=anchor href=#residual-connections-and-layer-normalization aria-label=Link></a></h2><p>There are two other components of the Transformer architecture that are worth discussing before looking at the complete encoder.</p><h3 id=residual-connections>Residual Connections<a class=anchor href=#residual-connections aria-label=Link></a></h3><p>Instead of directly replacing an input representation with the output of a sublayer, we add the original representation back to it.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
 y=x+F(x)
-</annotation></semantics></math></span>
-<p>Here, (F(x)) could represent either the attention mechanism or the feed-forward network.</p>
-<p>Residual connections provide a more direct path for information and gradients to flow through the network.</p>
-<p>This is also why the attention output and the feed-forward output are projected back to the model dimension. Both sides of the residual addition must have compatible shapes.</p>
-<h3 id="layer-normalization">Layer Normalization<a class="anchor" href="#layer-normalization" aria-label="Link"></a></h3>
-<p>Layer normalization normalizes the features within each token representation.</p>
-<p>For a vector of dimension (d):</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>μ</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>x</mi><mi>i</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>σ</mi><mn>2</mn></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Here, (F(x)) could represent either the attention mechanism or the feed-forward network.</p><p>Residual connections provide a more direct path for information and gradients to flow through the network.</p><p>This is also why the attention output and the feed-forward output are projected back to the model dimension. Both sides of the residual addition must have compatible shapes.</p><h3 id=layer-normalization>Layer Normalization<a class=anchor href=#layer-normalization aria-label=Link></a></h3><p>Layer normalization normalizes the features within each token representation.</p><p>For a vector of dimension (d):</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>μ</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>x</mi><mi>i</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>σ</mi><mn>2</mn></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mi>d</mi></mfrac><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo stretchy="false">(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 \mu&amp;=\frac{1}{d}\sum_{i=1}^{d}x_i \\[10pt]
 \sigma^2&amp;=\frac{1}{d}\sum_{i=1}^{d}(x_i-\mu)^2
 \end{aligned}
-</annotation></semantics></math></span>
-<p>The normalized representation is then obtained as:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>γ</mi><mo>⊙</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><msqrt><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac><mo>+</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The normalized representation is then obtained as:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>γ</mi><mo>⊙</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><msqrt><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac><mo>+</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">
 \operatorname{LayerNorm}(x)=
 \gamma\odot
 \frac{x-\mu}{\sqrt{\sigma^2+\epsilon}}
 +\beta
-</annotation></semantics></math></span>
-<p>Where:</p>
-<ul>
-<li>The mean and variance are calculated across the features of a token.</li>
-<li>Gamma is a learned scaling vector.</li>
-<li>Beta is a learned shifting vector.</li>
-<li>Epsilon prevents division by zero.</li>
-</ul>
-<p>Unlike batch normalization, layer normalization does not depend on statistics computed across different examples in a batch.</p>
-<h2 id="a-complete-encoder-layer">A Complete Encoder Layer<a class="anchor" href="#a-complete-encoder-layer" aria-label="Link"></a></h2>
-<p>In the original Transformer, a residual connection and layer normalization are applied after each sublayer.</p>
-<p>Ignoring dropout for simplicity, one encoder layer can be written as:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mi>X</mi><mo>+</mo><mi mathvariant="normal">MHA</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Where:</p><ul><li>The mean and variance are calculated across the features of a token.</li><li>Gamma is a learned scaling vector.</li><li>Beta is a learned shifting vector.</li><li>Epsilon prevents division by zero.</li></ul><p>Unlike batch normalization, layer normalization does not depend on statistics computed across different examples in a batch.</p><h2 id=a-complete-encoder-layer>A Complete Encoder Layer<a class=anchor href=#a-complete-encoder-layer aria-label=Link></a></h2><p>In the original Transformer, a residual connection and layer normalization are applied after each sublayer.</p><p>Ignoring dropout for simplicity, one encoder layer can be written as:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mi>X</mi><mo>+</mo><mi mathvariant="normal">MHA</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 H_1&amp;=\operatorname{LayerNorm}
 \left(X+\operatorname{MHA}(X)\right)
@@ -672,10 +189,7 @@ H_1&amp;=\operatorname{LayerNorm}
 H_2&amp;=\operatorname{LayerNorm}
 \left(H_1+\operatorname{FFN}(H_1)\right)
 \end{aligned}
-</annotation></semantics></math></span>
-<p>This arrangement is known as post-normalization, since normalization is applied after the sublayer and the residual addition.</p>
-<p>Many modern Transformer architectures use pre-normalization instead.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><mo>+</mo><mi mathvariant="normal">MHA</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>H</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>This arrangement is known as post-normalization, since normalization is applied after the sublayer and the residual addition.</p><p>Many modern Transformer architectures use pre-normalization instead.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><mo>+</mo><mi mathvariant="normal">MHA</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>H</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 H_1&amp;=X+\operatorname{MHA}
 \left(\operatorname{LayerNorm}(X)\right)
@@ -683,17 +197,9 @@ H_1&amp;=X+\operatorname{MHA}
 H_2&amp;=H_1+\operatorname{FFN}
 \left(\operatorname{LayerNorm}(H_1)\right)
 \end{aligned}
-</annotation></semantics></math></span>
-<p>The difference lies in where normalization occurs.</p>
-<h2 id="positional-encoding">Positional Encoding<a class="anchor" href="#positional-encoding" aria-label="Link"></a></h2>
-<p>Since the encoder processes all input positions in parallel, it needs some way of distinguishing the order of the tokens.</p>
-<p>The original Transformer adds positional encodings to the token embeddings before passing them to the encoder.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><mi>E</mi><mo>+</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The difference lies in where normalization occurs.</p><h2 id=positional-encoding>Positional Encoding<a class=anchor href=#positional-encoding aria-label=Link></a></h2><p>Since the encoder processes all input positions in parallel, it needs some way of distinguishing the order of the tokens.</p><p>The original Transformer adds positional encodings to the token embeddings before passing them to the encoder.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><mi>E</mi><mo>+</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">
 X=E+P
-</annotation></semantics></math></span>
-<p>Here, (E) represents the token embeddings and (P) represents the positional encodings.</p>
-<p>The original paper uses sinusoidal functions to generate these encodings.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><msub><mi>E</mi><mrow><mo stretchy="false">(</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo stretchy="false">)</mo></mrow></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><msub><mi>E</mi><mrow><mo stretchy="false">(</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>cos</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Here, (E) represents the token embeddings and (P) represents the positional encodings.</p><p>The original paper uses sinusoidal functions to generate these encodings.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><msub><mi>E</mi><mrow><mo stretchy="false">(</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo stretchy="false">)</mo></mrow></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><msub><mi>E</mi><mrow><mo stretchy="false">(</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>cos</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>p</mi><mi>o</mi><mi>s</mi></mrow><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 PE_{(pos,2i)}
 &amp;=
@@ -707,14 +213,7 @@ PE_{(pos,2i+1)}
 \frac{pos}{10000^{2i/d_{\text{model}}}}
 \right)
 \end{aligned}
-</annotation></semantics></math></span>
-<p>Different dimensions oscillate at different frequencies, producing distinct representations for different positions.</p>
-<p>These positional encodings are deterministic and therefore do not introduce additional trainable parameters.</p>
-<p>Other architectures may use learned positional embeddings, relative position representations or rotary positional embeddings (RoPE).</p>
-<h2 id="stacking-encoder-layers">Stacking Encoder Layers<a class="anchor" href="#stacking-encoder-layers" aria-label="Link"></a></h2>
-<p>The original Transformer consists of six encoder layers.</p>
-<p>Each layer receives the contextualized representations produced by the previous layer.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mrow><mi mathvariant="normal">Encoder</mi><mo>⁡</mo></mrow><mn>1</mn></msub><mo stretchy="false">(</mo><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mrow><mi mathvariant="normal">Encoder</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mtext>  </mtext><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>6</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mrow><mi mathvariant="normal">Encoder</mi><mo>⁡</mo></mrow><mn>6</mn></msub><mo stretchy="false">(</mo><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>5</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Different dimensions oscillate at different frequencies, producing distinct representations for different positions.</p><p>These positional encodings are deterministic and therefore do not introduce additional trainable parameters.</p><p>Other architectures may use learned positional embeddings, relative position representations or rotary positional embeddings (RoPE).</p><h2 id=stacking-encoder-layers>Stacking Encoder Layers<a class=anchor href=#stacking-encoder-layers aria-label=Link></a></h2><p>The original Transformer consists of six encoder layers.</p><p>Each layer receives the contextualized representations produced by the previous layer.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mrow><mi mathvariant="normal">Encoder</mi><mo>⁡</mo></mrow><mn>1</mn></msub><mo stretchy="false">(</mo><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mrow><mi mathvariant="normal">Encoder</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mtext>  </mtext><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>6</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mrow><mi mathvariant="normal">Encoder</mi><mo>⁡</mo></mrow><mn>6</mn></msub><mo stretchy="false">(</mo><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>5</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 H^{(0)} &amp;= X \\[8pt]
 H^{(1)} &amp;= \operatorname{Encoder}_1(H^{(0)}) \\[8pt]
@@ -722,34 +221,15 @@ H^{(2)} &amp;= \operatorname{Encoder}_2(H^{(1)}) \\[8pt]
 &amp;\;\vdots \\[8pt]
 H^{(6)} &amp;= \operatorname{Encoder}_6(H^{(5)})
 \end{aligned}
-</annotation></semantics></math></span>
-<p>The shape remains unchanged throughout the encoder stack.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mi>l</mi><mo stretchy="false">)</mo></mrow></msup><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The shape remains unchanged throughout the encoder stack.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mi>l</mi><mo stretchy="false">)</mo></mrow></msup><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
 H^{(l)}\in\mathbb{R}^{T\times d_{\text{model}}}
-</annotation></semantics></math></span>
-<p>Although tokens can be processed in parallel within an encoder layer, the layers themselves are sequential. The second encoder layer cannot begin its computation on the complete sequence until the first has produced its output.</p>
-<p>This distinction between parallelism across token positions and sequential computation across network depth is important.</p>
-<h2 id="a-note-on-the-decoder">A Note on the Decoder<a class="anchor" href="#a-note-on-the-decoder" aria-label="Link"></a></h2>
-<p>The decoder follows a similar structure but contains an additional attention mechanism.</p>
-<p>An original Transformer decoder layer contains:</p>
-<ol>
-<li>Masked self-attention</li>
-<li>Encoder-decoder cross-attention</li>
-<li>A position-wise feed-forward network</li>
-</ol>
-<h3 id="masked-self-attention">Masked Self-Attention<a class="anchor" href="#masked-self-attention" aria-label="Link"></a></h3>
-<p>When generating the next token, the decoder should not have access to tokens that come after the current position.</p>
-<p>For example, while predicting the third token in a sentence, the model should not be able to look at the fourth or fifth token.</p>
-<p>This is achieved by adding a causal mask to the attention scores before applying softmax.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>Although tokens can be processed in parallel within an encoder layer, the layers themselves are sequential. The second encoder layer cannot begin its computation on the complete sequence until the first has produced its output.</p><p>This distinction between parallelism across token positions and sequential computation across network depth is important.</p><h2 id=a-note-on-the-decoder>A Note on the Decoder<a class=anchor href=#a-note-on-the-decoder aria-label=Link></a></h2><p>The decoder follows a similar structure but contains an additional attention mechanism.</p><p>An original Transformer decoder layer contains:</p><ol><li>Masked self-attention</li><li>Encoder-decoder cross-attention</li><li>A position-wise feed-forward network</li></ol><h3 id=masked-self-attention>Masked Self-Attention<a class=anchor href=#masked-self-attention aria-label=Link></a></h3><p>When generating the next token, the decoder should not have access to tokens that come after the current position.</p><p>For example, while predicting the third token in a sentence, the model should not be able to look at the fourth or fifth token.</p><p>This is achieved by adding a causal mask to the attention scores before applying softmax.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">
 A=
 \operatorname{softmax}
 \left(
 \frac{QK^\top}{\sqrt{d_k}}+M
 \right)
-</annotation></semantics></math></span>
-<p>For a sequence of four tokens, the mask is:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>M</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>For a sequence of four tokens, the mask is:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>M</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
 M=
 \begin{bmatrix}
 0&amp;-\infty&amp;-\infty&amp;-\infty\\
@@ -757,184 +237,15 @@ M=
 0&amp;0&amp;0&amp;-\infty\\
 0&amp;0&amp;0&amp;0
 \end{bmatrix}
-</annotation></semantics></math></span>
-<p>The masked positions receive zero attention weight because:</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>e</mi><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The masked positions receive zero attention weight because:</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>e</mi><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
 e^{-\infty}=0
-</annotation></semantics></math></span>
-<p>The decoder can therefore attend to the current position and previous positions, but not future positions.</p>
-<h3 id="cross-attention">Cross-Attention<a class="anchor" href="#cross-attention" aria-label="Link"></a></h3>
-<p>In cross-attention, the queries are derived from the decoder representations, while the keys and values come from the encoder outputs.</p>
-<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>Q</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>H</mi><mtext>decoder</mtext></msub><msub><mi>W</mi><mi>Q</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>K</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>H</mi><mtext>encoder</mtext></msub><msub><mi>W</mi><mi>K</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>V</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>H</mi><mtext>encoder</mtext></msub><msub><mi>W</mi><mi>V</mi></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+</annotation></semantics></math></span><p>The decoder can therefore attend to the current position and previous positions, but not future positions.</p><h3 id=cross-attention>Cross-Attention<a class=anchor href=#cross-attention aria-label=Link></a></h3><p>In cross-attention, the queries are derived from the decoder representations, while the keys and values come from the encoder outputs.</p><span class=katex><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>Q</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>H</mi><mtext>decoder</mtext></msub><msub><mi>W</mi><mi>Q</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>K</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>H</mi><mtext>encoder</mtext></msub><msub><mi>W</mi><mi>K</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>V</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>H</mi><mtext>encoder</mtext></msub><msub><mi>W</mi><mi>V</mi></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
 \begin{aligned}
 Q&amp;=H_{\text{decoder}}W_Q \\[8pt]
 K&amp;=H_{\text{encoder}}W_K \\[8pt]
 V&amp;=H_{\text{encoder}}W_V
 \end{aligned}
-</annotation></semantics></math></span>
-<p>This allows the decoder to retrieve relevant information from the input sequence while generating the output.</p>
-<h2 id="transformer-architecture-variants">Transformer Architecture Variants<a class="anchor" href="#transformer-architecture-variants" aria-label="Link"></a></h2>
-<p>Not every language model uses the complete encoder-decoder architecture.</p>
-<table>
-	<thead>
-			<tr>
-					<th>Architecture</th>
-					<th>Attention mechanism</th>
-					<th>Examples</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>Encoder-only</td>
-					<td>Bidirectional self-attention</td>
-					<td>BERT, RoBERTa</td>
-			</tr>
-			<tr>
-					<td>Decoder-only</td>
-					<td>Causal self-attention</td>
-					<td>GPT, Llama</td>
-			</tr>
-			<tr>
-					<td>Encoder-decoder</td>
-					<td>Self-attention and cross-attention</td>
-					<td>T5, BART</td>
-			</tr>
-	</tbody>
-</table>
-<p>Encoder-only models are commonly used for tasks that require representations of an input sequence.</p>
-<p>Decoder-only models are primarily designed for autoregressive generation.</p>
-<p>Encoder-decoder models are useful when one sequence needs to be transformed into another, such as in translation or summarization.</p>
-<p>The underlying attention mechanism remains largely the same. What changes is how the attention layers are arranged and which tokens they are permitted to attend to.</p>
-</article>
- 
-      
-
-      <footer class="book-footer">
-        
-  <div class="flex flex-wrap justify-between">
-
-<div>
-
-</div>
-
-<div>
-
-</div>
-
-</div>
-
-<div class="flex flex-wrap justify-between">
-    <span>
-    
-      <a href="/week-01/03-self-attention/" class="flex align-center">
-        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#backward"></use></svg>
-        <span>L3 — Self-Attention</span>
-      </a>
-    
-    </span>
-    <span>
-    
-      <a href="/week-01/05-encoder-parameters/" class="flex align-center">
-        <span>Counting Encoder Parameters</span>
-        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#forward"></use></svg>
-      </a>
-    
-    </span>
-  </div>
-
- 
-        
-  
- 
-        
-        
-  
- 
-        
-  
-    <script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script>
-  
-
-      </footer>
-
-      <label for="menu-control" class="hidden book-menu-overlay" aria-hidden="true"></label>
-    </main>
-
-    
-  
-  <aside class="book-toc" aria-label="Table of Contents">
-    <div class="book-toc-content">
-      
-  
-<nav id="TableOfContents">
-  <ul>
-    <li><a href="#why-multiple-attention-heads">Why Multiple Attention Heads?</a></li>
-    <li><a href="#independent-query-key-and-value-projections">Independent Query, Key and Value Projections</a></li>
-    <li><a href="#dimensions-of-an-attention-head">Dimensions of an Attention Head</a></li>
-    <li><a href="#concatenating-the-attention-heads">Concatenating the Attention Heads</a>
-      <ul>
-        <li><a href="#example">Example</a></li>
-      </ul>
-    </li>
-    <li><a href="#output-projection">Output Projection</a></li>
-    <li><a href="#the-multi-head-attention-equation">The Multi-Head Attention Equation</a></li>
-    <li><a href="#does-increasing-the-number-of-heads-increase-parameters">Does Increasing the Number of Heads Increase Parameters?</a></li>
-    <li><a href="#implementing-multi-head-attention">Implementing Multi-Head Attention</a></li>
-    <li><a href="#position-wise-feed-forward-network">Position-Wise Feed-Forward Network</a></li>
-    <li><a href="#why-is-it-called-position-wise">Why Is It Called Position-Wise?</a></li>
-    <li><a href="#residual-connections-and-layer-normalization">Residual Connections and Layer Normalization</a>
-      <ul>
-        <li><a href="#residual-connections">Residual Connections</a></li>
-        <li><a href="#layer-normalization">Layer Normalization</a></li>
-      </ul>
-    </li>
-    <li><a href="#a-complete-encoder-layer">A Complete Encoder Layer</a></li>
-    <li><a href="#positional-encoding">Positional Encoding</a></li>
-    <li><a href="#stacking-encoder-layers">Stacking Encoder Layers</a></li>
-    <li><a href="#a-note-on-the-decoder">A Note on the Decoder</a>
-      <ul>
-        <li><a href="#masked-self-attention">Masked Self-Attention</a></li>
-        <li><a href="#cross-attention">Cross-Attention</a></li>
-      </ul>
-    </li>
-    <li><a href="#transformer-architecture-variants">Transformer Architecture Variants</a></li>
-  </ul>
-</nav>
-
-
-
-
-
-
-
-    </div>
-  </aside>
-  
- 
-  </div>
-
-  
-</body>
-</html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+</annotation></semantics></math></span><p>This allows the decoder to retrieve relevant information from the input sequence while generating the output.</p><h2 id=transformer-architecture-variants>Transformer Architecture Variants<a class=anchor href=#transformer-architecture-variants aria-label=Link></a></h2><p>Not every language model uses the complete encoder-decoder architecture.</p><table><thead><tr><th>Architecture</th><th>Attention mechanism</th><th>Examples</th></tr></thead><tbody><tr><td>Encoder-only</td><td>Bidirectional self-attention</td><td>BERT, RoBERTa</td></tr><tr><td>Decoder-only</td><td>Causal self-attention</td><td>GPT, Llama</td></tr><tr><td>Encoder-decoder</td><td>Self-attention and cross-attention</td><td>T5, BART</td></tr></tbody></table><p>Encoder-only models are commonly used for tasks that require representations of an input sequence.</p><p>Decoder-only models are primarily designed for autoregressive generation.</p><p>Encoder-decoder models are useful when one sequence needs to be transformed into another, such as in translation or summarization.</p><p>The underlying attention mechanism remains largely the same. What changes is how the attention layers are arranged and which tokens they are permitted to attend to.</p></article><footer class=book-footer><div class="flex flex-wrap justify-between"><div></div><div></div></div><div class="flex flex-wrap justify-between"><span><a href=/week-01/03-self-attention/ class="flex align-center"><svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#backward"/></svg>
+<span>L3 — Self-Attention</span>
+</a></span><span><a href=/week-01/05-encoder-parameters/ class="flex align-center"><span>Counting Encoder Parameters</span>
+<svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#forward"/></svg></a></span></div><script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script></footer><label for=menu-control class="hidden book-menu-overlay" aria-hidden=true></label></main><aside class=book-toc aria-label="Table of Contents"><div class=book-toc-content><nav id=TableOfContents><ul><li><a href=#why-multiple-attention-heads>Why Multiple Attention Heads?</a></li><li><a href=#independent-query-key-and-value-projections>Independent Query, Key and Value Projections</a></li><li><a href=#dimensions-of-an-attention-head>Dimensions of an Attention Head</a></li><li><a href=#concatenating-the-attention-heads>Concatenating the Attention Heads</a><ul><li><a href=#example>Example</a></li></ul></li><li><a href=#output-projection>Output Projection</a></li><li><a href=#the-multi-head-attention-equation>The Multi-Head Attention Equation</a></li><li><a href=#does-increasing-the-number-of-heads-increase-parameters>Does Increasing the Number of Heads Increase Parameters?</a></li><li><a href=#implementing-multi-head-attention>Implementing Multi-Head Attention</a></li><li><a href=#position-wise-feed-forward-network>Position-Wise Feed-Forward Network</a></li><li><a href=#why-is-it-called-position-wise>Why Is It Called Position-Wise?</a></li><li><a href=#residual-connections-and-layer-normalization>Residual Connections and Layer Normalization</a><ul><li><a href=#residual-connections>Residual Connections</a></li><li><a href=#layer-normalization>Layer Normalization</a></li></ul></li><li><a href=#a-complete-encoder-layer>A Complete Encoder Layer</a></li><li><a href=#positional-encoding>Positional Encoding</a></li><li><a href=#stacking-encoder-layers>Stacking Encoder Layers</a></li><li><a href=#a-note-on-the-decoder>A Note on the Decoder</a><ul><li><a href=#masked-self-attention>Masked Self-Attention</a></li><li><a href=#cross-attention>Cross-Attention</a></li></ul></li><li><a href=#transformer-architecture-variants>Transformer Architecture Variants</a></li></ul></nav></div></aside></div></body></html>

@@ -12,3 +12,9 @@ theme = 'hugo-book'
 [markup.tableOfContents]
   startLevel = 2
   endLevel = 4
+
+[permalinks.page]
+  docs = "/:sections[1:]/:contentbasename/"
+
+[permalinks.section]
+  docs = "/:sections[1:]/"
