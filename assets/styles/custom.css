@@ -1,0 +1,50 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* Global typography */
+body {
+    font-family: 'IBM Plex Serif', serif;
+    --layout-max-width: 100%
+}
+
+/* Reading content */
+.markdown {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 18px;
+    line-height: 1.75;
+}
+
+/* Headings */
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+    font-family: 'IBM Plex Serif', serif;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+/* Navigation and table of contents */
+.book-menu,
+.book-toc {
+    font-family: 'IBM Plex Serif', serif;
+    font-size: 14px;
+}
+
+/* Code blocks and inline code */
+code,
+pre,
+kbd,
+samp {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+}
+
+/* Form controls */
+input,
+button,
+select,
+textarea {
+    font-family: inherit;
+}
+

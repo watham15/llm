@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"
+    data-theme="ayu-auto"
+    data-layout="centered">
+
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+  
+  <meta name="generator" content="Hugo 0.168.0">
+  <meta name="generator-theme" content="Book Theme: https://github.com/alex-shpak/hugo-book">
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Attention Is All You Need Moving Away from RNNs In the previous lecture, we saw how introducing attention into an encoder-decoder architecture allows the decoder to look at different parts of the input sequence while generating an output.
+Although attention solves the problem of compressing an entire sequence into a fixed-length context vector, the underlying architecture is still recurrent.
+For an RNN, the hidden state at any given position is dependent on the hidden state at the previous position.
+">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no"><meta property="og:url" content="http://localhost:1313/02-transformer-architecture/">
+	<meta property="og:site_name" content="The LLM Book">
+	<meta property="og:title" content="L2 — Attention Is All You Need">
+	<meta property="og:description" content="Attention Is All You Need Moving Away from RNNs In the previous lecture, we saw how introducing attention into an encoder-decoder architecture allows the decoder to look at different parts of the input sequence while generating an output.
+Although attention solves the problem of compressing an entire sequence into a fixed-length context vector, the underlying architecture is still recurrent.
+For an RNN, the hidden state at any given position is dependent on the hidden state at the previous position.">
+	<meta property="og:locale" content="en">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="docs">
+
+
+	<meta itemprop="name" content="L2 — Attention Is All You Need">
+	<meta itemprop="description" content="Attention Is All You Need Moving Away from RNNs In the previous lecture, we saw how introducing attention into an encoder-decoder architecture allows the decoder to look at different parts of the input sequence while generating an output.
+Although attention solves the problem of compressing an entire sequence into a fixed-length context vector, the underlying architecture is still recurrent.
+For an RNN, the hidden state at any given position is dependent on the hidden state at the previous position.">
+	<meta itemprop="wordCount" content="1402">
+
+<title>L2 — Attention Is All You Need • The LLM Book</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="http://localhost:1313/02-transformer-architecture/">
+<link rel="stylesheet" href="/book.min.3356af1ce034044d429a7f733159991ae643dd20f838cbc39b7e36f1bd2fcb2e.css" integrity="sha256-M1avHOA0BE1Cmn9zMVmZGuZD3SD4OMvDm3428b0vyy4=" crossorigin="anonymous">
+
+
+<script type="module" src="/en.search.min.e0e0b417d0a541d8d4c30158d2fdef20f86e76788b85e515d96bc0d7e9354241.js" integrity="sha256-4OC0F9ClQdjUwwFY0v3vIPhudniLheUV2WvA1&#43;k1QkE=" crossorigin="anonymous"></script>
+  
+</head>
+
+<body dir="ltr" class="book-kind-page book-type-docs">
+  <div class="book-container flex">
+    
+<aside class="book-menu" aria-label="Menu">
+  <div class="book-menu-content">
+    
+  <nav>
+<div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" role="searchbox" enterkeyhint="search"
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results" aria-live="polite"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+
+
+
+
+
+
+
+
+
+  
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-e27928996df0d46cf2d7dbdbe2e0debc" class="toggle" checked />
+    <label for="section-e27928996df0d46cf2d7dbdbe2e0debc" class="flex">
+      <a href="/docs/week-01/" class="">
+        Week 1</a>
+      <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"></use></svg>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/01-introduction/" class="">
+      L1 — Introduction to Transformers</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/02-transformer-architecture/" class="active">
+      L2 — Attention Is All You Need</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/03-self-attention/" class="">
+      L3 — Self-Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/04-multi-head-attention/" class="">
+      L4 — Multi-Head Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/05-encoder-parameters/" class="">
+      Counting Encoder Parameters</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</nav>
+
+
+
+
+  <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
+
+
+
+  </div>
+</aside>
+ 
+
+    <header class="book-header hidden">
+      
+  <div class="flex align-center justify-between gap">
+  <input type="checkbox" class="toggle" id="menu-control" />
+  <label for="menu-control" aria-label="Menu">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#menu"></use></svg>
+  </label>
+
+  <div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+
+  
+  <input type="checkbox" class="toggle" id="toc-control" />
+  <label for="toc-control" aria-label="Table of Contents">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#toc"></use></svg>
+  </label>
+  
+</div>
+
+ 
+    </header>
+
+    <main class="book-page">
+      
+      
+  
+
+      
+  <article class="markdown book-article"><h1 id="attention-is-all-you-need">Attention Is All You Need<a class="anchor" href="#attention-is-all-you-need" aria-label="Link"></a></h1>
+<h2 id="moving-away-from-rnns">Moving Away from RNNs<a class="anchor" href="#moving-away-from-rnns" aria-label="Link"></a></h2>
+<p>In the previous lecture, we saw how introducing attention into an encoder-decoder architecture allows the decoder to look at different parts of the input sequence while generating an output.</p>
+<p>Although attention solves the problem of compressing an entire sequence into a fixed-length context vector, the underlying architecture is still recurrent.</p>
+<p>For an RNN, the hidden state at any given position is dependent on the hidden state at the previous position.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>W</mi><mi>x</mi></msub><msub><mi>x</mi><mi>t</mi></msub><mo>+</mo><msub><mi>W</mi><mi>h</mi></msub><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+h_t = f(W_xx_t + W_hh_{t-1} + b)
+</annotation></semantics></math></span><link rel="stylesheet" href="/katex/katex.min.css" />
+<p>Computing the hidden state at position 5 requires us to first compute the hidden states at positions 1 through 4. Even when we have access to the entire input sequence, we cannot process all its tokens independently.</p>
+<p>This raises an interesting question. If attention already allows us to establish relationships between different positions in a sequence, do we really need recurrence?</p>
+<p>This is essentially the idea behind the Transformer architecture introduced in the 2017 paper <a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>.</p>
+<h2 id="the-transformer-architecture">The Transformer Architecture<a class="anchor" href="#the-transformer-architecture" aria-label="Link"></a></h2>
+<p>The original Transformer follows an encoder-decoder architecture, similar to the sequence-to-sequence models discussed earlier.</p>
+<p>However, instead of using recurrent networks, it primarily relies on attention mechanisms and feed-forward neural networks.</p>
+<p>The encoder consists of:</p>
+<ul>
+<li>Self-attention</li>
+<li>Position-wise feed-forward networks</li>
+</ul>
+<p>The decoder consists of:</p>
+<ul>
+<li>Masked self-attention</li>
+<li>Encoder-decoder attention (cross-attention)</li>
+<li>Position-wise feed-forward networks</li>
+</ul>
+<p>The original Transformer uses six encoder layers and six decoder layers.</p>
+<p>Unlike an RNN, the encoder does not have to process input tokens one after another. All positions within an encoder layer can be processed in parallel.</p>
+<p>The decoder, however, still generates tokens autoregressively during inference.</p>
+<h2 id="the-need-for-contextual-representations">The Need for Contextual Representations<a class="anchor" href="#the-need-for-contextual-representations" aria-label="Link"></a></h2>
+<p>Consider the following two sentences:</p>
+<blockquote class=''>
+<p>The animal didn&rsquo;t cross the street because it was too tired.</p>
+</blockquote><blockquote class=''>
+<p>The animal didn&rsquo;t cross the street because it was congested.</p>
+</blockquote><p>In the first sentence, the word <em>it</em> refers to the animal. In the second sentence, it refers to the street.</p>
+<p>If we were using a conventional word embedding, the initial embedding for <em>it</em> would be identical in both sentences.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>e</mi><mtext>it</mtext><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup><mo>=</mo><msubsup><mi>e</mi><mtext>it</mtext><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">
+e_{\text{it}}^{(1)} = e_{\text{it}}^{(2)}
+</annotation></semantics></math></span>
+<p>What we want instead is a representation that changes depending on the surrounding words.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>h</mi><mtext>it</mtext><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup><mo mathvariant="normal">≠</mo><msubsup><mi>h</mi><mtext>it</mtext><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">
+h_{\text{it}}^{(1)} \neq h_{\text{it}}^{(2)}
+</annotation></semantics></math></span>
+<p>An RNN achieves this by passing information through its hidden states. A Transformer achieves this through self-attention.</p>
+<p>The idea is to construct a new representation of each token using information from the other tokens in the sequence.</p>
+<h2 id="self-attention">Self-Attention<a class="anchor" href="#self-attention" aria-label="Link"></a></h2>
+<p>Suppose we have an input sequence consisting of (T) tokens, represented by their embeddings.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>H</mi><mo>=</mo><mo stretchy="false">[</mo><msub><mi>h</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>h</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>h</mi><mi>T</mi></msub><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">
+H = [h_1,h_2,\ldots,h_T]
+</annotation></semantics></math></span>
+<p>To obtain a contextual representation of the token at position (i), we compute a weighted combination of the representations in the sequence.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>α</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>h</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+s_i = \sum_{j=1}^{T}\alpha_{ij}h_j
+</annotation></semantics></math></span>
+<p>Here, (\alpha_{ij}) represents how much attention the token at position (i) pays to the token at position (j).</p>
+<p>The attention weights are normalized such that:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>α</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≥</mo><mn>0</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>α</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>1</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\alpha_{ij} &amp;\geq 0 \\[8pt]
+\sum_{j=1}^{T}\alpha_{ij} &amp;= 1
+\end{aligned}
+</annotation></semantics></math></span>
+<p>In the actual Transformer implementation, this weighted combination is performed over projected value vectors rather than directly over the original embeddings. We will look at that in the next lecture.</p>
+<h3 id="the-attention-matrix">The Attention Matrix<a class="anchor" href="#the-attention-matrix" aria-label="Link"></a></h3>
+<p>For a sequence of three tokens, we could have an attention matrix such as:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.6</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.5</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.3</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.2</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+A =
+\begin{bmatrix}
+0.6 &amp; 0.3 &amp; 0.1 \\
+0.2 &amp; 0.5 &amp; 0.3 \\
+0.1 &amp; 0.7 &amp; 0.2
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Each row corresponds to the token whose representation we are updating. Each column corresponds to a token from which information is being collected.</p>
+<p>From the first row, we can write:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>s</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0.6</mn><msub><mi>h</mi><mn>1</mn></msub><mo>+</mo><mn>0.3</mn><msub><mi>h</mi><mn>2</mn></msub><mo>+</mo><mn>0.1</mn><msub><mi>h</mi><mn>3</mn></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>s</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0.2</mn><msub><mi>h</mi><mn>1</mn></msub><mo>+</mo><mn>0.5</mn><msub><mi>h</mi><mn>2</mn></msub><mo>+</mo><mn>0.3</mn><msub><mi>h</mi><mn>3</mn></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>s</mi><mn>3</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0.1</mn><msub><mi>h</mi><mn>1</mn></msub><mo>+</mo><mn>0.7</mn><msub><mi>h</mi><mn>2</mn></msub><mo>+</mo><mn>0.2</mn><msub><mi>h</mi><mn>3</mn></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+s_1 &amp;= 0.6h_1 + 0.3h_2 + 0.1h_3 \\[8pt]
+s_2 &amp;= 0.2h_1 + 0.5h_2 + 0.3h_3 \\[8pt]
+s_3 &amp;= 0.1h_1 + 0.7h_2 + 0.2h_3
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Notice that the attention matrix need not be symmetric. The first token may pay considerable attention to the second token, while the second token may not pay as much attention to the first.</p>
+<p>For a sequence of length (T), the self-attention matrix has dimensions:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+A\in\mathbb{R}^{T\times T}
+</annotation></semantics></math></span>
+<p>Every token can establish a direct relationship with every other token, regardless of how far apart they are in the sequence.</p>
+<h2 id="revisiting-the-earlier-example">Revisiting the Earlier Example<a class="anchor" href="#revisiting-the-earlier-example" aria-label="Link"></a></h2>
+<p>Coming back to the sentences involving the animal and the street, we would expect the contextual representation of <em>it</em> to depend more on the animal in the first sentence and on the street in the second.</p>
+<p>An illustrative set of attention weights might look like this:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Attended word</th>
+					<th style="text-align: right">It was tired</th>
+					<th style="text-align: right">It was congested</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>animal</td>
+					<td style="text-align: right">0.70</td>
+					<td style="text-align: right">0.15</td>
+			</tr>
+			<tr>
+					<td>street</td>
+					<td style="text-align: right">0.15</td>
+					<td style="text-align: right">0.70</td>
+			</tr>
+			<tr>
+					<td>Remaining words combined</td>
+					<td style="text-align: right">0.15</td>
+					<td style="text-align: right">0.15</td>
+			</tr>
+	</tbody>
+</table>
+<p>These are hypothetical attention weights, not values obtained from a trained Transformer.</p>
+<p>Through training, the model learns which information from the surrounding tokens is useful for constructing a representation.</p>
+<p>It is worth noting that attention does not necessarily correspond to grammatical or semantic relationships that humans can interpret. Resolving the meaning of a pronoun is simply one way to understand what contextualization can achieve.</p>
+<h2 id="from-additive-attention-to-self-attention">From Additive Attention to Self-Attention<a class="anchor" href="#from-additive-attention-to-self-attention" aria-label="Link"></a></h2>
+<p>Recall the scoring function used in additive attention:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>e</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><mo>=</mo><msubsup><mi>v</mi><mi>a</mi><mi mathvariant="normal">⊤</mi></msubsup><mi>tanh</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>U</mi><mi>a</mi></msub><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>W</mi><mi>a</mi></msub><msub><mi>h</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+e_{tj} =
+v_a^\top
+\tanh(U_as_{t-1}+W_ah_j)
+</annotation></semantics></math></span>
+<p>We are essentially doing the following:</p>
+<ol>
+<li>Applying a linear transformation to the decoder hidden state.</li>
+<li>Applying another linear transformation to the encoder hidden state.</li>
+<li>Adding the resulting vectors.</li>
+<li>Applying a nonlinear activation.</li>
+<li>Taking a dot product with a learned vector.</li>
+</ol>
+<p>The alignment scores are then passed through a softmax function.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>α</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>e</mi><mrow><mi>t</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mrow><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>e</mi><mrow><mi>t</mi><mi>k</mi></mrow></msub><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\alpha_{tj} =
+\frac{\exp(e_{tj})}
+{\sum_{k=1}^{T}\exp(e_{tk})}
+</annotation></semantics></math></span>
+<p>The Transformer takes a different approach. Instead of computing alignment scores through an additional nonlinear network, we can project the input representations into separate vector spaces and calculate similarities through dot products.</p>
+<h2 id="query-key-and-value">Query, Key and Value<a class="anchor" href="#query-key-and-value" aria-label="Link"></a></h2>
+<p>Rather than using the same token representation for every operation, we derive three different representations from each input embedding.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>q</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>W</mi><mi>Q</mi></msub><msub><mi>h</mi><mi>i</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>k</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>W</mi><mi>K</mi></msub><msub><mi>h</mi><mi>i</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>v</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>W</mi><mi>V</mi></msub><msub><mi>h</mi><mi>i</mi></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+q_i &amp;= W_Qh_i \\[8pt]
+k_i &amp;= W_Kh_i \\[8pt]
+v_i &amp;= W_Vh_i
+\end{aligned}
+</annotation></semantics></math></span>
+<p>These are known as the query, key and value vectors.</p>
+<ul>
+<li><strong>Query:</strong> Represents the information a token is looking for.</li>
+<li><strong>Key:</strong> Represents the information a token can be matched against.</li>
+<li><strong>Value:</strong> Contains the information that will actually be passed to other tokens.</li>
+</ul>
+<p>The query and key vectors are used to determine how relevant two tokens are to one another. The value vectors are then combined according to the resulting attention weights.</p>
+<p>A simple analogy would be searching for something in a database. We use a query to find matching keys and retrieve their associated values.</p>
+<p>The important distinction is that we do not retrieve just one value. We obtain a weighted combination of multiple values.</p>
+<p>The matrices (W_Q), (W_K) and (W_V) are learned during training. They are not manually designed to capture particular linguistic relationships.</p>
+<h2 id="self-attention-and-cross-attention">Self-Attention and Cross-Attention<a class="anchor" href="#self-attention-and-cross-attention" aria-label="Link"></a></h2>
+<p>The distinction between self-attention and cross-attention lies in where the query, key and value vectors come from.</p>
+<h3 id="self-attention-1">Self-Attention<a class="anchor" href="#self-attention-1" aria-label="Link"></a></h3>
+<p>The queries, keys and values are all derived from the same input sequence.</p>
+<p>In the encoder, this allows every input token to collect information from the other input tokens.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>Q</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msub><mi>W</mi><mi>Q</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>K</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msub><mi>W</mi><mi>K</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>V</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msub><mi>W</mi><mi>V</mi></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+Q &amp;= XW_Q \\[8pt]
+K &amp;= XW_K \\[8pt]
+V &amp;= XW_V
+\end{aligned}
+</annotation></semantics></math></span>
+<p>For an input sequence of length (T):</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>A</mi><mtext>self</mtext></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+A_{\text{self}}\in\mathbb{R}^{T\times T}
+</annotation></semantics></math></span>
+<h3 id="cross-attention">Cross-Attention<a class="anchor" href="#cross-attention" aria-label="Link"></a></h3>
+<p>The queries come from one sequence, while the keys and values come from another.</p>
+<p>In the original Transformer decoder, the queries are derived from the decoder representations, while the keys and values are derived from the encoder outputs.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>Q</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>X</mi><mtext>decoder</mtext></msub><msub><mi>W</mi><mi>Q</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>K</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>X</mi><mtext>encoder</mtext></msub><msub><mi>W</mi><mi>K</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>V</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>X</mi><mtext>encoder</mtext></msub><msub><mi>W</mi><mi>V</mi></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+Q &amp;= X_{\text{decoder}}W_Q \\[8pt]
+K &amp;= X_{\text{encoder}}W_K \\[8pt]
+V &amp;= X_{\text{encoder}}W_V
+\end{aligned}
+</annotation></semantics></math></span>
+<p>If the encoder sequence has length (T) and the decoder sequence has length (U), the attention matrix becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>A</mi><mtext>cross</mtext></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>U</mi><mo>×</mo><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+A_{\text{cross}}\in\mathbb{R}^{U\times T}
+</annotation></semantics></math></span>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>Self-Attention</th>
+					<th>Cross-Attention</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Queries</td>
+					<td>Same sequence</td>
+					<td>Decoder sequence</td>
+			</tr>
+			<tr>
+					<td>Keys</td>
+					<td>Same sequence</td>
+					<td>Encoder sequence</td>
+			</tr>
+			<tr>
+					<td>Values</td>
+					<td>Same sequence</td>
+					<td>Encoder sequence</td>
+			</tr>
+			<tr>
+					<td>Purpose</td>
+					<td>Contextualization</td>
+					<td>Information retrieval from another sequence</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="why-remove-recurrence">Why Remove Recurrence?<a class="anchor" href="#why-remove-recurrence" aria-label="Link"></a></h2>
+<p>Consider two tokens located at opposite ends of a long sentence.</p>
+<p>In a recurrent network, information from the first token has to travel through multiple intermediate hidden states before reaching the last token.</p>
+<p>In self-attention, the two tokens can interact directly through their query and key vectors.</p>
+<p>For a sequence of length (T):</p>
+<table>
+	<thead>
+			<tr>
+					<th>Property</th>
+					<th>RNN</th>
+					<th>Self-Attention</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Sequential operations across positions</td>
+					<td>O(T)</td>
+					<td>O(1) per layer</td>
+			</tr>
+			<tr>
+					<td>Maximum interaction path length</td>
+					<td>O(T)</td>
+					<td>O(1) per layer</td>
+			</tr>
+			<tr>
+					<td>Parallel processing of positions</td>
+					<td>Limited</td>
+					<td>Yes</td>
+			</tr>
+	</tbody>
+</table>
+<p>This does not mean that self-attention is computationally free. Since every token interacts with every other token, standard full self-attention has a quadratic dependence on sequence length.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mtext>Number of attention scores</mtext><mo>=</mo><msup><mi>T</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\text{Number of attention scores} = T^2
+</annotation></semantics></math></span>
+<p>Doubling the sequence length results in four times as many attention scores.</p>
+<p>Transformers therefore exchange the sequential bottleneck of recurrent networks for a computation that is highly parallelizable but becomes increasingly expensive for long sequences.</p>
+</article>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+
+<div>
+
+</div>
+
+<div>
+
+</div>
+
+</div>
+
+<div class="flex flex-wrap justify-between">
+    <span>
+    
+      <a href="/01-introduction/" class="flex align-center">
+        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#backward"></use></svg>
+        <span>L1 — Introduction to Transformers</span>
+      </a>
+    
+    </span>
+    <span>
+    
+      <a href="/03-self-attention/" class="flex align-center">
+        <span>L3 — Self-Attention</span>
+        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#forward"></use></svg>
+      </a>
+    
+    </span>
+  </div>
+
+ 
+        
+  
+ 
+        
+        
+  
+ 
+        
+  
+    <script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay" aria-hidden="true"></label>
+    </main>
+
+    
+  
+  <aside class="book-toc" aria-label="Table of Contents">
+    <div class="book-toc-content">
+      
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#moving-away-from-rnns">Moving Away from RNNs</a></li>
+    <li><a href="#the-transformer-architecture">The Transformer Architecture</a></li>
+    <li><a href="#the-need-for-contextual-representations">The Need for Contextual Representations</a></li>
+    <li><a href="#self-attention">Self-Attention</a>
+      <ul>
+        <li><a href="#the-attention-matrix">The Attention Matrix</a></li>
+      </ul>
+    </li>
+    <li><a href="#revisiting-the-earlier-example">Revisiting the Earlier Example</a></li>
+    <li><a href="#from-additive-attention-to-self-attention">From Additive Attention to Self-Attention</a></li>
+    <li><a href="#query-key-and-value">Query, Key and Value</a></li>
+    <li><a href="#self-attention-and-cross-attention">Self-Attention and Cross-Attention</a>
+      <ul>
+        <li><a href="#self-attention-1">Self-Attention</a></li>
+        <li><a href="#cross-attention">Cross-Attention</a></li>
+      </ul>
+    </li>
+    <li><a href="#why-remove-recurrence">Why Remove Recurrence?</a></li>
+  </ul>
+</nav>
+
+
+
+
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </div>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

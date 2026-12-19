@@ -1,0 +1,14 @@
+baseURL = 'https://llm.wathsachi.com/'
+languageCode = 'en'
+title = 'The LLM Book'
+theme = 'hugo-book'
+
+[params]
+  BookTheme = 'ayu-auto'
+  BookToC = true
+  BookSection = 'docs'
+  BookSearch = true
+
+[markup.tableOfContents]
+  startLevel = 2
+  endLevel = 4
