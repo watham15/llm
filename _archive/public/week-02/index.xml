@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Week 2 on The LLM Book</title>
+		<link>http://localhost:1313/week-02/</link>
+		<description>Recent content in Week 2 on The LLM Book</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+		
+			<atom:link href="http://localhost:1313/week-02/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>L5 — Sinusoidal Positional Encoding</title>
+				<link>http://localhost:1313/week-02/01-sinusoidal-encoding/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/week-02/01-sinusoidal-encoding/</guid>
+				<description>&lt;h1 id=&#34;sinusoidal-positional-encoding&#34;&gt;Sinusoidal Positional Encoding&lt;a class=&#34;anchor&#34; href=&#34;#sinusoidal-positional-encoding&#34; aria-label=&#34;Link&#34;&gt;&lt;/a&gt;&lt;/h1&gt;&#xA;&lt;h2 id=&#34;the-problem-with-token-order&#34;&gt;The Problem with Token Order&lt;a class=&#34;anchor&#34; href=&#34;#the-problem-with-token-order&#34; aria-label=&#34;Link&#34;&gt;&lt;/a&gt;&lt;/h2&gt;&#xA;&lt;p&gt;One thing we haven&amp;rsquo;t properly accounted for in our discussion of self-attention is the order in which words appear in a sentence.&lt;/p&gt;&#xA;&lt;p&gt;Consider these two sentences:&lt;/p&gt;&#xA;&lt;blockquote class=&#39;&#39;&gt;&#xA;&lt;p&gt;The dog chased the cat.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&lt;blockquote class=&#39;&#39;&gt;&#xA;&lt;p&gt;The cat chased the dog.&lt;/p&gt;&#xA;&lt;/blockquote&gt;&lt;p&gt;The words are identical, but the sentences mean completely different things.&lt;/p&gt;&#xA;&lt;p&gt;In an RNN, positional information is inherently available because the sequence is processed one token at a time. The hidden state at a particular position depends on the hidden states that came before it.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>L6 — Inside the Transformer Decoder</title>
+				<link>http://localhost:1313/week-02/02-decoder-architecture/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/week-02/02-decoder-architecture/</guid>
+				<description>&lt;h1 id=&#34;inside-the-transformer-decoder&#34;&gt;Inside the Transformer Decoder&lt;a class=&#34;anchor&#34; href=&#34;#inside-the-transformer-decoder&#34; aria-label=&#34;Link&#34;&gt;&lt;/a&gt;&lt;/h1&gt;&#xA;&lt;p&gt;Until now, most of our discussion has been about the encoder and how self-attention helps construct contextualized representations of an input sequence.&lt;/p&gt;&#xA;&lt;p&gt;The decoder has a slightly different job. It needs to generate an output sequence using both the information provided by the encoder and the tokens that have already been generated.&lt;/p&gt;&#xA;&lt;p&gt;In the context of machine translation, the encoder processes the source sentence, while the decoder generates the translated sentence.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>L7 — Positional Encoding Methods and Limitations</title>
+				<link>http://localhost:1313/week-02/03-positional-encoding-methods/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/week-02/03-positional-encoding-methods/</guid>
+				<description>&lt;h1 id=&#34;positional-encoding-methods-and-limitations&#34;&gt;Positional Encoding Methods and Limitations&lt;a class=&#34;anchor&#34; href=&#34;#positional-encoding-methods-and-limitations&#34; aria-label=&#34;Link&#34;&gt;&lt;/a&gt;&lt;/h1&gt;&#xA;&lt;p&gt;We have already looked at sinusoidal positional encoding and the mathematics behind it. In this lecture, we take a step back and examine the problem it was designed to solve, along with some alternative ways of representing positions.&lt;/p&gt;&#xA;&lt;p&gt;There is no requirement that a Transformer must use sine and cosine functions. That was a particular design choice made in the original Transformer architecture.&lt;/p&gt;&#xA;&lt;p&gt;Understanding why simpler alternatives have certain limitations makes the reasoning behind that choice much clearer.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>L8 — Batch Normalization and Residual Connections</title>
+				<link>http://localhost:1313/week-02/04-batch-normalization/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/week-02/04-batch-normalization/</guid>
+				<description>&lt;h1 id=&#34;batch-normalization-and-residual-connections&#34;&gt;Batch Normalization and Residual Connections&lt;a class=&#34;anchor&#34; href=&#34;#batch-normalization-and-residual-connections&#34; aria-label=&#34;Link&#34;&gt;&lt;/a&gt;&lt;/h1&gt;&#xA;&lt;p&gt;We have now looked at most of the individual components that make up the Transformer. What remains is understanding how these components are put together in a way that makes the entire network trainable.&lt;/p&gt;&#xA;&lt;p&gt;There are two problems that become particularly important as neural networks get deeper.&lt;/p&gt;&#xA;&lt;p&gt;The first is ensuring that gradients can successfully propagate through the network. The second is maintaining reasonably stable activation distributions during training.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>L9 — Teacher Forcing and Masked Attention</title>
+				<link>http://localhost:1313/week-02/05-teacher-forcing/</link>
+				<pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/week-02/05-teacher-forcing/</guid>
+				<description>&lt;h1 id=&#34;teacher-forcing-and-masked-attention&#34;&gt;Teacher Forcing and Masked Attention&lt;a class=&#34;anchor&#34; href=&#34;#teacher-forcing-and-masked-attention&#34; aria-label=&#34;Link&#34;&gt;&lt;/a&gt;&lt;/h1&gt;&#xA;&lt;p&gt;The Transformer decoder is designed to generate sequences autoregressively.&lt;/p&gt;&#xA;&lt;p&gt;During training, however, we already have access to the correct output sequence. This gives us an opportunity to train the decoder more efficiently than simply asking it to generate an entire sequence from scratch.&lt;/p&gt;&#xA;&lt;p&gt;There are two related concepts we need to understand here:&lt;/p&gt;&#xA;&lt;ul&gt;&#xA;&lt;li&gt;Teacher forcing, which determines what is provided as the decoder input during training.&lt;/li&gt;&#xA;&lt;li&gt;Causal masking, which determines which parts of that input the decoder is allowed to access.&lt;/li&gt;&#xA;&lt;/ul&gt;&#xA;&lt;h2 id=&#34;autoregressive-sequence-generation&#34;&gt;Autoregressive Sequence Generation&lt;a class=&#34;anchor&#34; href=&#34;#autoregressive-sequence-generation&#34; aria-label=&#34;Link&#34;&gt;&lt;/a&gt;&lt;/h2&gt;&#xA;&lt;p&gt;Consider a machine translation task.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

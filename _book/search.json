@@ -1,0 +1,805 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Large Language Models",
+    "section": "",
+    "text": "Welcome to the LLM Book\nThis website is a personal vault of notes on Large Language Models, primarily based on lectures, course materials, research papers and other publicly available resources.\nThe content is intended to supplement Prof. Khapra’s lectures rather than replace them. Hence, it is advised to use this in tandem with our lecture videos. Some topics may have been expanded upon with additional explanations and examples to build a better understanding of the subject.\n\nAI-assisted tools have been used in organizing and drafting portions of the content. While I have personally double checked the contents to ensure accuracy, errors or inconsistencies may still exist. All are welcome to suggest changes and help make this resource better. Whether you spot a typo, have a clearer explanation, or want to suggest a new topic, your contributions are always welcome.\n\n\nThis is an independent educational project and is not officially affiliated with or endorsed by IIT Madras.",
+    "crumbs": [
+      "Syllabus",
+      "Welcome to the LLM Book"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html",
+    "href": "week-01/lecture-01.html",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "",
+    "text": "1.1 Building blocks of neural networks\nBefore getting into Transformers, it helps to understand why we needed them in the first place.\nRNNs were already quite good at tasks such as machine translation, text summarization and image captioning. The problem wasn’t necessarily their ability to understand sequences, but rather how they processed those sequences.\nThe main motivation behind Transformers was to retain the contextual understanding of RNNs while getting rid of their sequential nature of computation.\nMost neural network architectures are built by repeatedly using a fundamental operation.\nFor instance, a simple neuron in a feed-forward network performs the following computation:\ny=\\phi(Wx+b)\nUnderstanding these individual operations makes it much easier to understand what happens when we stack multiple layers together. In the case of Transformers, the operation we are particularly interested in is attention.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#byte-pair-encoding-bpe",
+    "href": "week-01/lecture-01.html#byte-pair-encoding-bpe",
+    "title": "1  Introduction to Tokenization",
+    "section": "",
+    "text": "NoteKey Takeaway\n\n\n\nSubword tokenization balances vocabulary size against sequence length.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>Introduction to Tokenization</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#building-blocks-of-neural-networks",
+    "href": "week-01/lecture-01.html#building-blocks-of-neural-networks",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "",
+    "text": "Architecture\nBuilding block\n\n\n\n\nFeed-forward neural network\nWeighted aggregation followed by a nonlinearity\n\n\nCNN\nConvolution\n\n\nRNN\nRecurrent computation\n\n\nTransformer\nAttention and feed-forward networks",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#word-embeddings-and-context",
+    "href": "week-01/lecture-01.html#word-embeddings-and-context",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "1.2 Word embeddings and context",
+    "text": "1.2 Word embeddings and context\nA word embedding is essentially a numerical representation of a word or token.\nFor example, the word “movie” could initially be represented by a vector such as:\n\nx_{\\text{movie}}=\n\\begin{bmatrix}\n0.2\\\\\n0.7\\\\\n-0.4\n\\end{bmatrix}\n\nThese embeddings could come from Word2Vec, GloVe, FastText, or simply be randomly initialized and learned during training.\nIf we have a vocabulary containing V tokens, and each token has an embedding of dimension d, our embedding matrix would be:\n\nE\\in\\mathbb{R}^{V\\times d}\n\nEach token ID corresponds to a row in this matrix.\nThe issue with static word embeddings is that the same word may have different meanings depending on where it appears.\nConsider:\n\nI deposited money in the bank.\nI sat beside the river bank.\n\nThe initial embedding of “bank” is the same in both sentences. However, we would ideally want its final representation to reflect the context in which it is being used.\nThis is what we mean by a contextual embedding.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#how-rnns-capture-context",
+    "href": "week-01/lecture-01.html#how-rnns-capture-context",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "1.3 How RNNs capture context",
+    "text": "1.3 How RNNs capture context\nConsider the sentence:\n\nI enjoyed the movie Transformers.\n\nAn RNN processes this sentence one word at a time. At every time step, it takes the current word embedding and the hidden state from the previous time step.\n\nh_t=f(h_{t-1},x_t)\n\nFor a vanilla RNN, this function can be written as:\n\nh_t=\\tanh(W_xx_t+W_hh_{t-1}+b)\n\nThe computation for our sentence would therefore look something like this:\n\n\\begin{aligned}\nh_1&=f(h_0,x_1)\\\\[6pt]\nh_2&=f(h_1,x_2)\\\\[6pt]\nh_3&=f(h_2,x_3)\\\\[6pt]\nh_4&=f(h_3,x_4)\\\\[6pt]\nh_5&=f(h_4,x_5)\n\\end{aligned}\n\nHere, the subscript indicates the position of the word in the input sequence.\nBy the time the RNN processes “movie”, its hidden state already contains information from “I enjoyed the”. The representation of “movie” is no longer just its original word embedding.\nThe obvious limitation here is that the RNN has not yet seen the word “Transformers”.\n\n1.3.1 Bidirectional RNNs\nOne way around this limitation is to process the sentence in both directions.\nThe forward RNN processes the input from left to right, while the backward RNN processes it from right to left.\n\n\\begin{aligned}\n\\overrightarrow{h_t}\n&=f(x_t,\\overrightarrow{h_{t-1}})\\\\[8pt]\n\\overleftarrow{h_t}\n&=g(x_t,\\overleftarrow{h_{t+1}})\n\\end{aligned}\n\nWe can then concatenate the two hidden states.\n\nh_t=\n\\begin{bmatrix}\n\\overrightarrow{h_t}\\\\\n\\overleftarrow{h_t}\n\\end{bmatrix}\n\nThis gives us a representation that incorporates information from both before and after the current word.\nHowever, we still have the same computational problem. Each RNN needs to process its respective sequence one step at a time.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#the-problem-with-sequential-computation",
+    "href": "week-01/lecture-01.html#the-problem-with-sequential-computation",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "1.4 The problem with sequential computation",
+    "text": "1.4 The problem with sequential computation\nSomething worth noticing is that the entire input sentence was available to us from the beginning.\nWe weren’t waiting for the next word to arrive. Yet, because of the recurrent equation, we couldn’t compute the representation of the fifth word without first computing the fourth, third, second and first.\nThe contextual understanding provided by recurrence is useful. The sequential dependency that comes with it is what we would like to remove.\nThis distinction becomes particularly important when training large models on GPUs, where we want to perform as many computations in parallel as possible.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#sequence-to-sequence-models",
+    "href": "week-01/lecture-01.html#sequence-to-sequence-models",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "1.5 Sequence-to-sequence models",
+    "text": "1.5 Sequence-to-sequence models\nA sequence-to-sequence model takes an input sequence and produces another sequence, which may have a different length.\nMachine translation is a good example of this.\nThe architecture consists of two parts: an encoder and a decoder.\n\n1.5.1 Encoder\nThe encoder processes the input sequence and produces a series of hidden states.\n\nh_1,h_2,\\ldots,h_T\n\nIn the basic encoder-decoder architecture, we take the final hidden state and use it as the representation of the entire sentence.\n\nc=h_T\n\nThis is referred to as the context vector, thought vector or concept vector.\n\n\n1.5.2 Decoder\nThe decoder takes this representation and starts generating the output sequence.\nIn a simplified encoder-decoder model, its initial state is given by the final encoder state.\n\n\\begin{aligned}\ns_0&=h_T\\\\[8pt]\ns_t&=f_{\\text{dec}}(s_{t-1},E_y[y_{t-1}])\n\\end{aligned}\n\nThe decoder’s hidden state is then used to predict a distribution over the target vocabulary.\n\np(y_t\\mid y_{&lt;t},x)\n=\n\\operatorname{softmax}(W_os_t+b_o)\n\nUnlike the encoder, the decoder does not initially have access to the complete sequence that it needs to generate. During inference, the next token depends on the tokens generated so far.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#problems-with-the-basic-encoder-decoder-architecture",
+    "href": "week-01/lecture-01.html#problems-with-the-basic-encoder-decoder-architecture",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "1.6 Problems with the basic encoder-decoder architecture",
+    "text": "1.6 Problems with the basic encoder-decoder architecture\nThere are two things to consider here.\nFirst, the entire input sentence is being compressed into a single fixed-length vector. As the sentence becomes longer, retaining all the relevant information in that vector becomes more difficult.\nSecond, there is no explicit mechanism for the decoder to identify which part of the input sentence is relevant while generating a particular output word.\nConsider the translation example used in the lecture:\n\nI enjoyed the movie Transformers.\n\nThe corresponding Tamil translation is approximately:\n\nNaan transfarmar padaththai rasiththen.\n\nWhile generating “Naan”, we would ideally want the decoder to focus more on “I”. While generating “rasiththen”, it should focus more on “enjoyed”.\nInstead of providing the decoder with a single representation of the entire sentence, what if we allowed it to access every encoder hidden state?\nThis is where attention comes in.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#attention-in-rnns",
+    "href": "week-01/lecture-01.html#attention-in-rnns",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "1.7 Attention in RNNs",
+    "text": "1.7 Attention in RNNs\nRather than discarding all the intermediate encoder states and retaining only the final one, we keep the entire collection.\n\nH=[h_1,h_2,\\ldots,h_T]\n\nOnce these hidden states are computed, we no longer need to run the encoder again for each decoding step.\nAt each decoder time step, we calculate a new context vector by taking a weighted sum of the encoder hidden states.\n\nc_t=\\sum_{j=1}^{T}\\alpha_{tj}h_j\n\nHere:\n\nt denotes the current decoder time step.\nj denotes a position in the input sequence.\nThe attention coefficient determines how much information from that input position contributes to the context vector.\n\nThe context vector is no longer fixed. It changes depending on what the decoder is currently trying to generate.\n\n1.7.1 Computing attention scores\nTo determine the relevance of each encoder state, we compare it with the previous decoder hidden state.\n\ne_{tj}\n=\n\\operatorname{score}(s_{t-1},h_j)\n\nOne possible way of calculating this score is additive attention.\n\ne_{tj}\n=\nv_a^\\top\n\\tanh(U_as_{t-1}+W_ah_j)\n\nThere are two separate linear transformations here, one for the decoder state and another for the encoder state. The resulting vectors are added, passed through tanh and finally multiplied by a learnable scoring vector.\nWhat we get at the end is a scalar telling us how relevant a particular encoder state is to the current decoder context.\n\n\n1.7.2 From scores to attention weights\nThe scores obtained from the previous equation could be any real number. To turn them into a distribution over the input words, we apply softmax.\n\n\\alpha_{tj}\n=\n\\frac{\\exp(e_{tj})}\n{\\sum_{k=1}^{T}\\exp(e_{tk})}\n\nThe resulting attention weights satisfy two important properties:\n\n\\begin{aligned}\n\\alpha_{tj}&\\geq0\\\\[8pt]\n\\sum_{j=1}^{T}\\alpha_{tj}&=1\n\\end{aligned}\n\nA larger weight means that the corresponding encoder state receives a larger coefficient when constructing the context vector.\n\n\n1.7.3 Calculating the context vector\nSuppose we have three encoder hidden states, each of dimension two. We can represent them as columns of a matrix.\n\nH=\n\\begin{bmatrix}\n1&3&2\\\\\n2&1&4\n\\end{bmatrix}\n\\qquad\n\\alpha=\n\\begin{bmatrix}\n0.2\\\\\n0.7\\\\\n0.1\n\\end{bmatrix}\n\nThe context vector can be calculated through a simple matrix-vector multiplication.\n\n\\begin{aligned}\nc&=H\\alpha\\\\[10pt]\n&=\n\\begin{bmatrix}\n1&3&2\\\\\n2&1&4\n\\end{bmatrix}\n\\begin{bmatrix}\n0.2\\\\\n0.7\\\\\n0.1\n\\end{bmatrix}\\\\[10pt]\n&=\n\\begin{bmatrix}\n0.2+2.1+0.2\\\\\n0.4+0.7+0.4\n\\end{bmatrix}\\\\[10pt]\n&=\n\\begin{bmatrix}\n2.5\\\\\n1.5\n\\end{bmatrix}\n\\end{aligned}\n\nThe second encoder state receives the largest weight, so its representation contributes more heavily to the resulting context vector.\nAt the next decoding step, the attention distribution may change, producing a different context vector from the same collection of encoder states.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#attention-and-word-alignment",
+    "href": "week-01/lecture-01.html#attention-and-word-alignment",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "1.8 Attention and word alignment",
+    "text": "1.8 Attention and word alignment\nFor an input sequence of length T and an output sequence of length U, we can arrange the attention weights into a matrix.\n\nA=\n\\begin{bmatrix}\n\\alpha_{11}&\\alpha_{12}&\\cdots&\\alpha_{1T}\\\\\n\\alpha_{21}&\\alpha_{22}&\\cdots&\\alpha_{2T}\\\\\n\\vdots&\\vdots&\\ddots&\\vdots\\\\\n\\alpha_{U1}&\\alpha_{U2}&\\cdots&\\alpha_{UT}\n\\end{bmatrix}\n\\in\\mathbb{R}^{U\\times T}\n\nEach row corresponds to an output word, and each column corresponds to an input word.\nFor our translation example, the attention weights might look something like this:\n\n\n\n\nI\nenjoyed\nthe\nmovie\nTransformers\n\n\n\n\nNaan\n0.80\n0.05\n0.05\n0.05\n0.05\n\n\ntransfarmar\n0.05\n0.05\n0.05\n0.10\n0.75\n\n\npadaththai\n0.04\n0.06\n0.10\n0.70\n0.10\n\n\nrasiththen\n0.05\n0.80\n0.05\n0.05\n0.05\n\n\n\nThese are illustrative values, not actual attention weights obtained from a trained model.\nNotice how different output words receive more information from different input words. The largest weights roughly correspond to the alignment we would expect from the translation.\nThis is often visualized using an attention heatmap.\nAlthough attention weights can reveal interesting relationships, they are not necessarily a complete explanation of the model’s predictions.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#can-attention-be-parallelized",
+    "href": "week-01/lecture-01.html#can-attention-be-parallelized",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "1.9 Can attention be parallelized?",
+    "text": "1.9 Can attention be parallelized?\nConsider the equation for an attention score again.\n\ne_{tj}\n=\n\\operatorname{score}(s_{t-1},h_j)\n\nAt a particular decoder time step, we already have access to every encoder state and the previous decoder hidden state.\nSuppose we are at time step four. Can we compute all of the following scores simultaneously?\n\ne_{41},e_{42},e_{43},\\ldots,e_{4T}\n\nYes, because calculating one of these scores does not require the result of another.\nHowever, can we simultaneously compute all attention scores for time steps three, four and five?\nNot in a conventional recurrent decoder.\nThe attention scores for time step four depend on the third decoder state. Computing that state requires completing the preceding recurrent computations.\nSo we have managed to parallelize attention across the input positions at a fixed decoder time step, but recurrence still prevents us from parallelizing all the time steps.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#vanishing-and-exploding-gradients",
+    "href": "week-01/lecture-01.html#vanishing-and-exploding-gradients",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "1.10 Vanishing and exploding gradients",
+    "text": "1.10 Vanishing and exploding gradients\nAnother issue with recurrent models is the difficulty of propagating gradients across many time steps.\nFor a recurrent computation, backpropagation involves repeatedly multiplying Jacobian matrices.\nLet:\n\nJ_i=\n\\frac{\\partial h_i}{\\partial h_{i-1}}\n\nUsing the chain rule:\n\n\\frac{\\partial h_t}{\\partial h_s}\n=\nJ_tJ_{t-1}\\cdots J_{s+1}\n\nIf these repeated products progressively shrink the gradient, we encounter the vanishing gradient problem. Information from earlier time steps becomes difficult to learn.\nIf they progressively increase its magnitude, we encounter the exploding gradient problem, which can make training unstable.\nArchitectures such as LSTMs and GRUs help alleviate some of these issues. They do not, however, remove the sequential nature of recurrence.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-01.html#what-we-want-from-a-new-architecture",
+    "href": "week-01/lecture-01.html#what-we-want-from-a-new-architecture",
+    "title": "1  L1 — Introduction to Transformers",
+    "section": "1.11 What we want from a new architecture",
+    "text": "1.11 What we want from a new architecture\nAt this point, the problem is fairly clear.\nWe want to retain the contextual representations provided by recurrent models, as well as the ability to focus on relevant words through attention.\nWhat we would like to remove is the requirement for each input representation to depend on the computation of the previous one.\nIf we could compute attention between input words using representations that are already available, rather than recurrent hidden states that arrive one at a time, we could potentially compute the contextual representations of all input positions in parallel.\nThis is essentially the motivation behind Transformers.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>1</span>  <span class='chapter-title'>L1 — Introduction to Transformers</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-02.html",
+    "href": "week-01/lecture-02.html",
+    "title": "2  L2 — Attention Is All You Need",
+    "section": "",
+    "text": "2.1 Moving Away from RNNs\nIn the previous lecture, we saw how introducing attention into an encoder-decoder architecture allows the decoder to look at different parts of the input sequence while generating an output.\nAlthough attention solves the problem of compressing an entire sequence into a fixed-length context vector, the underlying architecture is still recurrent.\nFor an RNN, the hidden state at any given position is dependent on the hidden state at the previous position.\nh_t = f(W_xx_t + W_hh_{t-1} + b)\nComputing the hidden state at position 5 requires us to first compute the hidden states at positions 1 through 4. Even when we have access to the entire input sequence, we cannot process all its tokens independently.\nThis raises an interesting question. If attention already allows us to establish relationships between different positions in a sequence, do we really need recurrence?\nThis is essentially the idea behind the Transformer architecture introduced in the 2017 paper Attention Is All You Need.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>L2 — Attention Is All You Need</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-02.html#the-transformer-architecture",
+    "href": "week-01/lecture-02.html#the-transformer-architecture",
+    "title": "2  L2 — Attention Is All You Need",
+    "section": "2.2 The Transformer Architecture",
+    "text": "2.2 The Transformer Architecture\nThe original Transformer follows an encoder-decoder architecture, similar to the sequence-to-sequence models discussed earlier.\nHowever, instead of using recurrent networks, it primarily relies on attention mechanisms and feed-forward neural networks.\nThe encoder consists of:\n\nSelf-attention\nPosition-wise feed-forward networks\n\nThe decoder consists of:\n\nMasked self-attention\nEncoder-decoder attention (cross-attention)\nPosition-wise feed-forward networks\n\nThe original Transformer uses six encoder layers and six decoder layers.\nUnlike an RNN, the encoder does not have to process input tokens one after another. All positions within an encoder layer can be processed in parallel.\nThe decoder, however, still generates tokens autoregressively during inference.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>L2 — Attention Is All You Need</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-02.html#the-need-for-contextual-representations",
+    "href": "week-01/lecture-02.html#the-need-for-contextual-representations",
+    "title": "2  L2 — Attention Is All You Need",
+    "section": "2.3 The Need for Contextual Representations",
+    "text": "2.3 The Need for Contextual Representations\nConsider the following two sentences:\n\nThe animal didn’t cross the street because it was too tired.\n\n\nThe animal didn’t cross the street because it was congested.\n\nIn the first sentence, the word it refers to the animal. In the second sentence, it refers to the street.\nIf we were using a conventional word embedding, the initial embedding for it would be identical in both sentences.\n\ne_{\\text{it}}^{(1)} = e_{\\text{it}}^{(2)}\n\nWhat we want instead is a representation that changes depending on the surrounding words.\n\nh_{\\text{it}}^{(1)} \\neq h_{\\text{it}}^{(2)}\n\nAn RNN achieves this by passing information through its hidden states. A Transformer achieves this through self-attention.\nThe idea is to construct a new representation of each token using information from the other tokens in the sequence.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>L2 — Attention Is All You Need</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-02.html#self-attention",
+    "href": "week-01/lecture-02.html#self-attention",
+    "title": "2  L2 — Attention Is All You Need",
+    "section": "2.4 Self-Attention",
+    "text": "2.4 Self-Attention\nSuppose we have an input sequence consisting of T tokens, represented by their embeddings.\n\nH = [h_1,h_2,\\ldots,h_T]\n\nTo obtain a contextual representation of the token at position i, we compute a weighted combination of the representations in the sequence.\n\ns_i = \\sum_{j=1}^{T}\\alpha_{ij}h_j\n\nHere, \\alpha_{ij} represents how much attention the token at position i pays to the token at position j.\nThe attention weights are normalized such that:\n\n\\begin{aligned}\n\\alpha_{ij} &\\geq 0 \\\\[8pt]\n\\sum_{j=1}^{T}\\alpha_{ij} &= 1\n\\end{aligned}\n\nIn the actual Transformer implementation, this weighted combination is performed over projected value vectors rather than directly over the original embeddings. We will look at that in the next lecture.\n\n2.4.1 The Attention Matrix\nFor a sequence of three tokens, we could have an attention matrix such as:\n\nA =\n\\begin{bmatrix}\n0.6 & 0.3 & 0.1 \\\\\n0.2 & 0.5 & 0.3 \\\\\n0.1 & 0.7 & 0.2\n\\end{bmatrix}\n\nEach row corresponds to the token whose representation we are updating. Each column corresponds to a token from which information is being collected.\nFrom the first row, we can write:\n\n\\begin{aligned}\ns_1 &= 0.6h_1 + 0.3h_2 + 0.1h_3 \\\\[8pt]\ns_2 &= 0.2h_1 + 0.5h_2 + 0.3h_3 \\\\[8pt]\ns_3 &= 0.1h_1 + 0.7h_2 + 0.2h_3\n\\end{aligned}\n\nNotice that the attention matrix need not be symmetric. The first token may pay considerable attention to the second token, while the second token may not pay as much attention to the first.\nFor a sequence of length T, the self-attention matrix has dimensions:\n\nA\\in\\mathbb{R}^{T\\times T}\n\nEvery token can establish a direct relationship with every other token, regardless of how far apart they are in the sequence.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>L2 — Attention Is All You Need</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-02.html#revisiting-the-earlier-example",
+    "href": "week-01/lecture-02.html#revisiting-the-earlier-example",
+    "title": "2  L2 — Attention Is All You Need",
+    "section": "2.5 Revisiting the Earlier Example",
+    "text": "2.5 Revisiting the Earlier Example\nComing back to the sentences involving the animal and the street, we would expect the contextual representation of it to depend more on the animal in the first sentence and on the street in the second.\nAn illustrative set of attention weights might look like this:\n\n\n\nAttended word\nIt was tired\nIt was congested\n\n\n\n\nanimal\n0.70\n0.15\n\n\nstreet\n0.15\n0.70\n\n\nRemaining words combined\n0.15\n0.15\n\n\n\nThese are hypothetical attention weights, not values obtained from a trained Transformer.\nThrough training, the model learns which information from the surrounding tokens is useful for constructing a representation.\nIt is worth noting that attention does not necessarily correspond to grammatical or semantic relationships that humans can interpret. Resolving the meaning of a pronoun is simply one way to understand what contextualization can achieve.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>L2 — Attention Is All You Need</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-02.html#from-additive-attention-to-self-attention",
+    "href": "week-01/lecture-02.html#from-additive-attention-to-self-attention",
+    "title": "2  L2 — Attention Is All You Need",
+    "section": "2.6 From Additive Attention to Self-Attention",
+    "text": "2.6 From Additive Attention to Self-Attention\nRecall the scoring function used in additive attention:\n\ne_{tj} =\nv_a^\\top\n\\tanh(U_as_{t-1}+W_ah_j)\n\nWe are essentially doing the following:\n\nApplying a linear transformation to the decoder hidden state.\nApplying another linear transformation to the encoder hidden state.\nAdding the resulting vectors.\nApplying a nonlinear activation.\nTaking a dot product with a learned vector.\n\nThe alignment scores are then passed through a softmax function.\n\n\\alpha_{tj} =\n\\frac{\\exp(e_{tj})}\n{\\sum_{k=1}^{T}\\exp(e_{tk})}\n\nThe Transformer takes a different approach. Instead of computing alignment scores through an additional nonlinear network, we can project the input representations into separate vector spaces and calculate similarities through dot products.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>L2 — Attention Is All You Need</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-02.html#query-key-and-value",
+    "href": "week-01/lecture-02.html#query-key-and-value",
+    "title": "2  L2 — Attention Is All You Need",
+    "section": "2.7 Query, Key and Value",
+    "text": "2.7 Query, Key and Value\nRather than using the same token representation for every operation, we derive three different representations from each input embedding.\n\n\\begin{aligned}\nq_i &= W_Qh_i \\\\[8pt]\nk_i &= W_Kh_i \\\\[8pt]\nv_i &= W_Vh_i\n\\end{aligned}\n\nThese are known as the query, key and value vectors.\n\nQuery: Represents the information a token is looking for.\nKey: Represents the information a token can be matched against.\nValue: Contains the information that will actually be passed to other tokens.\n\nThe query and key vectors are used to determine how relevant two tokens are to one another. The value vectors are then combined according to the resulting attention weights.\nA simple analogy would be searching for something in a database. We use a query to find matching keys and retrieve their associated values.\nThe important distinction is that we do not retrieve just one value. We obtain a weighted combination of multiple values.\nThe matrices W_Q, W_K and W_V are learned during training. They are not manually designed to capture particular linguistic relationships.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>L2 — Attention Is All You Need</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-02.html#self-attention-and-cross-attention",
+    "href": "week-01/lecture-02.html#self-attention-and-cross-attention",
+    "title": "2  L2 — Attention Is All You Need",
+    "section": "2.8 Self-Attention and Cross-Attention",
+    "text": "2.8 Self-Attention and Cross-Attention\nThe distinction between self-attention and cross-attention lies in where the query, key and value vectors come from.\n\n2.8.1 Self-Attention\nThe queries, keys and values are all derived from the same input sequence.\nIn the encoder, this allows every input token to collect information from the other input tokens.\n\n\\begin{aligned}\nQ &= XW_Q \\\\[8pt]\nK &= XW_K \\\\[8pt]\nV &= XW_V\n\\end{aligned}\n\nFor an input sequence of length T:\n\nA_{\\text{self}}\\in\\mathbb{R}^{T\\times T}\n\n\n\n2.8.2 Cross-Attention\nThe queries come from one sequence, while the keys and values come from another.\nIn the original Transformer decoder, the queries are derived from the decoder representations, while the keys and values are derived from the encoder outputs.\n\n\\begin{aligned}\nQ &= X_{\\text{decoder}}W_Q \\\\[8pt]\nK &= X_{\\text{encoder}}W_K \\\\[8pt]\nV &= X_{\\text{encoder}}W_V\n\\end{aligned}\n\nIf the encoder sequence has length T and the decoder sequence has length U, the attention matrix becomes:\n\nA_{\\text{cross}}\\in\\mathbb{R}^{U\\times T}\n\n\n\n\n\n\n\n\n\n\nSelf-Attention\nCross-Attention\n\n\n\n\nQueries\nSame sequence\nDecoder sequence\n\n\nKeys\nSame sequence\nEncoder sequence\n\n\nValues\nSame sequence\nEncoder sequence\n\n\nPurpose\nContextualization\nInformation retrieval from another sequence",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>L2 — Attention Is All You Need</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-02.html#why-remove-recurrence",
+    "href": "week-01/lecture-02.html#why-remove-recurrence",
+    "title": "2  L2 — Attention Is All You Need",
+    "section": "2.9 Why Remove Recurrence?",
+    "text": "2.9 Why Remove Recurrence?\nConsider two tokens located at opposite ends of a long sentence.\nIn a recurrent network, information from the first token has to travel through multiple intermediate hidden states before reaching the last token.\nIn self-attention, the two tokens can interact directly through their query and key vectors.\nFor a sequence of length T:\n\n\n\nProperty\nRNN\nSelf-Attention\n\n\n\n\nSequential operations across positions\nO(T)\nO(1) per layer\n\n\nMaximum interaction path length\nO(T)\nO(1) per layer\n\n\nParallel processing of positions\nLimited\nYes\n\n\n\nThis does not mean that self-attention is computationally free. Since every token interacts with every other token, standard full self-attention has a quadratic dependence on sequence length.\n\n\\text{Number of attention scores} = T^2\n\nDoubling the sequence length results in four times as many attention scores.\nTransformers therefore exchange the sequential bottleneck of recurrent networks for a computation that is highly parallelizable but becomes increasingly expensive for long sequences.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>2</span>  <span class='chapter-title'>L2 — Attention Is All You Need</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html",
+    "href": "week-01/lecture-03.html",
+    "title": "3  L3 — Self-Attention",
+    "section": "",
+    "text": "3.1 Input Representation\nIn the previous lecture, we looked at why a token needs a contextual representation rather than just a static embedding. We also introduced the idea of deriving separate query, key and value vectors from each token.\nWe will now go through the actual computation involved in a self-attention layer.\nSuppose we have a sequence of T tokens, each represented by an embedding of dimension d_{\\text{model}}.\nWe can arrange these embeddings into a matrix X, where each row represents a token.\nX =\n\\begin{bmatrix}\nx_1^\\top \\\\\nx_2^\\top \\\\\n\\vdots \\\\\nx_T^\\top\n\\end{bmatrix}\n\\in\\mathbb{R}^{T\\times d_{\\text{model}}}\nFor example, if we have four tokens and each token has an embedding dimension of 512:\nX\\in\\mathbb{R}^{4\\times512}\nThe sequence length determines the number of rows, while the embedding dimension determines the number of columns.\nThroughout this section, we use the convention of storing tokens as rows. If the tokens are stored as columns instead, some of the matrix multiplications will appear transposed, but the underlying computation remains the same.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#query-key-and-value-projections",
+    "href": "week-01/lecture-03.html#query-key-and-value-projections",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.2 Query, Key and Value Projections",
+    "text": "3.2 Query, Key and Value Projections\nWe introduce three trainable weight matrices.\n\n\\begin{aligned}\nW_Q &\\in \\mathbb{R}^{d_{\\text{model}}\\times d_k} \\\\[8pt]\nW_K &\\in \\mathbb{R}^{d_{\\text{model}}\\times d_k} \\\\[8pt]\nW_V &\\in \\mathbb{R}^{d_{\\text{model}}\\times d_v}\n\\end{aligned}\n\nHere, d_k is the dimensionality of the query and key vectors, while d_v is the dimensionality of the value vectors.\nThe query, key and value matrices are obtained by applying linear transformations to the input.\n\n\\begin{aligned}\nQ &= XW_Q \\\\[8pt]\nK &= XW_K \\\\[8pt]\nV &= XW_V\n\\end{aligned}\n\nThe resulting dimensions are:\n\n\\begin{aligned}\nQ &\\in\\mathbb{R}^{T\\times d_k} \\\\[8pt]\nK &\\in\\mathbb{R}^{T\\times d_k} \\\\[8pt]\nV &\\in\\mathbb{R}^{T\\times d_v}\n\\end{aligned}\n\nAll tokens are projected using the same three weight matrices.\nThis is important because the model does not learn a separate set of projection weights for every token position. It learns transformations that can be applied to tokens at any position.\nFor simplicity, we omit projection biases in the following calculations.\n\n3.2.1 Dimensions of the Projections\nSuppose we have:\n\n\n\nQuantity\nValue\n\n\n\n\nSequence length\n10\n\n\nModel dimension\n512\n\n\nQuery dimension\n64\n\n\nKey dimension\n64\n\n\nValue dimension\n64\n\n\n\nThe query projection becomes:\n\n\\underbrace{X}_{10\\times512}\n\\underbrace{W_Q}_{512\\times64}\n=\n\\underbrace{Q}_{10\\times64}\n\nSimilarly:\n\n\\begin{aligned}\nK &\\in\\mathbb{R}^{10\\times64} \\\\[8pt]\nV &\\in\\mathbb{R}^{10\\times64}\n\\end{aligned}\n\nWe still have ten tokens. Only the dimensionality of their representations has changed.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#computing-attention-scores",
+    "href": "week-01/lecture-03.html#computing-attention-scores",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.3 Computing Attention Scores",
+    "text": "3.3 Computing Attention Scores\nOnce the query and key vectors have been obtained, we need to determine how relevant each token is to every other token.\nWe do this by taking the dot product between the query of one token and the key of another.\n\ne_{ij} = q_i^\\top k_j\n\nFor two vectors of dimension d_k:\n\nq_i^\\top k_j =\n\\sum_{r=1}^{d_k}q_{ir}k_{jr}\n\nA larger dot product results in a larger unnormalized attention score.\nInstead of computing each dot product individually, we can perform all these operations through a single matrix multiplication.\n\nS = QK^\\top\n\nLooking at the dimensions:\n\n\\underbrace{Q}_{T\\times d_k}\n\\underbrace{K^\\top}_{d_k\\times T}\n=\n\\underbrace{S}_{T\\times T}\n\nWritten in expanded form:\n\nS =\n\\begin{bmatrix}\nq_1^\\top k_1 & q_1^\\top k_2 & \\cdots & q_1^\\top k_T \\\\\nq_2^\\top k_1 & q_2^\\top k_2 & \\cdots & q_2^\\top k_T \\\\\n\\vdots & \\vdots & \\ddots & \\vdots \\\\\nq_T^\\top k_1 & q_T^\\top k_2 & \\cdots & q_T^\\top k_T\n\\end{bmatrix}\n\nAn element at position (i,j) describes the compatibility between the query of token i and the key of token j.\nAt this point, these are merely scores. They can be negative, positive or zero and do not necessarily sum to one.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#why-do-we-scale-the-dot-products",
+    "href": "week-01/lecture-03.html#why-do-we-scale-the-dot-products",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.4 Why Do We Scale the Dot Products?",
+    "text": "3.4 Why Do We Scale the Dot Products?\nThe Transformer does not directly apply softmax to the dot products. It first divides them by the square root of the key dimension.\n\nS_{\\text{scaled}} =\n\\frac{QK^\\top}{\\sqrt{d_k}}\n\nTo understand why, consider what happens as the dimensionality of the query and key vectors increases.\nA dot product is a sum of individual component-wise products.\n\nq^\\top k =\nq_1k_1+q_2k_2+\\cdots+q_{d_k}k_{d_k}\n\nUnder the simplifying assumption that the components are independent, have zero mean and unit variance:\n\n\\begin{aligned}\n\\mathbb{E}[q^\\top k] &= 0 \\\\[8pt]\n\\operatorname{Var}(q^\\top k) &= d_k \\\\[8pt]\n\\operatorname{Std}(q^\\top k) &= \\sqrt{d_k}\n\\end{aligned}\n\nAs the dimensionality increases, the dot products tend to have a larger spread.\nDividing by the standard deviation gives us:\n\n\\operatorname{Var}\n\\left(\n\\frac{q^\\top k}{\\sqrt{d_k}}\n\\right)\n=1\n\nThis helps keep the magnitude of the scores under control.\n\n3.4.1 Effect on Softmax\nConsider two sets of scores:\n\n\\begin{aligned}\ns_1 &= [1,2,3] \\\\[8pt]\ns_2 &= [10,20,30]\n\\end{aligned}\n\nApplying softmax:\n\n\\begin{aligned}\n\\operatorname{softmax}(s_1)\n&\\approx [0.090,0.245,0.665] \\\\[8pt]\n\\operatorname{softmax}(s_2)\n&\\approx [0.000000002,0.000045,0.999955]\n\\end{aligned}\n\nBoth sets have the same ordering of scores, but the second produces a distribution that is almost entirely concentrated on one element.\nThis is referred to as softmax saturation. When the outputs become very close to zero or one, the gradients can become extremely small.\nScaling the scores reduces the likelihood of this happening, particularly when the query and key dimensions are large.\nFor d_k=64, the scaling factor is simply:\n\n\\sqrt{64}=8\n\nIt is the query/key dimension that determines the scaling factor, not the sequence length or the model embedding dimension.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#obtaining-attention-weights",
+    "href": "week-01/lecture-03.html#obtaining-attention-weights",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.5 Obtaining Attention Weights",
+    "text": "3.5 Obtaining Attention Weights\nWe apply softmax independently to each row of the scaled score matrix.\n\nA =\n\\operatorname{softmax}\n\\left(\n\\frac{QK^\\top}{\\sqrt{d_k}}\n\\right)\n\nFor an individual element:\n\n\\alpha_{ij} =\n\\frac{\n\\exp\\left(\\frac{q_i^\\top k_j}{\\sqrt{d_k}}\\right)\n}{\n\\displaystyle\\sum_{r=1}^{T}\n\\exp\\left(\\frac{q_i^\\top k_r}{\\sqrt{d_k}}\\right)\n}\n\nAfter applying softmax, each row represents a probability distribution over the tokens in the sequence.\n\n\\begin{aligned}\n0 &\\leq \\alpha_{ij}\\leq 1 \\\\[8pt]\n\\sum_{j=1}^{T}\\alpha_{ij} &= 1\n\\end{aligned}\n\nWe normalize row-wise because, for each query, we want to determine how much information should be collected from each of the available value vectors.\nThe columns of the attention matrix do not necessarily sum to one.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#combining-the-value-vectors",
+    "href": "week-01/lecture-03.html#combining-the-value-vectors",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.6 Combining the Value Vectors",
+    "text": "3.6 Combining the Value Vectors\nSo far, we have only calculated how much attention each token should pay to every other token.\nThe actual information being transferred comes from the value vectors.\nFor the token at position i:\n\nz_i = \\sum_{j=1}^{T}\\alpha_{ij}v_j\n\nFor the entire sequence, this becomes another matrix multiplication.\n\nZ=AV\n\nThe dimensions are:\n\n\\underbrace{A}_{T\\times T}\n\\underbrace{V}_{T\\times d_v}\n=\n\\underbrace{Z}_{T\\times d_v}\n\nEach output token now contains a combination of information from the input sequence.\nThe number of output tokens remains unchanged, but their representations have become contextualized.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#scaled-dot-product-attention",
+    "href": "week-01/lecture-03.html#scaled-dot-product-attention",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.7 Scaled Dot-Product Attention",
+    "text": "3.7 Scaled Dot-Product Attention\nPutting the previous operations together gives us the standard attention equation used in Transformers.\n\n\\boxed{\n\\operatorname{Attention}(Q,K,V)=\n\\operatorname{softmax}\n\\left(\n\\frac{QK^\\top}{\\sqrt{d_k}}\n\\right)V\n}\n\nThere are three main operations inside this equation:\n\nCompute the compatibility between queries and keys.\nScale and normalize the scores.\nUse the normalized scores to combine the values.\n\n\n\n\nOperation\nOutput dimension\n\n\n\n\nQuery projection\nT\\times d_k\n\n\nKey projection\nT\\times d_k\n\n\nValue projection\nT\\times d_v\n\n\nQuery-key dot product\nT\\times T\n\n\nScaling\nT\\times T\n\n\nSoftmax\nT\\times T\n\n\nWeighted sum of values\nT\\times d_v",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#numerical-example",
+    "href": "week-01/lecture-03.html#numerical-example",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.8 Numerical Example",
+    "text": "3.8 Numerical Example\nLet us consider a sequence of three tokens, with query, key and value vectors of dimension two.\nAssume that the following matrices have already been obtained through the projection operations.\n\nQ=\n\\begin{bmatrix}\n1&0\\\\\n0&1\\\\\n1&1\n\\end{bmatrix}\n\\qquad\nK=\n\\begin{bmatrix}\n1&0\\\\\n0&1\\\\\n1&1\n\\end{bmatrix}\n\\qquad\nV=\n\\begin{bmatrix}\n2&0\\\\\n0&2\\\\\n1&1\n\\end{bmatrix}\n\n\n3.8.1 Step 1: Calculate the Attention Scores\nWe compute the dot product between each query and each key.\n\nK^\\top =\n\\begin{bmatrix}\n1&0&1\\\\\n0&1&1\n\\end{bmatrix}\n\nTherefore:\n\n\\begin{aligned}\nS &= QK^\\top \\\\[8pt]\n&=\n\\begin{bmatrix}\n1&0\\\\\n0&1\\\\\n1&1\n\\end{bmatrix}\n\\begin{bmatrix}\n1&0&1\\\\\n0&1&1\n\\end{bmatrix}\n\\\\[12pt]\n&=\n\\begin{bmatrix}\n1&0&1\\\\\n0&1&1\\\\\n1&1&2\n\\end{bmatrix}\n\\end{aligned}\n\nThe resulting matrix has dimensions 3\\times3, since there are three queries and three keys.\n\n\n3.8.2 Step 2: Scale the Scores\nSince the key dimension is two:\n\n\\begin{aligned}\nd_k &= 2 \\\\[8pt]\n\\sqrt{d_k} &= \\sqrt{2}\\approx1.4142\n\\end{aligned}\n\nDividing every element by this value:\n\nS_{\\text{scaled}}\n\\approx\n\\begin{bmatrix}\n0.7071&0&0.7071\\\\\n0&0.7071&0.7071\\\\\n0.7071&0.7071&1.4142\n\\end{bmatrix}\n\n\n\n3.8.3 Step 3: Apply Row-Wise Softmax\nTaking the first row as an example:\n\n\\begin{aligned}\n\\alpha_{11}\n&=\n\\frac{e^{0.7071}}\n{e^{0.7071}+e^0+e^{0.7071}}\n\\approx0.4011 \\\\[12pt]\n\\alpha_{12}\n&=\n\\frac{e^0}\n{e^{0.7071}+e^0+e^{0.7071}}\n\\approx0.1978 \\\\[12pt]\n\\alpha_{13}\n&\\approx0.4011\n\\end{aligned}\n\nRepeating this for every row gives us:\n\nA\\approx\n\\begin{bmatrix}\n0.4011&0.1978&0.4011\\\\\n0.1978&0.4011&0.4011\\\\\n0.2483&0.2483&0.5035\n\\end{bmatrix}\n\nNotice how each row sums to approximately one, allowing for rounding errors.\n\n\n3.8.4 Step 4: Multiply by the Value Matrix\n\nZ=\n\\begin{bmatrix}\n0.4011&0.1978&0.4011\\\\\n0.1978&0.4011&0.4011\\\\\n0.2483&0.2483&0.5035\n\\end{bmatrix}\n\\begin{bmatrix}\n2&0\\\\\n0&2\\\\\n1&1\n\\end{bmatrix}\n\nFor the first output token:\n\n\\begin{aligned}\nz_1 &=\n0.4011\n\\begin{bmatrix}2\\\\0\\end{bmatrix}\n+\n0.1978\n\\begin{bmatrix}0\\\\2\\end{bmatrix}\n+\n0.4011\n\\begin{bmatrix}1\\\\1\\end{bmatrix}\n\\\\[12pt]\n&\\approx\n\\begin{bmatrix}\n1.2033\\\\\n0.7967\n\\end{bmatrix}\n\\end{aligned}\n\nThe final output, calculated using the unrounded attention weights, is approximately:\n\nZ\\approx\n\\begin{bmatrix}\n1.2033&0.7967\\\\\n0.7967&1.2033\\\\\n1.0000&1.0000\n\\end{bmatrix}\n\nCompare the original value matrix with the output matrix. Each output vector is no longer just an isolated representation of its corresponding token. It has collected information from the other tokens as well.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#implementing-self-attention",
+    "href": "week-01/lecture-03.html#implementing-self-attention",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.9 Implementing Self-Attention",
+    "text": "3.9 Implementing Self-Attention\nThe actual computation can be implemented in PyTorch using a few matrix operations.\nimport torch\nimport math\n\n\ndef attention(Q, K, V):\n    d_k = Q.shape[-1]\n\n    scores = Q @ K.transpose(-2, -1)\n    scores = scores / math.sqrt(d_k)\n\n    weights = torch.softmax(scores, dim=-1)\n\n    output = weights @ V\n\n    return output, weights\nUsing the matrices from the previous example:\nQ = torch.tensor([\n    [1., 0.],\n    [0., 1.],\n    [1., 1.]\n])\n\nK = Q.clone()\n\nV = torch.tensor([\n    [2., 0.],\n    [0., 2.],\n    [1., 1.]\n])\n\noutput, weights = attention(Q, K, V)\n\nprint(weights)\nprint(output)\nThe function returns both the contextualized representations and the attention weights used to construct them.\nIn practice, the matrices Q, K and V would be obtained from trainable linear layers rather than being defined manually.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#trainable-parameters",
+    "href": "week-01/lecture-03.html#trainable-parameters",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.10 Trainable Parameters",
+    "text": "3.10 Trainable Parameters\nIt is easy to confuse the attention weights with the trainable weight matrices.\nThe trainable parameters are:\n\nW_Q,\\quad W_K,\\quad W_V\n\nThe attention matrix A, on the other hand, is computed dynamically for each input.\nConsider two different input sentences. Both pass through the same projection matrices, but they produce different queries, keys, values and consequently different attention weights.\nThe number of trainable projection weights in a single attention head, excluding biases, is:\n\n\\begin{aligned}\nP_Q &= d_{\\text{model}}d_k \\\\[8pt]\nP_K &= d_{\\text{model}}d_k \\\\[8pt]\nP_V &= d_{\\text{model}}d_v\n\\end{aligned}\n\nAdding them together:\n\nP_{\\text{QKV}}\n=\nd_{\\text{model}}(2d_k+d_v)\n\nIf the query, key and value dimensions are equal:\n\nP_{\\text{QKV}}=3d_{\\text{model}}d_k\n\nIncreasing the sequence length does not increase the number of trainable parameters in these projections. It increases the number of computations and intermediate activations.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#computational-complexity",
+    "href": "week-01/lecture-03.html#computational-complexity",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.11 Computational Complexity",
+    "text": "3.11 Computational Complexity\nFor a sequence of length T, computing the query-key dot products requires:\n\nO(T^2d_k)\n\nMultiplying the attention matrix by the value matrix requires:\n\nO(T^2d_v)\n\nAssuming equal key and value dimensions, the complexity of these attention operations becomes:\n\nO(T^2d_k)\n\nThe standard attention matrix itself contains:\n\nT^2\n\nelements.\n\n\n\nSequence length\nAttention matrix elements\n\n\n\n\n128\n16,384\n\n\n256\n65,536\n\n\n512\n262,144\n\n\n1,024\n1,048,576\n\n\n2,048\n4,194,304\n\n\n4,096\n16,777,216\n\n\n\nThis quadratic growth is one of the main reasons why processing long sequences becomes expensive in Transformers.\nMemory-efficient implementations can avoid explicitly storing the entire attention matrix, although standard exact full attention still involves pairwise interactions between tokens.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#self-attention-and-token-position",
+    "href": "week-01/lecture-03.html#self-attention-and-token-position",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.12 Self-Attention and Token Position",
+    "text": "3.12 Self-Attention and Token Position\nThere is one problem with the self-attention mechanism discussed so far.\nNone of its operations explicitly accounts for the position of a token in a sentence.\nFor example:\n\nThe dog chased the cat.\n\n\nThe cat chased the dog.\n\nBoth sentences contain the same words but convey different meanings.\nWithout positional information, unmasked self-attention is permutation equivariant. Rearranging the input tokens simply rearranges the corresponding output representations.\nMathematically, for a permutation matrix P:\n\n\\operatorname{SelfAttention}(PX)\n=\nP\\operatorname{SelfAttention}(X)\n\nUnlike an RNN, which processes tokens in a particular order, the Transformer encoder needs an explicit way to account for token positions.\nThis is why positional encodings or other positional mechanisms are introduced into Transformer architectures.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-03.html#limitations-of-a-single-attention-head",
+    "href": "week-01/lecture-03.html#limitations-of-a-single-attention-head",
+    "title": "3  L3 — Self-Attention",
+    "section": "3.13 Limitations of a Single Attention Head",
+    "text": "3.13 Limitations of a Single Attention Head\nSo far, we have considered only one set of query, key and value projection matrices.\nA sentence can contain several relationships that are worth capturing simultaneously. A particular token may need information about its grammatical role, its relationship with another noun, or the broader meaning of the sentence.\nWith a single attention head, all these interactions must be represented through one attention distribution per query.\nInstead, we can introduce multiple sets of learned projections, allowing different attention mechanisms to operate on the same sequence in parallel.\nThis leads us to multi-head attention, which we will look at in the next lecture.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>3</span>  <span class='chapter-title'>L3 — Self-Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html",
+    "href": "week-01/lecture-04.html",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "",
+    "text": "4.1 Why Multiple Attention Heads?\nIn the previous lecture, we worked through the computation of a single self-attention mechanism. Given an input sequence, we projected the embeddings into query, key and value vectors, calculated the attention weights and obtained a contextualized representation for each token.\nThere is, however, no particular reason why we should restrict ourselves to just one set of query, key and value projections.\nConsider the sentence:\nWhile constructing a representation for the word it, there are several relationships that could be useful.\nA single attention head produces one distribution of attention weights for a given query. Although it can attend to multiple tokens, it uses the same distribution to combine information across all dimensions of the value vectors.\nWhat if we had multiple attention mechanisms, each learning its own projections and attending to the sequence differently?\nThis is the idea behind multi-head attention.\nAn analogy can be drawn with convolutional neural networks. Different convolutional filters learn to extract different features from the same input. Similarly, different attention heads can learn different ways of gathering information from the same sequence.\nWe do not explicitly assign grammatical or semantic tasks to individual heads. Whatever specialization occurs is learned during training, and not every head necessarily has an easily interpretable purpose.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#why-multiple-attention-heads",
+    "href": "week-01/lecture-04.html#why-multiple-attention-heads",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "",
+    "text": "The animal didn’t cross the street because it was too tired.\n\n\n\nIts relationship with animal, which tells us what the pronoun refers to.\nIts relationship with was, which provides grammatical information.\nIts relationship with tired, which describes the state of the animal.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#independent-query-key-and-value-projections",
+    "href": "week-01/lecture-04.html#independent-query-key-and-value-projections",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.2 Independent Query, Key and Value Projections",
+    "text": "4.2 Independent Query, Key and Value Projections\nSuppose we have a total of H attention heads.\nEach head has its own set of trainable weight matrices.\n\n\\begin{aligned}\n\\text{Head}_1 &: W_Q^{(1)}, W_K^{(1)}, W_V^{(1)} \\\\[8pt]\n\\text{Head}_2 &: W_Q^{(2)}, W_K^{(2)}, W_V^{(2)} \\\\[8pt]\n&\\;\\vdots \\\\[8pt]\n\\text{Head}_H &: W_Q^{(H)}, W_K^{(H)}, W_V^{(H)}\n\\end{aligned}\n\nAlthough every head receives the same input matrix, the projections can be different because the weight matrices are different.\nFor the head at index i:\n\n\\begin{aligned}\nQ_i &= XW_Q^{(i)} \\\\[8pt]\nK_i &= XW_K^{(i)} \\\\[8pt]\nV_i &= XW_V^{(i)}\n\\end{aligned}\n\nEach head then performs scaled dot-product attention independently.\n\nZ_i =\n\\operatorname{softmax}\n\\left(\n\\frac{Q_iK_i^\\top}{\\sqrt{d_k}}\n\\right)V_i\n\nSince the projection matrices are different, the heads can produce different attention matrices and consequently different contextual representations.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#dimensions-of-an-attention-head",
+    "href": "week-01/lecture-04.html#dimensions-of-an-attention-head",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.3 Dimensions of an Attention Head",
+    "text": "4.3 Dimensions of an Attention Head\nThe original Transformer uses an embedding dimension of 512 and eight attention heads.\nRather than giving every head a dimension of 512, the model dimension is divided equally among the heads.\n\n\\begin{aligned}\nd_{\\text{model}} &= 512 \\\\[8pt]\nH &= 8 \\\\[8pt]\nd_k=d_v\n&=\\frac{d_{\\text{model}}}{H}\n=\\frac{512}{8}\n=64\n\\end{aligned}\n\nThe weight matrices for each head therefore have dimensions:\n\nW_Q^{(i)},W_K^{(i)},W_V^{(i)}\n\\in\\mathbb{R}^{512\\times64}\n\nFor an input sequence of length T:\n\nX\\in\\mathbb{R}^{T\\times512}\n\nThe corresponding projected matrices are:\n\nQ_i,K_i,V_i\\in\\mathbb{R}^{T\\times64}\n\nThe attention computation within each head becomes:\n\n\\begin{aligned}\nQ_iK_i^\\top &\\in\\mathbb{R}^{T\\times T} \\\\[8pt]\nA_i &\\in\\mathbb{R}^{T\\times T} \\\\[8pt]\nZ_i=A_iV_i &\\in\\mathbb{R}^{T\\times64}\n\\end{aligned}\n\nEach head produces a representation of dimension 64 for every token.\nOne thing to note is that we divide the embedding dimension, not the sequence length. All eight heads have access to the entire input sequence.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#concatenating-the-attention-heads",
+    "href": "week-01/lecture-04.html#concatenating-the-attention-heads",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.4 Concatenating the Attention Heads",
+    "text": "4.4 Concatenating the Attention Heads\nOnce all heads have completed their attention computation, their outputs need to be combined.\nThis is done by concatenating the output representations along the feature dimension.\n\nZ_{\\text{concat}} =\n\\operatorname{Concat}(Z_1,Z_2,\\ldots,Z_H)\n\nFor eight heads, each producing 64 features per token:\n\n\\begin{aligned}\nZ_{\\text{concat}}\n&\\in\\mathbb{R}^{T\\times(8\\times64)} \\\\[8pt]\n&\\in\\mathbb{R}^{T\\times512}\n\\end{aligned}\n\nWe have effectively recovered the original model dimension.\n\n4.4.1 Example\nSuppose we have two tokens and two attention heads, with each head producing a two-dimensional representation.\n\nZ_1 =\n\\begin{bmatrix}\n1&2\\\\\n5&6\n\\end{bmatrix}\n\\qquad\nZ_2 =\n\\begin{bmatrix}\n3&4\\\\\n7&8\n\\end{bmatrix}\n\nConcatenating them gives:\n\nZ_{\\text{concat}}=\n\\begin{bmatrix}\n1&2&3&4\\\\\n5&6&7&8\n\\end{bmatrix}\n\nNotice that concatenation increases the number of columns but leaves the number of rows unchanged.\nWe still have two tokens, but each token now contains features collected by both attention heads.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#output-projection",
+    "href": "week-01/lecture-04.html#output-projection",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.5 Output Projection",
+    "text": "4.5 Output Projection\nSimply concatenating the heads would leave their individual representations next to each other without allowing their features to interact.\nWe therefore introduce another trainable matrix, known as the output projection matrix.\n\nW_O\\in\\mathbb{R}^{Hd_v\\times d_{\\text{model}}}\n\nThe concatenated representation is multiplied by this matrix.\n\nZ=Z_{\\text{concat}}W_O\n\nFor the original Transformer:\n\n\\underbrace{Z_{\\text{concat}}}_{T\\times512}\n\\underbrace{W_O}_{512\\times512}\n=\n\\underbrace{Z}_{T\\times512}\n\nThe output projection allows information obtained by different heads to be mixed together.\nIt is worth distinguishing the output projection from the value projection. The value projection operates before attention is computed, whereas the output projection operates after the attention heads have been combined.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#the-multi-head-attention-equation",
+    "href": "week-01/lecture-04.html#the-multi-head-attention-equation",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.6 The Multi-Head Attention Equation",
+    "text": "4.6 The Multi-Head Attention Equation\nPutting everything together, we obtain:\n\n\\begin{aligned}\n\\operatorname{head}_i\n&=\n\\operatorname{Attention}\n(XW_Q^{(i)},XW_K^{(i)},XW_V^{(i)})\n\\\\[12pt]\n\\operatorname{MHA}(X)\n&=\n\\operatorname{Concat}\n(\\operatorname{head}_1,\\ldots,\\operatorname{head}_H)W_O\n\\end{aligned}\n\nWhere:\n\n\\operatorname{Attention}(Q,K,V)\n=\n\\operatorname{softmax}\n\\left(\n\\frac{QK^\\top}{\\sqrt{d_k}}\n\\right)V\n\nFor a sequence of ten tokens in the original Transformer, the dimensions throughout the computation would be:\n\n\n\nRepresentation\nDimensions\n\n\n\n\nInput\n10 × 512\n\n\nQuery per head\n10 × 64\n\n\nKey per head\n10 × 64\n\n\nValue per head\n10 × 64\n\n\nAttention matrix per head\n10 × 10\n\n\nOutput per head\n10 × 64\n\n\nConcatenated output\n10 × 512\n\n\nOutput projection weights\n512 × 512\n\n\nFinal output\n10 × 512",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#does-increasing-the-number-of-heads-increase-parameters",
+    "href": "week-01/lecture-04.html#does-increasing-the-number-of-heads-increase-parameters",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.7 Does Increasing the Number of Heads Increase Parameters?",
+    "text": "4.7 Does Increasing the Number of Heads Increase Parameters?\nNot necessarily. This is something that can be slightly confusing when first looking at multi-head attention.\nSuppose we keep the model dimension fixed at 512.\n\n\n\nNumber of heads\nDimension per head\nCombined dimension\n\n\n\n\n1\n512\n512\n\n\n2\n256\n512\n\n\n4\n128\n512\n\n\n8\n64\n512\n\n\n16\n32\n512\n\n\n\nThe total number of query projection weights across all heads is:\n\n\\begin{aligned}\nP_Q\n&=H\\times d_{\\text{model}}\\times d_k \\\\[8pt]\n&=H\\times d_{\\text{model}}\\times\n\\frac{d_{\\text{model}}}{H} \\\\[8pt]\n&=d_{\\text{model}}^2\n\\end{aligned}\n\nThe number of heads cancels out.\nAs long as the model dimension remains fixed and the head dimension is adjusted accordingly, increasing the number of heads does not increase the number of projection parameters.\nIt does, however, change how the representation is divided among the heads, the number of attention matrices produced and potentially the computational efficiency of the implementation.\nMore heads are therefore not automatically better.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#implementing-multi-head-attention",
+    "href": "week-01/lecture-04.html#implementing-multi-head-attention",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.8 Implementing Multi-Head Attention",
+    "text": "4.8 Implementing Multi-Head Attention\nPyTorch already provides an implementation of multi-head attention.\nimport torch\nfrom torch import nn\n\nattention = nn.MultiheadAttention(\n    embed_dim=512,\n    num_heads=8,\n    batch_first=True\n)\n\n# Batch size = 2\n# Sequence length = 10\n# Embedding dimension = 512\n\nX = torch.randn(2, 10, 512)\n\noutput, weights = attention(\n    X, X, X,\n    average_attn_weights=False\n)\n\nprint(output.shape)\nprint(weights.shape)\nOutput:\ntorch.Size([2, 10, 512])\ntorch.Size([2, 8, 10, 10])\nThe output retains the same shape as the input.\nThe attention weights contain a separate 10 × 10 attention matrix for each of the eight heads, for every sequence in the batch.\nWe pass X as the query, key and value inputs because we are performing self-attention. The module itself handles the learned projections.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#position-wise-feed-forward-network",
+    "href": "week-01/lecture-04.html#position-wise-feed-forward-network",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.9 Position-Wise Feed-Forward Network",
+    "text": "4.9 Position-Wise Feed-Forward Network\nMulti-head attention is responsible for allowing tokens to exchange information.\nHowever, attention alone is not the entirety of a Transformer encoder layer. The output of the attention mechanism is also passed through a feed-forward neural network.\nThe feed-forward network consists of two linear transformations with a nonlinear activation between them.\n\n\\operatorname{FFN}(x)\n=\n\\operatorname{ReLU}(xW_1+b_1)W_2+b_2\n\nIn the original Transformer, the first linear layer expands the representation from 512 to 2048 dimensions.\nThe second linear layer projects it back to 512 dimensions.\n\n512\\longrightarrow2048\\longrightarrow512\n\nThe corresponding weight and bias dimensions are:\n\n\\begin{aligned}\nW_1 &\\in\\mathbb{R}^{512\\times2048} \\\\[8pt]\nb_1 &\\in\\mathbb{R}^{2048} \\\\[8pt]\nW_2 &\\in\\mathbb{R}^{2048\\times512} \\\\[8pt]\nb_2 &\\in\\mathbb{R}^{512}\n\\end{aligned}\n\nThe intermediate dimension is commonly denoted by d_{\\text{ff}}.\nFor the original Transformer:\n\n\\begin{aligned}\nd_{\\text{model}} &=512 \\\\[8pt]\nd_{\\text{ff}} &=2048=4d_{\\text{model}}\n\\end{aligned}\n\nThis intermediate dimension is a design choice. For example, a network could instead expand the representation to 1024 or some other dimension before projecting it back.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#why-is-it-called-position-wise",
+    "href": "week-01/lecture-04.html#why-is-it-called-position-wise",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.10 Why Is It Called Position-Wise?",
+    "text": "4.10 Why Is It Called Position-Wise?\nThe same feed-forward network is applied independently to every token in the sequence.\nSuppose the output from the attention mechanism is:\n\nZ=\n\\begin{bmatrix}\nz_1^\\top\\\\\nz_2^\\top\\\\\n\\vdots\\\\\nz_T^\\top\n\\end{bmatrix}\n\nApplying the feed-forward network gives:\n\n\\operatorname{FFN}(Z)=\n\\begin{bmatrix}\n\\operatorname{FFN}(z_1^\\top)\\\\\n\\operatorname{FFN}(z_2^\\top)\\\\\n\\vdots\\\\\n\\operatorname{FFN}(z_T^\\top)\n\\end{bmatrix}\n\nThe weights are shared across token positions within a layer. They are not shared between different Transformer layers in the original architecture.\nUnlike attention, the feed-forward network does not directly mix information between tokens. Instead, it applies a nonlinear transformation to the features of each contextualized token.\n\n\n\n\n\n\n\n\n\nMulti-Head Attention\nFeed-Forward Network\n\n\n\n\nMixes information across tokens\nYes\nNo\n\n\nTransforms token features\nYes\nYes\n\n\nUses nonlinear activation\nSoftmax\nReLU in the original Transformer\n\n\nParallelizable across positions\nYes\nYes\n\n\nOutput dimension\nModel dimension\nModel dimension",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#residual-connections-and-layer-normalization",
+    "href": "week-01/lecture-04.html#residual-connections-and-layer-normalization",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.11 Residual Connections and Layer Normalization",
+    "text": "4.11 Residual Connections and Layer Normalization\nThere are two other components of the Transformer architecture that are worth discussing before looking at the complete encoder.\n\n4.11.1 Residual Connections\nInstead of directly replacing an input representation with the output of a sublayer, we add the original representation back to it.\n\ny=x+F(x)\n\nHere, F(x) could represent either the attention mechanism or the feed-forward network.\nResidual connections provide a more direct path for information and gradients to flow through the network.\nThis is also why the attention output and the feed-forward output are projected back to the model dimension. Both sides of the residual addition must have compatible shapes.\n\n\n4.11.2 Layer Normalization\nLayer normalization normalizes the features within each token representation.\nFor a vector of dimension d:\n\n\\begin{aligned}\n\\mu&=\\frac{1}{d}\\sum_{i=1}^{d}x_i \\\\[10pt]\n\\sigma^2&=\\frac{1}{d}\\sum_{i=1}^{d}(x_i-\\mu)^2\n\\end{aligned}\n\nThe normalized representation is then obtained as:\n\n\\operatorname{LayerNorm}(x)=\n\\gamma\\odot\n\\frac{x-\\mu}{\\sqrt{\\sigma^2+\\epsilon}}\n+\\beta\n\nWhere:\n\nThe mean and variance are calculated across the features of a token.\nGamma is a learned scaling vector.\nBeta is a learned shifting vector.\nEpsilon prevents division by zero.\n\nUnlike batch normalization, layer normalization does not depend on statistics computed across different examples in a batch.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#a-complete-encoder-layer",
+    "href": "week-01/lecture-04.html#a-complete-encoder-layer",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.12 A Complete Encoder Layer",
+    "text": "4.12 A Complete Encoder Layer\nIn the original Transformer, a residual connection and layer normalization are applied after each sublayer.\nIgnoring dropout for simplicity, one encoder layer can be written as:\n\n\\begin{aligned}\nH_1&=\\operatorname{LayerNorm}\n\\left(X+\\operatorname{MHA}(X)\\right)\n\\\\[12pt]\nH_2&=\\operatorname{LayerNorm}\n\\left(H_1+\\operatorname{FFN}(H_1)\\right)\n\\end{aligned}\n\nThis arrangement is known as post-normalization, since normalization is applied after the sublayer and the residual addition.\nMany modern Transformer architectures use pre-normalization instead.\n\n\\begin{aligned}\nH_1&=X+\\operatorname{MHA}\n\\left(\\operatorname{LayerNorm}(X)\\right)\n\\\\[12pt]\nH_2&=H_1+\\operatorname{FFN}\n\\left(\\operatorname{LayerNorm}(H_1)\\right)\n\\end{aligned}\n\nThe difference lies in where normalization occurs.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#positional-encoding",
+    "href": "week-01/lecture-04.html#positional-encoding",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.13 Positional Encoding",
+    "text": "4.13 Positional Encoding\nSince the encoder processes all input positions in parallel, it needs some way of distinguishing the order of the tokens.\nThe original Transformer adds positional encodings to the token embeddings before passing them to the encoder.\n\nX=E+P\n\nHere, E represents the token embeddings and P represents the positional encodings.\nThe original paper uses sinusoidal functions to generate these encodings.\n\n\\begin{aligned}\nPE_{(pos,2i)}\n&=\n\\sin\\left(\n\\frac{pos}{10000^{2i/d_{\\text{model}}}}\n\\right)\n\\\\[12pt]\nPE_{(pos,2i+1)}\n&=\n\\cos\\left(\n\\frac{pos}{10000^{2i/d_{\\text{model}}}}\n\\right)\n\\end{aligned}\n\nDifferent dimensions oscillate at different frequencies, producing distinct representations for different positions.\nThese positional encodings are deterministic and therefore do not introduce additional trainable parameters.\nOther architectures may use learned positional embeddings, relative position representations or rotary positional embeddings (RoPE).",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#stacking-encoder-layers",
+    "href": "week-01/lecture-04.html#stacking-encoder-layers",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.14 Stacking Encoder Layers",
+    "text": "4.14 Stacking Encoder Layers\nThe original Transformer consists of six encoder layers.\nEach layer receives the contextualized representations produced by the previous layer.\n\n\\begin{aligned}\nH^{(0)} &= X \\\\[8pt]\nH^{(1)} &= \\operatorname{Encoder}_1(H^{(0)}) \\\\[8pt]\nH^{(2)} &= \\operatorname{Encoder}_2(H^{(1)}) \\\\[8pt]\n&\\;\\vdots \\\\[8pt]\nH^{(6)} &= \\operatorname{Encoder}_6(H^{(5)})\n\\end{aligned}\n\nThe shape remains unchanged throughout the encoder stack.\n\nH^{(l)}\\in\\mathbb{R}^{T\\times d_{\\text{model}}}\n\nAlthough tokens can be processed in parallel within an encoder layer, the layers themselves are sequential. The second encoder layer cannot begin its computation on the complete sequence until the first has produced its output.\nThis distinction between parallelism across token positions and sequential computation across network depth is important.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#a-note-on-the-decoder",
+    "href": "week-01/lecture-04.html#a-note-on-the-decoder",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.15 A Note on the Decoder",
+    "text": "4.15 A Note on the Decoder\nThe decoder follows a similar structure but contains an additional attention mechanism.\nAn original Transformer decoder layer contains:\n\nMasked self-attention\nEncoder-decoder cross-attention\nA position-wise feed-forward network\n\n\n4.15.1 Masked Self-Attention\nWhen generating the next token, the decoder should not have access to tokens that come after the current position.\nFor example, while predicting the third token in a sentence, the model should not be able to look at the fourth or fifth token.\nThis is achieved by adding a causal mask to the attention scores before applying softmax.\n\nA=\n\\operatorname{softmax}\n\\left(\n\\frac{QK^\\top}{\\sqrt{d_k}}+M\n\\right)\n\nFor a sequence of four tokens, the mask is:\n\nM=\n\\begin{bmatrix}\n0&-\\infty&-\\infty&-\\infty\\\\\n0&0&-\\infty&-\\infty\\\\\n0&0&0&-\\infty\\\\\n0&0&0&0\n\\end{bmatrix}\n\nThe masked positions receive zero attention weight because:\n\ne^{-\\infty}=0\n\nThe decoder can therefore attend to the current position and previous positions, but not future positions.\n\n\n4.15.2 Cross-Attention\nIn cross-attention, the queries are derived from the decoder representations, while the keys and values come from the encoder outputs.\n\n\\begin{aligned}\nQ&=H_{\\text{decoder}}W_Q \\\\[8pt]\nK&=H_{\\text{encoder}}W_K \\\\[8pt]\nV&=H_{\\text{encoder}}W_V\n\\end{aligned}\n\nThis allows the decoder to retrieve relevant information from the input sequence while generating the output.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-04.html#transformer-architecture-variants",
+    "href": "week-01/lecture-04.html#transformer-architecture-variants",
+    "title": "4  L4 — Multi-Head Attention",
+    "section": "4.16 Transformer Architecture Variants",
+    "text": "4.16 Transformer Architecture Variants\nNot every language model uses the complete encoder-decoder architecture.\n\n\n\nArchitecture\nAttention mechanism\nExamples\n\n\n\n\nEncoder-only\nBidirectional self-attention\nBERT, RoBERTa\n\n\nDecoder-only\nCausal self-attention\nGPT, Llama\n\n\nEncoder-decoder\nSelf-attention and cross-attention\nT5, BART\n\n\n\nEncoder-only models are commonly used for tasks that require representations of an input sequence.\nDecoder-only models are primarily designed for autoregressive generation.\nEncoder-decoder models are useful when one sequence needs to be transformed into another, such as in translation or summarization.\nThe underlying attention mechanism remains largely the same. What changes is how the attention layers are arranged and which tokens they are permitted to attend to.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>4</span>  <span class='chapter-title'>L4 — Multi-Head Attention</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html",
+    "href": "week-01/lecture-05.html",
+    "title": "5  Counting Encoder Parameters",
+    "section": "",
+    "text": "5.1 What Counts as a Parameter?\nNow that we have looked at the individual components of a Transformer encoder, we can calculate how many trainable parameters it contains.\nThe calculation is fairly straightforward once we know the dimensions of the weight matrices involved. Most of it comes down to counting the number of elements in linear layers.\nWe will use the configuration of the original Transformer base model.\nConsider a simple linear transformation:\ny=xW+b\nIf the input has dimension d_{\\text{in}} and the output has dimension d_{\\text{out}}, the weight matrix and bias vector have dimensions:\n\\begin{aligned}\nW&\\in\\mathbb{R}^{d_{\\text{in}}\\times d_{\\text{out}}}\\\\[8pt]\nb&\\in\\mathbb{R}^{d_{\\text{out}}}\n\\end{aligned}\nThe total number of trainable parameters is therefore:\n\\boxed{\nP=d_{\\text{in}}d_{\\text{out}}+d_{\\text{out}}\n}\nThe first term corresponds to the weights and the second corresponds to the biases.\nIf the question specifically asks for weights only, the bias term should be excluded.\nFor example, a linear layer mapping 512 input features to 64 output features contains:\n\\begin{aligned}\nP_{\\text{weights}}&=512\\times64\\\\[8pt]\n&=32,768\\\\[12pt]\nP_{\\text{bias}}&=64\\\\[12pt]\nP_{\\text{total}}&=32,832\n\\end{aligned}\nThe number of times this layer is applied does not affect its parameter count. Whether we pass one token or a thousand tokens through it, the same weights are used.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#counting-multi-head-attention-parameters",
+    "href": "week-01/lecture-05.html#counting-multi-head-attention-parameters",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.2 Counting Multi-Head Attention Parameters",
+    "text": "5.2 Counting Multi-Head Attention Parameters\nA multi-head attention layer contains four types of trainable projection matrices:\n\nQuery projection\nKey projection\nValue projection\nOutput projection\n\nWe will initially follow the counting convention used in the lecture handout, which counts the attention projection weights but excludes their biases.\n\n5.2.1 Dimension of Each Head\nThe embedding dimension is divided equally among the eight attention heads.\n\n\\begin{aligned}\nd_k=d_v\n&=\\frac{d_{\\text{model}}}{H}\\\\[8pt]\n&=\\frac{512}{8}\\\\[8pt]\n&=64\n\\end{aligned}\n\nEach head receives a 512-dimensional input representation and projects it into a 64-dimensional space.\n\n\n5.2.2 Query Projection\nFor a single head, the query projection matrix is:\n\nW_Q^{(i)}\\in\\mathbb{R}^{512\\times64}\n\nThe number of weights in a single query projection is:\n\n\\begin{aligned}\nP_{Q,\\text{head}}&=512\\times64\\\\[8pt]\n&=32,768\n\\end{aligned}\n\nSince we have eight attention heads:\n\n\\begin{aligned}\nP_{Q,\\text{total}}&=8\\times32,768\\\\[8pt]\n&=262,144\n\\end{aligned}\n\n\n\n5.2.3 Key Projection\nThe key projection has the same dimensions as the query projection.\n\nW_K^{(i)}\\in\\mathbb{R}^{512\\times64}\n\nFor all eight heads:\n\n\\begin{aligned}\nP_{K,\\text{total}}&=8\\times512\\times64\\\\[8pt]\n&=262,144\n\\end{aligned}\n\n\n\n5.2.4 Value Projection\nIn the original Transformer, the value dimension is also 64.\n\nW_V^{(i)}\\in\\mathbb{R}^{512\\times64}\n\nThe parameter count is consequently identical.\n\n\\begin{aligned}\nP_{V,\\text{total}}&=8\\times512\\times64\\\\[8pt]\n&=262,144\n\\end{aligned}\n\n\n\n5.2.5 Total Query, Key and Value Parameters\nAdding the three projections:\n\n\\begin{aligned}\nP_{\\text{QKV}}&=P_Q+P_K+P_V\\\\[8pt]\n&=262,144+262,144+262,144\\\\[8pt]\n&=786,432\n\\end{aligned}\n\nAt this point, we have counted the projection weights from all attention heads.\nWe still need to account for the output projection that combines their representations.\n\n\n5.2.6 Output Projection\nEach of the eight heads produces a 64-dimensional representation.\nAfter concatenation:\n\n8\\times64=512\n\nThe output projection maps this concatenated representation back to the model dimension.\n\nW_O\\in\\mathbb{R}^{512\\times512}\n\nThe corresponding number of weights is:\n\n\\begin{aligned}\nP_O&=512\\times512\\\\[8pt]\n&=262,144\n\\end{aligned}\n\n\n\n5.2.7 Total Multi-Head Attention Weights\n\n\\begin{aligned}\nP_{\\text{MHA}}\n&=P_Q+P_K+P_V+P_O\\\\[8pt]\n&=786,432+262,144\\\\[8pt]\n&=\\boxed{1,048,576}\n\\end{aligned}\n\n\n\n\nProjection\nWeights per head\nTotal weights\n\n\n\n\nQuery\n32,768\n262,144\n\n\nKey\n32,768\n262,144\n\n\nValue\n32,768\n262,144\n\n\nOutput\n—\n262,144\n\n\nTotal\n\n1,048,576\n\n\n\nThe output projection is shared across the combined representation of all heads. We do not introduce a separate output projection of dimension 512 × 512 for every head.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#a-general-formula-for-attention-parameters",
+    "href": "week-01/lecture-05.html#a-general-formula-for-attention-parameters",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.3 A General Formula for Attention Parameters",
+    "text": "5.3 A General Formula for Attention Parameters\nWe do not really need to calculate each head individually every time we encounter a parameter-counting question.\nRecall that:\n\nd_k=d_v=\\frac{d_{\\text{model}}}{H}\n\nThe total number of query projection weights is:\n\n\\begin{aligned}\nP_Q\n&=H\\times d_{\\text{model}}\\times d_k\\\\[8pt]\n&=H\\times d_{\\text{model}}\n\\times\\frac{d_{\\text{model}}}{H}\\\\[8pt]\n&=d_{\\text{model}}^2\n\\end{aligned}\n\nThe same result holds for the key and value projections.\nThe output projection also has a parameter count equal to the square of the model dimension.\nTherefore:\n\n\\boxed{\nP_{\\text{MHA,weights}}=4d_{\\text{model}}^2\n}\n\nFor the configuration used in the lecture:\n\n\\begin{aligned}\nP_{\\text{MHA,weights}}\n&=4\\times512^2\\\\[8pt]\n&=1,048,576\n\\end{aligned}\n\nThis formula assumes standard multi-head attention where the combined query, key and value dimensions are each equal to the model dimension.\n\n5.3.1 Including the Biases\nIf biases are included in all four projections, we need to account for them separately.\nFor each individual head, the query projection has 64 bias parameters. Across all eight heads:\n\nP_{b_Q}=8\\times64=512\n\nSimilarly:\n\n\\begin{aligned}\nP_{b_K}&=512\\\\[8pt]\nP_{b_V}&=512\\\\[8pt]\nP_{b_O}&=512\n\\end{aligned}\n\nThe total number of bias parameters becomes:\n\nP_{\\text{bias}}=4d_{\\text{model}}\n\nHence, the complete multi-head attention parameter count, including biases, is:\n\n\\boxed{\nP_{\\text{MHA}}=4d_{\\text{model}}^2+4d_{\\text{model}}\n}\n\nFor a model dimension of 512:\n\n\\begin{aligned}\nP_{\\text{MHA}}\n&=4(512)^2+4(512)\\\\[8pt]\n&=1,048,576+2,048\\\\[8pt]\n&=1,050,624\n\\end{aligned}",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#counting-feed-forward-network-parameters",
+    "href": "week-01/lecture-05.html#counting-feed-forward-network-parameters",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.4 Counting Feed-Forward Network Parameters",
+    "text": "5.4 Counting Feed-Forward Network Parameters\nThe position-wise feed-forward network consists of two linear layers.\nThe first expands the model dimension from 512 to 2048, and the second projects the representation back to 512.\n\n512\\longrightarrow2048\\longrightarrow512\n\nThe feed-forward operation is:\n\n\\operatorname{FFN}(x)\n=\n\\operatorname{ReLU}(xW_1+b_1)W_2+b_2\n\n\n5.4.1 First Linear Layer\nThe weight matrix has dimensions:\n\nW_1\\in\\mathbb{R}^{512\\times2048}\n\nThe bias vector has 2048 elements.\n\n\\begin{aligned}\nP_{W_1}&=512\\times2048\\\\[8pt]\n&=1,048,576\\\\[12pt]\nP_{b_1}&=2048\n\\end{aligned}\n\nAdding the weights and biases:\n\nP_{\\text{Linear}_1}=1,050,624\n\n\n\n5.4.2 Second Linear Layer\nThe second layer projects the 2048-dimensional intermediate representation back to the model dimension of 512.\n\nW_2\\in\\mathbb{R}^{2048\\times512}\n\nIts weight and bias counts are:\n\n\\begin{aligned}\nP_{W_2}&=2048\\times512\\\\[8pt]\n&=1,048,576\\\\[12pt]\nP_{b_2}&=512\n\\end{aligned}\n\nTherefore:\n\nP_{\\text{Linear}_2}=1,049,088\n\n\n\n5.4.3 Total Feed-Forward Network Parameters\n\n\\begin{aligned}\nP_{\\text{FFN}}\n&=P_{\\text{Linear}_1}+P_{\\text{Linear}_2}\\\\[8pt]\n&=1,050,624+1,049,088\\\\[8pt]\n&=\\boxed{2,099,712}\n\\end{aligned}\n\n\n\n\nComponent\nWeights\nBiases\n\n\n\n\nFirst linear layer\n1,048,576\n2,048\n\n\nSecond linear layer\n1,048,576\n512\n\n\nTotal\n2,097,152\n2,560\n\n\n\nNotice that the feed-forward network contains roughly twice as many weights as the entire multi-head attention mechanism in this configuration.\nDespite attention receiving most of the discussion when introducing Transformers, the feed-forward network accounts for a considerable portion of the model’s parameters.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#general-formula-for-feed-forward-parameters",
+    "href": "week-01/lecture-05.html#general-formula-for-feed-forward-parameters",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.5 General Formula for Feed-Forward Parameters",
+    "text": "5.5 General Formula for Feed-Forward Parameters\nFor a model dimension of d_{\\text{model}} and an intermediate dimension of d_{\\text{ff}}:\n\n\\begin{aligned}\nP_{\\text{Linear}_1}\n&=d_{\\text{model}}d_{\\text{ff}}+d_{\\text{ff}}\n\\\\[10pt]\nP_{\\text{Linear}_2}\n&=d_{\\text{ff}}d_{\\text{model}}+d_{\\text{model}}\n\\end{aligned}\n\nAdding both expressions:\n\n\\boxed{\nP_{\\text{FFN}}\n=2d_{\\text{model}}d_{\\text{ff}}\n+d_{\\text{ff}}+d_{\\text{model}}\n}\n\nIf we are only counting weights:\n\nP_{\\text{FFN,weights}}\n=2d_{\\text{model}}d_{\\text{ff}}\n\nSince the original Transformer uses an intermediate dimension four times larger than the model dimension:\n\nd_{\\text{ff}}=4d_{\\text{model}}\n\nSubstituting this into the weight count:\n\n\\begin{aligned}\nP_{\\text{FFN,weights}}\n&=2d_{\\text{model}}(4d_{\\text{model}})\\\\[8pt]\n&=8d_{\\text{model}}^2\n\\end{aligned}\n\nCompare this with multi-head attention:\n\n\\begin{aligned}\nP_{\\text{MHA,weights}}&=4d_{\\text{model}}^2\\\\[8pt]\nP_{\\text{FFN,weights}}&=8d_{\\text{model}}^2\n\\end{aligned}\n\nIgnoring biases and normalization parameters, one-third of the encoder layer weights belong to attention and two-thirds belong to the feed-forward network.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#total-parameters-in-one-encoder-layer",
+    "href": "week-01/lecture-05.html#total-parameters-in-one-encoder-layer",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.6 Total Parameters in One Encoder Layer",
+    "text": "5.6 Total Parameters in One Encoder Layer\nFollowing the counting convention used in the lecture handout, we include the attention projection weights and the feed-forward weights and biases.\n\n\\begin{aligned}\nP_{\\text{encoder}}\n&=P_{\\text{MHA}}+P_{\\text{FFN}}\\\\[8pt]\n&=1,048,576+2,099,712\\\\[8pt]\n&=\\boxed{3,148,288}\n\\end{aligned}\n\nThis gives us approximately 3.15 million parameters in one encoder layer.\n\n\n\nComponent\nParameters\n\n\n\n\nQuery projection\n262,144\n\n\nKey projection\n262,144\n\n\nValue projection\n262,144\n\n\nOutput projection\n262,144\n\n\nFirst FFN layer, including bias\n1,050,624\n\n\nSecond FFN layer, including bias\n1,049,088\n\n\nTotal\n3,148,288\n\n\n\nThe corresponding general formula under this convention is:\n\n\\boxed{\nP_{\\text{encoder}}\n=4d_{\\text{model}}^2\n+2d_{\\text{model}}d_{\\text{ff}}\n+d_{\\text{ff}}+d_{\\text{model}}\n}",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#parameters-across-six-encoder-layers",
+    "href": "week-01/lecture-05.html#parameters-across-six-encoder-layers",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.7 Parameters Across Six Encoder Layers",
+    "text": "5.7 Parameters Across Six Encoder Layers\nThe original Transformer has six encoder layers, each with its own set of trainable weight matrices.\nThe weights are not shared across the layers.\n\n\\begin{aligned}\nP_{\\text{encoder stack}}\n&=6\\times3,148,288\\\\[8pt]\n&=18,889,728\\\\[8pt]\n&\\approx18.89\\text{ million}\n\\end{aligned}\n\nThis count corresponds to the encoder stack under the lecture’s counting convention. It does not include token embeddings, decoder layers or the language modelling head.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#additional-parameters-layer-normalization",
+    "href": "week-01/lecture-05.html#additional-parameters-layer-normalization",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.8 Additional Parameters: Layer Normalization",
+    "text": "5.8 Additional Parameters: Layer Normalization\nThe lecture’s calculation leaves out layer normalization parameters. For completeness, let us include them as well.\nRecall the layer normalization equation:\n\n\\operatorname{LayerNorm}(x)=\n\\gamma\\odot\n\\frac{x-\\mu}{\\sqrt{\\sigma^2+\\epsilon}}\n+\\beta\n\nThe scale and shift vectors are trainable.\n\n\\gamma,\\beta\\in\\mathbb{R}^{d_{\\text{model}}}\n\nThis gives us:\n\nP_{\\text{LayerNorm}}=2d_{\\text{model}}\n\nFor a model dimension of 512:\n\nP_{\\text{LayerNorm}}=2\\times512=1024\n\nThere are two layer normalization operations in a standard original Transformer encoder layer, one associated with attention and the other with the feed-forward network.\n\nP_{\\text{LN,total}}=2\\times1024=2048\n\nThe mean and variance are calculated from the input activations and are not trainable parameters.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#complete-encoder-parameter-count",
+    "href": "week-01/lecture-05.html#complete-encoder-parameter-count",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.9 Complete Encoder Parameter Count",
+    "text": "5.9 Complete Encoder Parameter Count\nIf we include:\n\nAll four attention projection weights and biases\nBoth feed-forward weight matrices and biases\nBoth affine layer normalization operations\n\nThen a more complete count becomes:\n\n\\begin{aligned}\nP_{\\text{encoder}}\n&=P_{\\text{MHA}}+P_{\\text{FFN}}+P_{\\text{LN}}\\\\[8pt]\n&=1,050,624+2,099,712+2,048\\\\[8pt]\n&=\\boxed{3,152,384}\n\\end{aligned}\n\nAcross six encoder layers:\n\n\\begin{aligned}\nP_{\\text{encoder stack}}\n&=6\\times3,152,384\\\\[8pt]\n&=18,914,304\\\\[8pt]\n&\\approx18.91\\text{ million}\n\\end{aligned}\n\nThe difference between this value and the lecture’s value comes from the attention biases and layer normalization parameters that were excluded earlier.\nThe general formula for this more complete encoder layer is:\n\n\\boxed{\nP_{\\text{encoder}}\n=\n4d_{\\text{model}}^2\n+2d_{\\text{model}}d_{\\text{ff}}\n+d_{\\text{ff}}+9d_{\\text{model}}\n}\n\n\n\n\n\n\n\n\n\nCounting convention\nSingle layer\nSix layers\n\n\n\n\nWeights only\n3,145,728\n18,874,368\n\n\nLecture handout\n3,148,288\n18,889,728\n\n\nAll projection biases and affine layer norms\n3,152,384\n18,914,304\n\n\n\nThe appropriate answer depends on which components the question asks us to account for.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#verifying-the-parameters-with-pytorch",
+    "href": "week-01/lecture-05.html#verifying-the-parameters-with-pytorch",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.10 Verifying the Parameters With PyTorch",
+    "text": "5.10 Verifying the Parameters With PyTorch\nWe can verify the complete encoder layer parameter count using PyTorch.\nfrom torch import nn\n\nencoder_layer = nn.TransformerEncoderLayer(\n    d_model=512,\n    nhead=8,\n    dim_feedforward=2048,\n    activation=\"relu\",\n    batch_first=True\n)\n\ntotal = sum(\n    p.numel()\n    for p in encoder_layer.parameters()\n    if p.requires_grad\n)\n\nprint(total)\nOutput:\n3152384\nTo see where these parameters come from:\nfor name, param in encoder_layer.named_parameters():\n    print(name, param.shape, param.numel())\nThe parameter counts should be:\n\n\n\nParameter\nShape\nCount\n\n\n\n\nin_proj_weight\n1536 × 512\n786,432\n\n\nin_proj_bias\n1536\n1,536\n\n\nout_proj.weight\n512 × 512\n262,144\n\n\nout_proj.bias\n512\n512\n\n\nlinear1.weight\n2048 × 512\n1,048,576\n\n\nlinear1.bias\n2048\n2,048\n\n\nlinear2.weight\n512 × 2048\n1,048,576\n\n\nlinear2.bias\n512\n512\n\n\nnorm1.weight\n512\n512\n\n\nnorm1.bias\n512\n512\n\n\nnorm2.weight\n512\n512\n\n\nnorm2.bias\n512\n512\n\n\n\nPyTorch combines the query, key and value projection weights into a single matrix named in_proj_weight.\nInstead of storing three separate 512 × 512 matrices, it stores a matrix of dimension:\n\n(3\\times512)\\times512=1536\\times512\n\nThe total number of parameters remains unchanged.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#parameters-outside-the-encoder-stack",
+    "href": "week-01/lecture-05.html#parameters-outside-the-encoder-stack",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.11 Parameters Outside the Encoder Stack",
+    "text": "5.11 Parameters Outside the Encoder Stack\nCounting the encoder layers alone does not give us the total parameter count of an entire Transformer model.\nOther components can contribute a substantial number of parameters.\n\n5.11.1 Token Embeddings\nSuppose the vocabulary contains V tokens and each token is represented by an embedding of dimension d_{\\text{model}}.\nThe embedding matrix has dimensions:\n\nE\\in\\mathbb{R}^{V\\times d_{\\text{model}}}\n\nThe parameter count is:\n\n\\boxed{\nP_{\\text{embedding}}=Vd_{\\text{model}}\n}\n\nFor a vocabulary size of 30,000 and an embedding dimension of 512:\n\n\\begin{aligned}\nP_{\\text{embedding}}\n&=30,000\\times512\\\\[8pt]\n&=15,360,000\n\\end{aligned}\n\nThat is 15.36 million parameters from the embedding layer alone.\n\n\n5.11.2 Learned Positional Embeddings\nIf a model uses learned positional embeddings, their parameter count depends on the maximum supported sequence length.\n\nP_{\\text{positional}}=\nL_{\\max}d_{\\text{model}}\n\nFor a maximum sequence length of 1024:\n\n\\begin{aligned}\nP_{\\text{positional}}\n&=1024\\times512\\\\[8pt]\n&=524,288\n\\end{aligned}\n\nFixed sinusoidal positional encodings, as used in the original Transformer, contain no trainable parameters.\n\n\n5.11.3 Language Modelling Head\nA language modelling head maps the final hidden representation to a score for each token in the vocabulary.\n\nW_{\\text{LM}}\\in\n\\mathbb{R}^{d_{\\text{model}}\\times V}\n\nIncluding a bias vector, its parameter count is:\n\nP_{\\text{LM}}=d_{\\text{model}}V+V\n\nSome language models share the output projection weights with the token embedding matrix. This is known as weight tying.\nWhen weights are tied, the shared matrix should only be counted once.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#how-hyperparameters-affect-parameter-count",
+    "href": "week-01/lecture-05.html#how-hyperparameters-affect-parameter-count",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.12 How Hyperparameters Affect Parameter Count",
+    "text": "5.12 How Hyperparameters Affect Parameter Count\nDifferent architectural hyperparameters affect the model size in different ways.\n\n5.12.1 Model Dimension\nThe attention weight count grows quadratically with the model dimension.\n\nP_{\\text{MHA}}=4d_{\\text{model}}^2\n\nIf the model dimension is doubled:\n\n\\begin{aligned}\nP_{\\text{MHA}}'\n&=4(2d_{\\text{model}})^2\\\\[8pt]\n&=16d_{\\text{model}}^2\\\\[8pt]\n&=4P_{\\text{MHA}}\n\\end{aligned}\n\nDoubling the model dimension quadruples the attention weights.\nIf the feed-forward dimension is also scaled proportionally, the feed-forward weights grow quadratically as well.\n\n\n5.12.2 Number of Attention Heads\nKeeping the model dimension fixed:\n\nd_k=\\frac{d_{\\text{model}}}{H}\n\nIncreasing the number of heads reduces the dimension of each head.\nFor standard multi-head attention, the total projection parameter count remains unchanged.\n\n\n5.12.3 Feed-Forward Dimension\nThe feed-forward parameter count grows approximately linearly with the intermediate dimension when the model dimension is fixed.\n\nP_{\\text{FFN,weights}}\n=2d_{\\text{model}}d_{\\text{ff}}\n\nDoubling the feed-forward dimension doubles the feed-forward weights.\n\n\n5.12.4 Number of Layers\nIf each layer contains an identical number of parameters but uses independent weight matrices:\n\nP_{\\text{stack}}=NP_{\\text{layer}}\n\nDoubling the number of layers doubles the parameters in the stack.\n\n\n5.12.5 Sequence Length\nIncreasing the sequence length does not increase the number of trainable weights in the encoder layers.\nIt does, however, increase the size of the attention matrices.\n\nA\\in\\mathbb{R}^{T\\times T}\n\nDoubling the sequence length quadruples the number of attention scores.\nThis is a distinction between model size and computational cost. A model can require much more computation without having any additional trainable parameters.\nThe exception is when we increase the capacity of a learned positional embedding table, which would introduce additional parameters.\n\n\n\nHyperparameter\nEffect on parameters\n\n\n\n\nModel dimension\nQuadratic for standard attention\n\n\nNumber of heads\nUnchanged if model dimension is fixed\n\n\nFeed-forward dimension\nLinear if model dimension is fixed\n\n\nNumber of layers\nLinear\n\n\nVocabulary size\nLinear for embeddings\n\n\nInput sequence length\nNo change to encoder layer parameters\n\n\nMaximum learned position count\nLinear",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#worked-example",
+    "href": "week-01/lecture-05.html#worked-example",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.13 Worked Example",
+    "text": "5.13 Worked Example\nConsider a Transformer encoder layer with the following configuration:\n\n\n\nQuantity\nValue\n\n\n\n\nModel dimension\n1024\n\n\nAttention heads\n16\n\n\nFeed-forward dimension\n4096\n\n\n\nCalculate the total parameter count, including the attention biases, feed-forward biases and layer normalization parameters.\n\n5.13.1 Attention Head Dimension\n\nd_k=\\frac{1024}{16}=64\n\n\n\n5.13.2 Multi-Head Attention\n\n\\begin{aligned}\nP_{\\text{MHA}}\n&=4(1024)^2+4(1024)\\\\[8pt]\n&=4,194,304+4096\\\\[8pt]\n&=4,198,400\n\\end{aligned}\n\n\n\n5.13.3 Feed-Forward Network\n\n\\begin{aligned}\nP_{\\text{FFN}}\n&=2(1024)(4096)+4096+1024\\\\[8pt]\n&=8,388,608+5120\\\\[8pt]\n&=8,393,728\n\\end{aligned}\n\n\n\n5.13.4 Layer Normalization\n\nP_{\\text{LN}}=4(1024)=4096\n\n\n\n5.13.5 Total\n\n\\begin{aligned}\nP_{\\text{encoder}}\n&=4,198,400+8,393,728+4096\\\\[8pt]\n&=12,596,224\\\\[8pt]\n&\\approx\\boxed{12.6\\text{ million}}\n\\end{aligned}\n\nIf the question only asks for self-attention parameters, including weights and biases, the answer would instead be approximately 4.2 million.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  },
+  {
+    "objectID": "week-01/lecture-05.html#formula-reference",
+    "href": "week-01/lecture-05.html#formula-reference",
+    "title": "5  Counting Encoder Parameters",
+    "section": "5.14 Formula Reference",
+    "text": "5.14 Formula Reference\nThe following formulas assume standard multi-head attention, a two-layer feed-forward network and two affine layer normalization operations per encoder layer.\n\n\n\nSymbol\nMeaning\n\n\n\n\nd\nModel dimension\n\n\nf\nFeed-forward intermediate dimension\n\n\nH\nNumber of attention heads\n\n\nN\nNumber of encoder layers\n\n\nV\nVocabulary size\n\n\nT\nInput sequence length\n\n\n\n\n5.14.1 Attention Head Dimension\n\nd_k=d_v=\\frac{d}{H}\n\n\n\n5.14.2 Multi-Head Attention\n\n\\begin{aligned}\nP_{\\text{weights}}&=4d^2\\\\[8pt]\nP_{\\text{weights+biases}}&=4d^2+4d\n\\end{aligned}\n\n\n\n5.14.3 Feed-Forward Network\n\n\\begin{aligned}\nP_{\\text{weights}}&=2df\\\\[8pt]\nP_{\\text{weights+biases}}&=2df+f+d\n\\end{aligned}\n\n\n\n5.14.4 Two Layer Normalization Operations\n\nP_{\\text{LN}}=4d\n\n\n\n5.14.5 Single Encoder Layer\n\n\\begin{aligned}\nP_{\\text{weights only}}&=4d^2+2df\\\\[8pt]\nP_{\\text{lecture}}&=4d^2+2df+f+d\\\\[8pt]\nP_{\\text{complete}}&=4d^2+2df+f+9d\n\\end{aligned}\n\n\n\n5.14.6 Encoder Stack\n\nP_{\\text{stack}}=N(4d^2+2df+f+9d)\n\n\n\n5.14.7 Token Embeddings\n\nP_{\\text{embedding}}=Vd\n\n\n\n5.14.8 Attention Matrix Size\n\n\\text{Elements per head}=T^2\n\nThe attention matrix is an intermediate activation, not a trainable parameter. The same applies to the query, key and value activations, softmax outputs and contextualized token representations.\nAlso, these parameter formulas should not be applied blindly to every modern LLM. Architectures using grouped-query attention, multi-query attention, gated feed-forward networks or RMS normalization will have different parameter counts.",
+    "crumbs": [
+      "Syllabus",
+      "Week 01",
+      "<span class='chapter-number'>5</span>  <span class='chapter-title'>Counting Encoder Parameters</span>"
+    ]
+  }
+]

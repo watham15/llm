@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"
+    data-theme="ayu-auto"
+    data-layout="centered">
+
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+  
+  <meta name="generator" content="Hugo 0.168.0">
+  <meta name="generator-theme" content="Book Theme: https://github.com/alex-shpak/hugo-book">
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Teacher Forcing and Masked Attention The Transformer decoder is designed to generate sequences autoregressively.
+During training, however, we already have access to the correct output sequence. This gives us an opportunity to train the decoder more efficiently than simply asking it to generate an entire sequence from scratch.
+There are two related concepts we need to understand here:
+Teacher forcing, which determines what is provided as the decoder input during training. Causal masking, which determines which parts of that input the decoder is allowed to access. Autoregressive Sequence Generation Consider a machine translation task.
+">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no"><meta property="og:url" content="http://localhost:1313/week-02/05-teacher-forcing/">
+	<meta property="og:site_name" content="The LLM Book">
+	<meta property="og:title" content="L9 — Teacher Forcing and Masked Attention">
+	<meta property="og:description" content="Teacher Forcing and Masked Attention The Transformer decoder is designed to generate sequences autoregressively.
+During training, however, we already have access to the correct output sequence. This gives us an opportunity to train the decoder more efficiently than simply asking it to generate an entire sequence from scratch.
+There are two related concepts we need to understand here:
+Teacher forcing, which determines what is provided as the decoder input during training. Causal masking, which determines which parts of that input the decoder is allowed to access. Autoregressive Sequence Generation Consider a machine translation task.">
+	<meta property="og:locale" content="en">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="docs">
+
+
+	<meta itemprop="name" content="L9 — Teacher Forcing and Masked Attention">
+	<meta itemprop="description" content="Teacher Forcing and Masked Attention The Transformer decoder is designed to generate sequences autoregressively.
+During training, however, we already have access to the correct output sequence. This gives us an opportunity to train the decoder more efficiently than simply asking it to generate an entire sequence from scratch.
+There are two related concepts we need to understand here:
+Teacher forcing, which determines what is provided as the decoder input during training. Causal masking, which determines which parts of that input the decoder is allowed to access. Autoregressive Sequence Generation Consider a machine translation task.">
+	<meta itemprop="wordCount" content="3549">
+
+<title>L9 — Teacher Forcing and Masked Attention • The LLM Book</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="http://localhost:1313/week-02/05-teacher-forcing/">
+<link rel="stylesheet" href="/book.min.3356af1ce034044d429a7f733159991ae643dd20f838cbc39b7e36f1bd2fcb2e.css" integrity="sha256-M1avHOA0BE1Cmn9zMVmZGuZD3SD4OMvDm3428b0vyy4=" crossorigin="anonymous">
+
+
+<script type="module" src="/en.search.min.c1a051b5d14402433812d7de0290961d526e8431b2b2e737080bd65d13c2646f.js" integrity="sha256-waBRtdFEAkM4EtfeApCWHVJuhDGysuc3CAvWXRPCZG8=" crossorigin="anonymous"></script>
+  
+</head>
+
+<body dir="ltr" class="book-kind-page book-type-docs">
+  <div class="book-container flex">
+    
+<aside class="book-menu" aria-label="Menu">
+  <div class="book-menu-content">
+    
+  <nav>
+<div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" role="searchbox" enterkeyhint="search"
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results" aria-live="polite"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+
+
+
+
+
+
+
+
+
+  
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-e27928996df0d46cf2d7dbdbe2e0debc" class="toggle"  />
+    <label for="section-e27928996df0d46cf2d7dbdbe2e0debc" class="flex">
+      <a href="/week-01/" class="">
+        Week 1</a>
+      <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"></use></svg>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/01-introduction/" class="">
+      L1 — Introduction to Transformers</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/02-transformer-architecture/" class="">
+      L2 — Attention Is All You Need</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/03-self-attention/" class="">
+      L3 — Self-Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/04-multi-head-attention/" class="">
+      L4 — Multi-Head Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/05-encoder-parameters/" class="">
+      Counting Encoder Parameters</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-095dd8b9b61780e9850c946455311f5a" class="toggle" checked />
+    <label for="section-095dd8b9b61780e9850c946455311f5a" class="flex">
+      <a href="/week-02/" class="">
+        Week 2</a>
+      <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"></use></svg>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/01-sinusoidal-encoding/" class="">
+      L5 — Sinusoidal Positional Encoding</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/02-decoder-architecture/" class="">
+      L6 — Inside the Transformer Decoder</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/03-positional-encoding-methods/" class="">
+      L7 — Positional Encoding Methods and Limitations</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/04-batch-normalization/" class="">
+      L8 — Batch Normalization and Residual Connections</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/05-teacher-forcing/" class="active">
+      L9 — Teacher Forcing and Masked Attention</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</nav>
+
+
+
+
+  <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
+
+
+
+  </div>
+</aside>
+ 
+
+    <header class="book-header hidden">
+      
+  <div class="flex align-center justify-between gap">
+  <input type="checkbox" class="toggle" id="menu-control" />
+  <label for="menu-control" aria-label="Menu">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#menu"></use></svg>
+  </label>
+
+  <div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+
+  
+  <input type="checkbox" class="toggle" id="toc-control" />
+  <label for="toc-control" aria-label="Table of Contents">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#toc"></use></svg>
+  </label>
+  
+</div>
+
+ 
+    </header>
+
+    <main class="book-page">
+      
+      
+  
+
+      
+  <article class="markdown book-article"><h1 id="teacher-forcing-and-masked-attention">Teacher Forcing and Masked Attention<a class="anchor" href="#teacher-forcing-and-masked-attention" aria-label="Link"></a></h1>
+<p>The Transformer decoder is designed to generate sequences autoregressively.</p>
+<p>During training, however, we already have access to the correct output sequence. This gives us an opportunity to train the decoder more efficiently than simply asking it to generate an entire sequence from scratch.</p>
+<p>There are two related concepts we need to understand here:</p>
+<ul>
+<li>Teacher forcing, which determines what is provided as the decoder input during training.</li>
+<li>Causal masking, which determines which parts of that input the decoder is allowed to access.</li>
+</ul>
+<h2 id="autoregressive-sequence-generation">Autoregressive Sequence Generation<a class="anchor" href="#autoregressive-sequence-generation" aria-label="Link"></a></h2>
+<p>Consider a machine translation task.</p>
+<p>The encoder receives an English sentence:</p>
+<blockquote class=''>
+<p>I enjoyed the film Transformer.</p>
+</blockquote><p>The corresponding target sentence is:</p>
+<blockquote class=''>
+<p>Naan transformer padaththai rasithen.</p>
+</blockquote><p>The decoder begins with a special beginning-of-sequence token, which we will refer to as <code>&lt;GO&gt;</code>.</p>
+<p>At the first step, it generates a prediction using the encoder representations and the <code>&lt;GO&gt;</code> token.</p>
+<p>It then takes that prediction, appends it to the decoder input and generates the next token.</p>
+<p>Ideally, the generated sequence would proceed as follows:</p>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: right">Step</th>
+					<th>Available decoder input</th>
+					<th>Prediction</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: right">1</td>
+					<td><code>&lt;GO&gt;</code></td>
+					<td>Naan</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">2</td>
+					<td><code>&lt;GO&gt;</code> Naan</td>
+					<td>transformer</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">3</td>
+					<td><code>&lt;GO&gt;</code> Naan transformer</td>
+					<td>padaththai</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">4</td>
+					<td><code>&lt;GO&gt;</code> Naan transformer padaththai</td>
+					<td>rasithen</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">5</td>
+					<td><code>&lt;GO&gt;</code> Naan transformer padaththai rasithen</td>
+					<td><code>&lt;EOS&gt;</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>The model repeatedly uses its previous predictions to generate subsequent predictions.</p>
+<p>Mathematically:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>P</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+P(y\mid x)
+=
+\prod_{t=1}^{T}
+P(y_t\mid y_{&lt;t},x)
+</annotation></semantics></math></span><link rel="stylesheet" href="/katex/katex.min.css" />
+<p>This is the same conditional probability factorization discussed in Lecture 6.</p>
+<h2 id="what-happens-at-the-beginning-of-training">What Happens at the Beginning of Training?<a class="anchor" href="#what-happens-at-the-beginning-of-training" aria-label="Link"></a></h2>
+<p>Suppose we have just initialized a Transformer and are passing its first training batch through the network.</p>
+<p>At this stage, the weights are essentially untrained.</p>
+<p>When the decoder receives the <code>&lt;GO&gt;</code> token, there is no particular reason why it should predict the correct first word of the translation.</p>
+<p>It may produce an entirely unrelated token.</p>
+<p>If we use this incorrect prediction as the input for the next step, the model now has to predict the next word using an incorrect prefix.</p>
+<p>If that prediction is also incorrect, the error continues to accumulate.</p>
+<p>The problem is not simply that the model makes an incorrect prediction. Incorrect predictions are expected during training, and the loss function exists to deal with them.</p>
+<p>The problem is that we are repeatedly conditioning subsequent predictions on prefixes that may bear very little resemblance to the correct target sequence.</p>
+<p>This becomes particularly difficult early in training, when the model has not yet learned meaningful generation behaviour.</p>
+<p>Since we already have the correct target sequence in our training dataset, why not use it?</p>
+<h2 id="teacher-forcing">Teacher Forcing<a class="anchor" href="#teacher-forcing" aria-label="Link"></a></h2>
+<p>Teacher forcing refers to the practice of providing the correct previous target token as an input to the decoder instead of using the model&rsquo;s previous prediction.</p>
+<p>Suppose the correct first word is <em>Naan</em>, but the decoder predicts an unrelated token.</p>
+<p>We still calculate the loss for that incorrect prediction.</p>
+<p>However, for the next decoder position, we provide <em>Naan</em>, since that is the correct preceding token.</p>
+<p>The decoder can therefore focus on learning the next prediction under a meaningful target prefix.</p>
+<p>Formally, let the correct target sequence be:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>y</mi><mo>∗</mo></msup><mo>=</mo><mo stretchy="false">(</mo><msubsup><mi>y</mi><mn>1</mn><mo>∗</mo></msubsup><mo separator="true">,</mo><msubsup><mi>y</mi><mn>2</mn><mo>∗</mo></msubsup><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msubsup><mi>y</mi><mi>T</mi><mo>∗</mo></msubsup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+y^*=(y_1^*,y_2^*,\ldots,y_T^*)
+</annotation></semantics></math></span>
+<p>During teacher-forced training, the model predicts:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msubsup><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow><mo>∗</mo></msubsup><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+P_\theta(y_t\mid y_{&lt;t}^*,x)
+</annotation></semantics></math></span>
+<p>The preceding tokens come from the ground-truth sequence.</p>
+<p>During autoregressive inference, the corresponding distribution is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+P_\theta(y_t\mid \hat{y}_{&lt;t},x)
+</annotation></semantics></math></span>
+<p>Where the preceding tokens are the model&rsquo;s own generated predictions.</p>
+<p>The prediction mechanism is the same. What changes is the source of the preceding target tokens.</p>
+<h2 id="teacher-forcing-does-not-mean-ignoring-incorrect-predictions">Teacher Forcing Does Not Mean Ignoring Incorrect Predictions<a class="anchor" href="#teacher-forcing-does-not-mean-ignoring-incorrect-predictions" aria-label="Link"></a></h2>
+<p>This is an important distinction.</p>
+<p>Even though an incorrect prediction is not fed back as the next decoder input, it still contributes to the training loss.</p>
+<p>Suppose the correct target token is <em>Naan</em> and the model assigns the following probabilities:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Token</th>
+					<th style="text-align: right">Predicted probability</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Naan</td>
+					<td style="text-align: right">0.10</td>
+			</tr>
+			<tr>
+					<td>transformer</td>
+					<td style="text-align: right">0.20</td>
+			</tr>
+			<tr>
+					<td>rasithen</td>
+					<td style="text-align: right">0.05</td>
+			</tr>
+			<tr>
+					<td>Another token</td>
+					<td style="text-align: right">0.65</td>
+			</tr>
+	</tbody>
+</table>
+<p>The model&rsquo;s most probable prediction is incorrect.</p>
+<p>Since the probability assigned to the correct word is only 0.10, the cross-entropy loss is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi mathvariant="script">L</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msup><mi>y</mi><mo>∗</mo></msup><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.10</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mn>2.3026</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\mathcal L
+&amp;=-\log P_\theta(y^*)\\[8pt]
+&amp;=-\log(0.10)\\[8pt]
+&amp;\approx2.3026
+\end{aligned}
+</annotation></semantics></math></span>
+<p>This loss is used to update the network parameters through backpropagation.</p>
+<p>For the next token prediction, however, the input is still the ground-truth token <em>Naan</em>.</p>
+<p>We are using the model&rsquo;s predictions to calculate the loss, but not using its incorrectly generated tokens as subsequent training inputs.</p>
+<h2 id="why-not-feed-the-entire-target-sentence">Why Not Feed the Entire Target Sentence?<a class="anchor" href="#why-not-feed-the-entire-target-sentence" aria-label="Link"></a></h2>
+<p>Teacher forcing suggests that we should provide the correct target tokens to the decoder.</p>
+<p>Since Transformers can process sequence positions in parallel, we might as well provide the complete target sentence at once.</p>
+<p>But there is an obvious problem.</p>
+<p>If the decoder is allowed to attend to the entire correct translation, including future tokens, the prediction task becomes trivial.</p>
+<p>While predicting the second token, the decoder could simply attend to the second token already present somewhere in its input.</p>
+<p>It could learn to copy information from the provided target sequence rather than learning to generate a translation from the source sentence and previously available target tokens.</p>
+<p>During inference, these future tokens will not be available.</p>
+<p>We therefore need a way to provide the entire target sequence during training without allowing individual positions to access information they should not see.</p>
+<p>This is exactly what causal masking allows us to do.</p>
+<h2 id="shifting-the-target-sequence">Shifting the Target Sequence<a class="anchor" href="#shifting-the-target-sequence" aria-label="Link"></a></h2>
+<p>Before constructing the mask, we need to understand how the target sequence is aligned with the predictions.</p>
+<p>Consider a target sequence containing four words:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>2</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>3</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">
+y_1,y_2,y_3,y_4
+</annotation></semantics></math></span>
+<p>We append an end-of-sequence token to define where generation should stop.</p>
+<p>The decoder input and training labels become:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>X</mi><mtext>dec</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo stretchy="false">[</mo><mtext>GO</mtext><mo separator="true">,</mo><msub><mi>y</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>2</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>3</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>4</mn></msub><mo stretchy="false">]</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>Y</mi><mtext>target</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo stretchy="false">[</mo><msub><mi>y</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>2</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>3</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>4</mn></msub><mo separator="true">,</mo><mtext>EOS</mtext><mo stretchy="false">]</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+X_{\text{dec}}
+&amp;=[\text{GO},y_1,y_2,y_3,y_4]\\[10pt]
+Y_{\text{target}}
+&amp;=[y_1,y_2,y_3,y_4,\text{EOS}]
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The decoder input is the target sequence shifted to the right by one position.</p>
+<p>For our translation example:</p>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: right">Position</th>
+					<th>Decoder input</th>
+					<th>Target label</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: right">0</td>
+					<td><code>&lt;GO&gt;</code></td>
+					<td>Naan</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">1</td>
+					<td>Naan</td>
+					<td>transformer</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">2</td>
+					<td>transformer</td>
+					<td>padaththai</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">3</td>
+					<td>padaththai</td>
+					<td>rasithen</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">4</td>
+					<td>rasithen</td>
+					<td><code>&lt;EOS&gt;</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>Each position is responsible for predicting the next token, not reproducing its own input.</p>
+<p>This also explains why the decoder is allowed to attend to its current input position. The token appearing at that position is already part of the known prefix, while the prediction target is the following token.</p>
+<h2 id="masked-self-attention">Masked Self-Attention<a class="anchor" href="#masked-self-attention" aria-label="Link"></a></h2>
+<p>Recall that regular self-attention computes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Z</mi><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo fence="true">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">
+Z=
+\operatorname{softmax}
+\left(
+\frac{QK^\top}{\sqrt{d_k}}
+\right)V
+</annotation></semantics></math></span>
+<p>For a sequence containing T tokens, the attention score matrix is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>B</mi><mo>=</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><mi>T</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+B=
+\frac{QK^\top}{\sqrt{d_k}}
+\in\mathbb{R}^{T\times T}
+</annotation></semantics></math></span>
+<p>Every row corresponds to a query position, and every column corresponds to a key position.</p>
+<p>Without masking, the query at any position can attend to every key.</p>
+<p>This is permitted in an ordinary bidirectional encoder, but not in an autoregressive decoder.</p>
+<p>For a decoder containing five input positions, the allowed attention relationships are:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Query position</th>
+					<th style="text-align: right"><code>&lt;GO&gt;</code></th>
+					<th style="text-align: right">Naan</th>
+					<th style="text-align: right">transformer</th>
+					<th style="text-align: right">padaththai</th>
+					<th style="text-align: right">rasithen</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>&lt;GO&gt;</code></td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">No</td>
+					<td style="text-align: right">No</td>
+					<td style="text-align: right">No</td>
+					<td style="text-align: right">No</td>
+			</tr>
+			<tr>
+					<td>Naan</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">No</td>
+					<td style="text-align: right">No</td>
+					<td style="text-align: right">No</td>
+			</tr>
+			<tr>
+					<td>transformer</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">No</td>
+					<td style="text-align: right">No</td>
+			</tr>
+			<tr>
+					<td>padaththai</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">No</td>
+			</tr>
+			<tr>
+					<td>rasithen</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">Yes</td>
+					<td style="text-align: right">Yes</td>
+			</tr>
+	</tbody>
+</table>
+<p>The allowed positions form a lower triangular pattern.</p>
+<p>Our objective is to ensure that all the disallowed positions receive an attention weight of zero.</p>
+<h2 id="why-cant-we-simply-set-the-scores-to-zero">Why Can&rsquo;t We Simply Set the Scores to Zero?<a class="anchor" href="#why-cant-we-simply-set-the-scores-to-zero" aria-label="Link"></a></h2>
+<p>Suppose an unnormalized attention score matrix is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>B</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>4</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+B=
+\begin{bmatrix}
+2&amp;1&amp;3\\
+1&amp;2&amp;4\\
+3&amp;1&amp;2
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The first row corresponds to the first token.</p>
+<p>It should only attend to itself.</p>
+<p>A natural first attempt would be to set the forbidden entries to zero.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>B</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+B&#x27;=
+\begin{bmatrix}
+2&amp;0&amp;0\\
+1&amp;2&amp;0\\
+3&amp;1&amp;2
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>However, these are scores before softmax, not attention probabilities.</p>
+<p>For the first row:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">[</mo><mn>2</mn><mo separator="true">,</mo><mn>0</mn><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mo>=</mo><mrow><mo fence="true">[</mo><mfrac><msup><mi>e</mi><mn>2</mn></msup><mrow><msup><mi>e</mi><mn>2</mn></msup><mo>+</mo><msup><mi>e</mi><mn>0</mn></msup><mo>+</mo><msup><mi>e</mi><mn>0</mn></msup></mrow></mfrac><mo separator="true">,</mo><mfrac><msup><mi>e</mi><mn>0</mn></msup><mrow><msup><mi>e</mi><mn>2</mn></msup><mo>+</mo><msup><mi>e</mi><mn>0</mn></msup><mo>+</mo><msup><mi>e</mi><mn>0</mn></msup></mrow></mfrac><mo separator="true">,</mo><mfrac><msup><mi>e</mi><mn>0</mn></msup><mrow><msup><mi>e</mi><mn>2</mn></msup><mo>+</mo><msup><mi>e</mi><mn>0</mn></msup><mo>+</mo><msup><mi>e</mi><mn>0</mn></msup></mrow></mfrac><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\operatorname{softmax}([2,0,0])
+=
+\left[
+\frac{e^2}{e^2+e^0+e^0},
+\frac{e^0}{e^2+e^0+e^0},
+\frac{e^0}{e^2+e^0+e^0}
+\right]
+</annotation></semantics></math></span>
+<p>Since:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>e</mi><mn>0</mn></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+e^0=1
+</annotation></semantics></math></span>
+<p>The result becomes approximately:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7870</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.1065</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.1065</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix}
+0.7870&amp;0.1065&amp;0.1065
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The supposedly masked positions still receive nonzero attention weights.</p>
+<p>Setting an attention score to zero does not set its softmax probability to zero.</p>
+<p>We need a value whose exponential is zero.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><mrow><mi>lim</mi><mo>⁡</mo></mrow><mrow><mi>x</mi><mo>→</mo><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></munder><msup><mi>e</mi><mi>x</mi></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+\lim_{x\to-\infty}e^x=0
+</annotation></semantics></math></span>
+<p>This is why causal masking uses negative infinity.</p>
+<h2 id="constructing-the-mask-matrix">Constructing the Mask Matrix<a class="anchor" href="#constructing-the-mask-matrix" aria-label="Link"></a></h2>
+<p>For a sequence of length T, define:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>0</mn><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>&gt;</mo><mi>i</mi></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+M_{ij}=
+\begin{cases}
+0,&amp;j\leq i\\
+-\infty,&amp;j&gt;i
+\end{cases}
+</annotation></semantics></math></span>
+<p>For five tokens:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>M</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+M=
+\begin{bmatrix}
+0&amp;-\infty&amp;-\infty&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;-\infty&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;0&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;0&amp;0&amp;-\infty\\
+0&amp;0&amp;0&amp;0&amp;0
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The diagonal and lower triangular entries contain zeros because we want to preserve the original scores at those positions.</p>
+<p>The upper triangular entries contain negative infinity because we want to eliminate attention to future positions.</p>
+<p>The masked attention scores are:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>B</mi><mtext>masked</mtext></msub><mo>=</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">
+B_{\text{masked}}=
+\frac{QK^\top}{\sqrt{d_k}}+M
+</annotation></semantics></math></span>
+<p>After applying softmax:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mtext>masked</mtext></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+A=\operatorname{softmax}(B_{\text{masked}})
+</annotation></semantics></math></span>
+<p>And the final attention output is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>Z</mi><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi><mo fence="true">)</mo></mrow><mi>V</mi></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{
+Z=
+\operatorname{softmax}
+\left(
+\frac{QK^\top}{\sqrt{d_k}}+M
+\right)V
+}
+</annotation></semantics></math></span>
+<p>An important implementation detail is that masking is applied to the scores before softmax.</p>
+<h2 id="numerical-example-of-masked-attention">Numerical Example of Masked Attention<a class="anchor" href="#numerical-example-of-masked-attention" aria-label="Link"></a></h2>
+<p>Consider a sequence of three tokens. Suppose the scaled scores have already been computed as:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>B</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>4</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+B=
+\begin{bmatrix}
+2&amp;1&amp;3\\
+1&amp;2&amp;4\\
+3&amp;1&amp;2
+\end{bmatrix}
+</annotation></semantics></math></span>
+<h3 id="without-masking">Without Masking<a class="anchor" href="#without-masking" aria-label="Link"></a></h3>
+<p>Applying row-wise softmax gives:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>A</mi><mtext>unmasked</mtext></msub><mo>≈</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.2447</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.0900</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.6652</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.0420</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.1142</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.8438</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.6652</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.0900</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.2447</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+A_{\text{unmasked}}
+\approx
+\begin{bmatrix}
+0.2447&amp;0.0900&amp;0.6652\\
+0.0420&amp;0.1142&amp;0.8438\\
+0.6652&amp;0.0900&amp;0.2447
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The first token pays much of its attention to the third token, which is a future position.</p>
+<p>This is exactly what we want to prevent.</p>
+<h3 id="add-the-causal-mask">Add the Causal Mask<a class="anchor" href="#add-the-causal-mask" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>M</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+M=
+\begin{bmatrix}
+0&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;-\infty\\
+0&amp;0&amp;0
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Adding it to the score matrix:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>B</mi><mtext>masked</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>B</mi><mo>+</mo><mi>M</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+B_{\text{masked}}
+&amp;=B+M\\[10pt]
+&amp;=
+\begin{bmatrix}
+2&amp;-\infty&amp;-\infty\\
+1&amp;2&amp;-\infty\\
+3&amp;1&amp;2
+\end{bmatrix}
+\end{aligned}
+</annotation></semantics></math></span>
+<h3 id="apply-softmax">Apply Softmax<a class="anchor" href="#apply-softmax" aria-label="Link"></a></h3>
+<p>For the first row:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>α</mi><mn>11</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><msup><mi>e</mi><mn>2</mn></msup><mrow><msup><mi>e</mi><mn>2</mn></msup><mo>+</mo><mn>0</mn><mo>+</mo><mn>0</mn></mrow></mfrac><mo>=</mo><mn>1</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>α</mi><mn>12</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>α</mi><mn>13</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\alpha_{11}
+&amp;=\frac{e^2}{e^2+0+0}=1\\[10pt]
+\alpha_{12}&amp;=0\\[8pt]
+\alpha_{13}&amp;=0
+\end{aligned}
+</annotation></semantics></math></span>
+<p>For the second row:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>α</mi><mn>21</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><msup><mi>e</mi><mn>1</mn></msup><mrow><msup><mi>e</mi><mn>1</mn></msup><mo>+</mo><msup><mi>e</mi><mn>2</mn></msup></mrow></mfrac><mo>≈</mo><mn>0.2689</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>α</mi><mn>22</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><msup><mi>e</mi><mn>2</mn></msup><mrow><msup><mi>e</mi><mn>1</mn></msup><mo>+</mo><msup><mi>e</mi><mn>2</mn></msup></mrow></mfrac><mo>≈</mo><mn>0.7311</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>α</mi><mn>23</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\alpha_{21}
+&amp;=\frac{e^1}{e^1+e^2}
+\approx0.2689\\[10pt]
+\alpha_{22}
+&amp;=\frac{e^2}{e^1+e^2}
+\approx0.7311\\[10pt]
+\alpha_{23}&amp;=0
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The third row is unchanged because the last token can attend to all available positions.</p>
+<p>The final attention matrix is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>A</mi><mtext>masked</mtext></msub><mo>≈</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.2689</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7311</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.6652</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.0900</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.2447</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+A_{\text{masked}}
+\approx
+\begin{bmatrix}
+1&amp;0&amp;0\\
+0.2689&amp;0.7311&amp;0\\
+0.6652&amp;0.0900&amp;0.2447
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>We now have the desired lower triangular attention matrix.</p>
+<p>Every row still sums to one, while the forbidden positions receive no attention.</p>
+<h2 id="effect-of-masking-on-the-output-representations">Effect of Masking on the Output Representations<a class="anchor" href="#effect-of-masking-on-the-output-representations" aria-label="Link"></a></h2>
+<p>Let the value matrix for the previous example be:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>V</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+V=
+\begin{bmatrix}
+2&amp;0\\
+0&amp;2\\
+1&amp;1
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The output is obtained by multiplying the masked attention matrix by V.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Z</mi><mo>=</mo><msub><mi>A</mi><mtext>masked</mtext></msub><mi>V</mi></mrow><annotation encoding="application/x-tex">
+Z=
+A_{\text{masked}}V
+</annotation></semantics></math></span>
+<p>For the first token:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>z</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>1</mn><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><mn>0</mn><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><mn>0</mn><msub><mi>v</mi><mn>3</mn></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+z_1
+&amp;=1v_1+0v_2+0v_3\\[8pt]
+&amp;=
+\begin{bmatrix}
+2\\0
+\end{bmatrix}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The first token receives absolutely no information from the second or third value vectors.</p>
+<p>For the second token:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>z</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0.2689</mn><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><mn>0.7311</mn><msub><mi>v</mi><mn>2</mn></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.5378</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.4622</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+z_2
+&amp;=0.2689v_1+0.7311v_2\\[10pt]
+&amp;\approx
+\begin{bmatrix}
+0.5378\\
+1.4622
+\end{bmatrix}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Only the first and second values contribute to its representation.</p>
+<p>The resulting output matrix, using unrounded weights for the calculation, is approximately:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Z</mi><mo>≈</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2.0000</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.0000</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.5379</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.4621</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.5752</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.4248</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+Z\approx
+\begin{bmatrix}
+2.0000&amp;0.0000\\
+0.5379&amp;1.4621\\
+1.5752&amp;0.4248
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The mathematical operation still allows us to process all three query positions together, but each position receives information only from the portion of the sequence it is permitted to see.</p>
+<h2 id="masked-attention-as-a-conditional-distribution">Masked Attention as a Conditional Distribution<a class="anchor" href="#masked-attention-as-a-conditional-distribution" aria-label="Link"></a></h2>
+<p>Without masking, attention weights are calculated using all sequence positions.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>α</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mstyle scriptlevel="0" displaystyle="true"><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>r</mi></mrow></msub><mo stretchy="false">)</mo></mstyle></mfrac></mrow><annotation encoding="application/x-tex">
+\alpha_{ij}=
+\frac{\exp(B_{ij})}
+{\displaystyle\sum_{r=1}^{T}\exp(B_{ir})}
+</annotation></semantics></math></span>
+<p>With causal masking, this simplifies to:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>α</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mfrac><mrow><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mrow><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><mi>i</mi></munderover><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>B</mi><mrow><mi>i</mi><mi>r</mi></mrow></msub><mo stretchy="false">)</mo></mrow></mfrac><mo separator="true">,</mo></mstyle></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>0</mn><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>&gt;</mo><mi>i</mi></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+\alpha_{ij}=
+\begin{cases}
+\displaystyle
+\frac{\exp(B_{ij})}
+{\sum_{r=1}^{i}\exp(B_{ir})},
+&amp;j\leq i
+\\[16pt]
+0,&amp;j&gt;i
+\end{cases}
+</annotation></semantics></math></span>
+<p>The important difference is not just that forbidden attention weights become zero.</p>
+<p>The softmax denominator also excludes those positions.</p>
+<p>The entire probability mass is redistributed among the allowed tokens.</p>
+<p>This is why setting probabilities to zero after softmax, without renormalizing the remaining probabilities, is not equivalent to correct causal masking.</p>
+<h2 id="does-the-mask-depend-on-the-input-sentence">Does the Mask Depend on the Input Sentence?<a class="anchor" href="#does-the-mask-depend-on-the-input-sentence" aria-label="Link"></a></h2>
+<p>A causal mask depends on the sequence length and the required ordering constraint rather than the actual words in the sentence.</p>
+<p>The mask for a five-token sentence is the same whether the sentence discusses Transformers, neural networks or something entirely unrelated.</p>
+<p>For a batch containing sequences of equal padded length, the same causal mask can be broadcast across all examples.</p>
+<p>It can also be broadcast across all attention heads.</p>
+<p>The attention scores themselves vary across inputs and heads, but the causal constraint remains the same.</p>
+<p>The mask is not a learned parameter matrix.</p>
+<h2 id="implementing-masked-self-attention">Implementing Masked Self-Attention<a class="anchor" href="#implementing-masked-self-attention" aria-label="Link"></a></h2>
+<p>The causal mask is straightforward to construct using PyTorch.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">import</span> torch
+</span></span><span style="display:flex;"><span><span style="color:#f92672">import</span> math
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">masked_attention</span>(Q, K, V):
+</span></span><span style="display:flex;"><span>    d_k <span style="color:#f92672">=</span> Q<span style="color:#f92672">.</span>shape[<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>]
+</span></span><span style="display:flex;"><span>    T <span style="color:#f92672">=</span> Q<span style="color:#f92672">.</span>shape[<span style="color:#f92672">-</span><span style="color:#ae81ff">2</span>]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    scores <span style="color:#f92672">=</span> Q <span style="color:#f92672">@</span> K<span style="color:#f92672">.</span>transpose(<span style="color:#f92672">-</span><span style="color:#ae81ff">2</span>, <span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    scores <span style="color:#f92672">=</span> scores <span style="color:#f92672">/</span> math<span style="color:#f92672">.</span>sqrt(d_k)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    mask <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>triu(
+</span></span><span style="display:flex;"><span>        torch<span style="color:#f92672">.</span>ones(
+</span></span><span style="display:flex;"><span>            T, T,
+</span></span><span style="display:flex;"><span>            device<span style="color:#f92672">=</span>Q<span style="color:#f92672">.</span>device,
+</span></span><span style="display:flex;"><span>            dtype<span style="color:#f92672">=</span>torch<span style="color:#f92672">.</span>bool
+</span></span><span style="display:flex;"><span>        ),
+</span></span><span style="display:flex;"><span>        diagonal<span style="color:#f92672">=</span><span style="color:#ae81ff">1</span>
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    scores <span style="color:#f92672">=</span> scores<span style="color:#f92672">.</span>masked_fill(
+</span></span><span style="display:flex;"><span>        mask,
+</span></span><span style="display:flex;"><span>        float(<span style="color:#e6db74">&#34;-inf&#34;</span>)
+</span></span><span style="display:flex;"><span>    )
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    weights <span style="color:#f92672">=</span> torch<span style="color:#f92672">.</span>softmax(scores, dim<span style="color:#f92672">=-</span><span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    output <span style="color:#f92672">=</span> weights <span style="color:#f92672">@</span> V
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> output, weights</span></span></code></pre></div><p>The <code>torch.triu()</code> operation constructs the upper triangular portion of a matrix.</p>
+<p>Setting <code>diagonal=1</code> excludes the main diagonal. This means that a token can still attend to its own input position.</p>
+<p>The boolean matrix marks all forbidden positions, and <code>masked_fill()</code> replaces those positions with negative infinity.</p>
+<p>This example assumes self-attention with equal query and key sequence lengths and does not include padding masks.</p>
+<p>Production attention implementations may handle causal masking internally rather than explicitly constructing the complete mask matrix.</p>
+<h2 id="does-the-encoder-also-use-masks">Does the Encoder Also Use Masks?<a class="anchor" href="#does-the-encoder-also-use-masks" aria-label="Link"></a></h2>
+<p>Although causal masking is associated with the decoder, masking itself is not exclusive to decoders.</p>
+<p>Suppose we train a Transformer using a batch size of 64 and a maximum sequence length of 512.</p>
+<p>Not every input sentence will contain exactly 512 tokens.</p>
+<p>Shorter sequences are often padded so they can be stored in a single rectangular tensor.</p>
+<p>For example:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>Sequence 1: I am learning about Transformers
+</span></span><span style="display:flex;"><span>Sequence 2: Attention is useful PAD PAD
+</span></span><span style="display:flex;"><span>Sequence 3: Machine learning PAD PAD PAD</span></span></code></pre></div><p>The padding tokens do not contain useful sentence information.</p>
+<p>We do not want real tokens to attend to them.</p>
+<p>This is handled using a padding mask.</p>
+<h2 id="padding-masks">Padding Masks<a class="anchor" href="#padding-masks" aria-label="Link"></a></h2>
+<p>Consider the input sequence:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>I enjoyed the film PAD PAD</span></span></code></pre></div><p>Its validity mask can be represented as:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>m</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+m=
+\begin{bmatrix}
+1&amp;1&amp;1&amp;1&amp;0&amp;0
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Where:</p>
+<ul>
+<li>1 indicates a real token.</li>
+<li>0 indicates a padding token.</li>
+</ul>
+<p>The corresponding additive attention mask is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>m</mi><mtext>add</mtext></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+m_{\text{add}}=
+\begin{bmatrix}
+0&amp;0&amp;0&amp;0&amp;-\infty&amp;-\infty
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Broadcasting this across the query positions gives:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>M</mi><mtext>pad</mtext></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+M_{\text{pad}}=
+\begin{bmatrix}
+0&amp;0&amp;0&amp;0&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;0&amp;0&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;0&amp;0&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;0&amp;0&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;0&amp;0&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;0&amp;0&amp;-\infty&amp;-\infty
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The last two columns receive zero attention weight after softmax.</p>
+<p>Real query positions are prevented from gathering information from padding tokens.</p>
+<p>The representations calculated at padding query positions can subsequently be ignored or excluded from the loss.</p>
+<p>There is a subtle distinction here:</p>
+<ul>
+<li>Masking padding keys prevents other tokens from attending to padding.</li>
+<li>Ignoring padding query positions prevents their outputs from unnecessarily contributing to subsequent calculations or training objectives.</li>
+</ul>
+<h2 id="combining-causal-and-padding-masks">Combining Causal and Padding Masks<a class="anchor" href="#combining-causal-and-padding-masks" aria-label="Link"></a></h2>
+<p>In the decoder, both restrictions may be required.</p>
+<p>A target sequence may contain padding, and real target tokens must also be prevented from accessing future positions.</p>
+<p>The combined attention mask can be written as:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>M</mi><mtext>combined</mtext></msub><mo>=</mo><msub><mi>M</mi><mtext>causal</mtext></msub><mo>+</mo><msub><mi>M</mi><mtext>pad</mtext></msub></mrow><annotation encoding="application/x-tex">
+M_{\text{combined}}
+=
+M_{\text{causal}}+M_{\text{pad}}
+</annotation></semantics></math></span>
+<p>The attention weights become:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><msub><mi>M</mi><mtext>causal</mtext></msub><mo>+</mo><msub><mi>M</mi><mtext>pad</mtext></msub><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+A=
+\operatorname{softmax}
+\left(
+\frac{QK^\top}{\sqrt{d_k}}
++
+M_{\text{causal}}
++
+M_{\text{pad}}
+\right)
+</annotation></semantics></math></span>
+<p>Any position forbidden by either mask receives zero attention probability.</p>
+<p>Care must be taken to avoid applying softmax to a row in which every entry is negative infinity. Such a row has no valid probability distribution and can produce NaN values unless handled explicitly by the implementation.</p>
+<table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>Causal mask</th>
+					<th>Padding mask</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Prevents attention to</td>
+					<td>Future positions</td>
+					<td>Padding tokens</td>
+			</tr>
+			<tr>
+					<td>Depends on token positions</td>
+					<td>Yes</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Depends on actual sequence lengths</td>
+					<td>Mainly the attention shape</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Commonly used in encoder</td>
+					<td>No</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Commonly used in decoder</td>
+					<td>Yes</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Trainable</td>
+					<td>No</td>
+					<td>No</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="why-teacher-forcing-enables-parallel-training">Why Teacher Forcing Enables Parallel Training<a class="anchor" href="#why-teacher-forcing-enables-parallel-training" aria-label="Link"></a></h2>
+<p>An RNN generates its hidden states sequentially.</p>
+<p>Even if the entire target sentence is available during training, the RNN must still calculate:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mi>t</mi></msub><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><msub><mi>h</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo separator="true">,</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+h_t=f(h_{t-1},x_t)
+</annotation></semantics></math></span>
+<p>The calculation at position t depends on the hidden state at position t-1.</p>
+<p>A Transformer does not have this recurrent dependency within an attention layer.</p>
+<p>Since teacher forcing provides the correct target prefix at every position, all decoder input tokens are available simultaneously.</p>
+<p>Causal masking ensures that each position can only use information from its permitted prefix.</p>
+<p>Consequently, we can calculate the predictions for all target positions through batched matrix operations.</p>
+<p>For a batch of B sequences containing T target positions, the final logits have shape:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>B</mi><mo>×</mo><mi>T</mi><mo>×</mo><mi mathvariant="normal">∣</mi><mi mathvariant="script">V</mi><mi mathvariant="normal">∣</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+L\in\mathbb{R}^{B\times T\times|\mathcal V|}
+</annotation></semantics></math></span>
+<p>Where the vocabulary dimension contains the scores for every possible next token.</p>
+<p>The network still learns an autoregressive probability distribution, despite calculating its training predictions in parallel.</p>
+<p>The causal dependency is enforced through the mask rather than a recurrent computation.</p>
+<h2 id="training-objective">Training Objective<a class="anchor" href="#training-objective" aria-label="Link"></a></h2>
+<p>For a target sequence:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>y</mi><mo>∗</mo></msup><mo>=</mo><mo stretchy="false">(</mo><msubsup><mi>y</mi><mn>1</mn><mo>∗</mo></msubsup><mo separator="true">,</mo><msubsup><mi>y</mi><mn>2</mn><mo>∗</mo></msubsup><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msubsup><mi>y</mi><mi>T</mi><mo>∗</mo></msubsup><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+y^*=(y_1^*,y_2^*,\ldots,y_T^*)
+</annotation></semantics></math></span>
+<p>The probability assigned by the model to the correct sequence is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msup><mi>y</mi><mo>∗</mo></msup><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msubsup><mi>y</mi><mi>t</mi><mo>∗</mo></msubsup><mo>∣</mo><msubsup><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow><mo>∗</mo></msubsup><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+P_\theta(y^*\mid x)
+=
+\prod_{t=1}^{T}
+P_\theta(y_t^*\mid y_{&lt;t}^*,x)
+</annotation></semantics></math></span>
+<p>Training aims to maximize this conditional probability.</p>
+<p>Taking the logarithm converts the product into a sum.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>log</mi><mo>⁡</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msup><mi>y</mi><mo>∗</mo></msup><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>log</mi><mo>⁡</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msubsup><mi>y</mi><mi>t</mi><mo>∗</mo></msubsup><mo>∣</mo><msubsup><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow><mo>∗</mo></msubsup><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\log P_\theta(y^*\mid x)
+=
+\sum_{t=1}^{T}
+\log P_\theta(y_t^*\mid y_{&lt;t}^*,x)
+</annotation></semantics></math></span>
+<p>We usually formulate the training problem as minimizing the negative log-likelihood.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>log</mi><mo>⁡</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msubsup><mi>y</mi><mi>t</mi><mo>∗</mo></msubsup><mo>∣</mo><msubsup><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow><mo>∗</mo></msubsup><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{
+\mathcal L
+=
+-\sum_{t=1}^{T}
+\log P_\theta(y_t^*\mid y_{&lt;t}^*,x)
+}
+</annotation></semantics></math></span>
+<p>This is equivalent to the sum of token-level cross-entropy losses when the targets are hard token labels.</p>
+<p>For a single position:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mi>t</mi></msub><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>v</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi mathvariant="normal">∣</mi><mi mathvariant="script">V</mi><mi mathvariant="normal">∣</mi></mrow></munderover><msub><mi>y</mi><mrow><mi>t</mi><mo separator="true">,</mo><mi>v</mi></mrow></msub><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mrow><mi>t</mi><mo separator="true">,</mo><mi>v</mi></mrow></msub></mrow><annotation encoding="application/x-tex">
+\mathcal L_t
+=
+-\sum_{v=1}^{|\mathcal V|}
+y_{t,v}\log p_{t,v}
+</annotation></semantics></math></span>
+<p>The target vector is one-hot, so only the probability of the correct target token contributes to the loss.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mi>t</mi></msub><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mrow><mi>t</mi><mo separator="true">,</mo><msubsup><mi>y</mi><mi>t</mi><mo>∗</mo></msubsup></mrow></msub></mrow><annotation encoding="application/x-tex">
+\mathcal L_t=-\log p_{t,y_t^*}
+</annotation></semantics></math></span>
+<p>Often, we report an average token-level loss rather than the sum.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mtext>mean</mtext></msub><mo>=</mo><mo>−</mo><mfrac><mn>1</mn><mi>T</mi></mfrac><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>log</mi><mo>⁡</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msubsup><mi>y</mi><mi>t</mi><mo>∗</mo></msubsup><mo>∣</mo><msubsup><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow><mo>∗</mo></msubsup><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L_{\text{mean}}
+=
+-\frac{1}{T}
+\sum_{t=1}^{T}
+\log P_\theta(y_t^*\mid y_{&lt;t}^*,x)
+</annotation></semantics></math></span>
+<h2 id="numerical-example-of-the-training-loss">Numerical Example of the Training Loss<a class="anchor" href="#numerical-example-of-the-training-loss" aria-label="Link"></a></h2>
+<p>Suppose the model assigns the following probabilities to the correct next tokens:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Correct target token</th>
+					<th style="text-align: right">Assigned probability</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Naan</td>
+					<td style="text-align: right">0.80</td>
+			</tr>
+			<tr>
+					<td>transformer</td>
+					<td style="text-align: right">0.60</td>
+			</tr>
+			<tr>
+					<td>padaththai</td>
+					<td style="text-align: right">0.30</td>
+			</tr>
+			<tr>
+					<td>rasithen</td>
+					<td style="text-align: right">0.90</td>
+			</tr>
+			<tr>
+					<td><code>&lt;EOS&gt;</code></td>
+					<td style="text-align: right">0.70</td>
+			</tr>
+	</tbody>
+</table>
+<p>The joint probability of the target sequence is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mo stretchy="false">(</mo><msup><mi>y</mi><mo>∗</mo></msup><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0.8</mn><mo>×</mo><mn>0.6</mn><mo>×</mo><mn>0.3</mn><mo>×</mo><mn>0.9</mn><mo>×</mo><mn>0.7</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0.09072</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P(y^*\mid x)
+&amp;=0.8\times0.6\times0.3\times0.9\times0.7\\[8pt]
+&amp;=0.09072
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The negative log-likelihood is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><mo stretchy="false">[</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.8</mn><mo stretchy="false">)</mo><mo>+</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.6</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>+</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.3</mn><mo stretchy="false">)</mo><mo>+</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.9</mn><mo stretchy="false">)</mo><mo>+</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.7</mn><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mn>2.4000</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\mathcal L
+=-[&amp;
+\log(0.8)+\log(0.6)\\
+&amp;+\log(0.3)+\log(0.9)+\log(0.7)]
+\\[12pt]
+&amp;\approx2.4000
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The mean cross-entropy loss is therefore:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi mathvariant="script">L</mi><mtext>mean</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>2.4000</mn><mn>5</mn></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mn>0.4800</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\mathcal L_{\text{mean}}
+&amp;=\frac{2.4000}{5}\\[8pt]
+&amp;\approx0.4800
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The third token contributes the largest individual loss because the model assigned it the lowest probability.</p>
+<p>Notice that the loss depends on the probability assigned to the correct token, not simply whether the model&rsquo;s highest-probability prediction was correct.</p>
+<h2 id="ignoring-padding-in-the-loss">Ignoring Padding in the Loss<a class="anchor" href="#ignoring-padding-in-the-loss" aria-label="Link"></a></h2>
+<p>When training with padded target sequences, we should avoid calculating the language modelling loss on artificial padding tokens.</p>
+<p>Let m_t be a binary validity indicator for each target position.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>m</mi><mi>t</mi></msub><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>1</mn><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mtext>valid target token</mtext></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>0</mn><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mtext>padding token</mtext></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+m_t=
+\begin{cases}
+1,&amp;\text{valid target token}\\
+0,&amp;\text{padding token}
+\end{cases}
+</annotation></semantics></math></span>
+<p>The mean loss over the valid tokens becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><mfrac><mstyle scriptlevel="0" displaystyle="true"><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>m</mi><mi>t</mi></msub><mi>log</mi><mo>⁡</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msubsup><mi>y</mi><mi>t</mi><mo>∗</mo></msubsup><mo>∣</mo><msubsup><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow><mo>∗</mo></msubsup><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mstyle><mstyle scriptlevel="0" displaystyle="true"><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>m</mi><mi>t</mi></msub></mstyle></mfrac></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{
+\mathcal L
+=
+-\frac{
+\displaystyle\sum_{t=1}^{T}
+m_t\log P_\theta(y_t^*\mid y_{&lt;t}^*,x)
+}{
+\displaystyle\sum_{t=1}^{T}m_t
+}
+}
+</annotation></semantics></math></span>
+<p>Padding tokens contribute neither to the summed loss nor to the number of valid tokens over which the loss is averaged.</p>
+<p>In PyTorch, this can be handled using the <code>ignore_index</code> argument.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#f92672">from</span> torch <span style="color:#f92672">import</span> nn
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>criterion <span style="color:#f92672">=</span> nn<span style="color:#f92672">.</span>CrossEntropyLoss(
+</span></span><span style="display:flex;"><span>    ignore_index<span style="color:#f92672">=</span>pad_token_id
+</span></span><span style="display:flex;"><span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>loss <span style="color:#f92672">=</span> criterion(
+</span></span><span style="display:flex;"><span>    logits<span style="color:#f92672">.</span>reshape(<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>, vocab_size),
+</span></span><span style="display:flex;"><span>    labels<span style="color:#f92672">.</span>reshape(<span style="color:#f92672">-</span><span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>)</span></span></code></pre></div><p>CrossEntropyLoss expects unnormalized logits, so there is no need to manually apply softmax before passing the logits to this function.</p>
+<h2 id="training-versus-autoregressive-inference">Training Versus Autoregressive Inference<a class="anchor" href="#training-versus-autoregressive-inference" aria-label="Link"></a></h2>
+<p>During training, all correct target tokens are available.</p>
+<p>The model can process the entire shifted target sequence in parallel while obeying the causal mask.</p>
+<p>During inference, however, the target sentence has not yet been generated.</p>
+<p>The model initially receives only the beginning-of-sequence token.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mn>1</mn></msub><mo>∼</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>∣</mo><mtext>GO</mtext><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\hat{y}_1\sim P_\theta(y_1\mid\text{GO},x)
+</annotation></semantics></math></span>
+<p>After selecting a token, we append it to the decoder input.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mn>2</mn></msub><mo>∼</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mn>2</mn></msub><mo>∣</mo><mtext>GO</mtext><mo separator="true">,</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mn>1</mn></msub><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\hat{y}_2\sim
+P_\theta(y_2\mid\text{GO},\hat{y}_1,x)
+</annotation></semantics></math></span>
+<p>This process is repeated:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>t</mi></msub><mo>∼</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\hat{y}_t\sim P_\theta(y_t\mid\hat{y}_{&lt;t},x)
+</annotation></semantics></math></span>
+<p>The sampling notation illustrates probabilistic generation. A decoder can also choose tokens deterministically through greedy decoding or use another generation strategy.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Property</th>
+					<th>Training</th>
+					<th>Inference</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Correct target sequence available</td>
+					<td>Yes</td>
+					<td>No</td>
+			</tr>
+			<tr>
+					<td>Teacher forcing</td>
+					<td>Typically yes</td>
+					<td>No</td>
+			</tr>
+			<tr>
+					<td>Source of previous target tokens</td>
+					<td>Ground truth</td>
+					<td>Generated predictions</td>
+			</tr>
+			<tr>
+					<td>Target positions processed</td>
+					<td>In parallel</td>
+					<td>Generated sequentially</td>
+			</tr>
+			<tr>
+					<td>Cross-entropy loss</td>
+					<td>Calculated</td>
+					<td>Not required for generation</td>
+			</tr>
+			<tr>
+					<td>Causal constraint</td>
+					<td>Yes</td>
+					<td>Yes</td>
+			</tr>
+	</tbody>
+</table>
+<p>Although inference is sequential across generated tokens, the computations within an individual Transformer layer can still benefit from parallelism.</p>
+<h2 id="exposure-bias">Exposure Bias<a class="anchor" href="#exposure-bias" aria-label="Link"></a></h2>
+<p>Teacher forcing makes training more efficient and provides meaningful prefixes for the model to learn from.</p>
+<p>However, it introduces a difference between the conditions under which the model is trained and the conditions under which it generates text.</p>
+<p>During training:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msubsup><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow><mo>∗</mo></msubsup><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+P_\theta(y_t\mid y_{&lt;t}^*,x)
+</annotation></semantics></math></span>
+<p>During inference:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+P_\theta(y_t\mid\hat{y}_{&lt;t},x)
+</annotation></semantics></math></span>
+<p>The model is trained using correct prefixes but must generate using its own prefixes during inference.</p>
+<p>If it makes an early mistake during generation, it may encounter a prefix unlike those it was trained on, which can lead to further mistakes.</p>
+<p>This mismatch is known as exposure bias.</p>
+<h2 id="scheduled-sampling">Scheduled Sampling<a class="anchor" href="#scheduled-sampling" aria-label="Link"></a></h2>
+<p>One proposed way of reducing this mismatch is to gradually replace some ground-truth inputs with tokens predicted by the model during training.</p>
+<p>For example:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Stage of training</th>
+					<th style="text-align: right">Ground-truth input probability</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Early training</td>
+					<td style="text-align: right">1.00</td>
+			</tr>
+			<tr>
+					<td>Intermediate training</td>
+					<td style="text-align: right">0.75</td>
+			</tr>
+			<tr>
+					<td>Later training</td>
+					<td style="text-align: right">0.50</td>
+			</tr>
+	</tbody>
+</table>
+<p>These probabilities are illustrative rather than a recommended fixed schedule.</p>
+<p>If the teacher forcing probability is p, the next training input can be described as:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mover accent="true"><mi>y</mi><mo>~</mo></mover><mi>t</mi></msub><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><msubsup><mi>y</mi><mi>t</mi><mo>∗</mo></msubsup><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>with probability </mtext><mi>p</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><msub><mover accent="true"><mi>y</mi><mo>^</mo></mover><mi>t</mi></msub><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mtext>with probability </mtext><mn>1</mn><mo>−</mo><mi>p</mi></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+\tilde{y}_t=
+\begin{cases}
+y_t^*,&amp;\text{with probability }p\\
+\hat{y}_t,&amp;\text{with probability }1-p
+\end{cases}
+</annotation></semantics></math></span>
+<p>Initially, teacher forcing allows the model to learn from correct target prefixes.</p>
+<p>Later, feeding some of its own predictions exposes the model to the kinds of errors that may occur during inference.</p>
+<p>This is related to scheduled sampling, as discussed briefly in Lecture 6.</p>
+<p>However, generating model-dependent inputs during training can reduce the parallelism that makes Transformer training efficient. It can also introduce other optimization difficulties.</p>
+<p>Standard autoregressive language model pretraining generally uses teacher-forced next-token prediction rather than requiring scheduled sampling.</p>
+<h2 id="teacher-forcing-in-decoder-only-language-models">Teacher Forcing in Decoder-Only Language Models<a class="anchor" href="#teacher-forcing-in-decoder-only-language-models" aria-label="Link"></a></h2>
+<p>The same concepts apply to decoder-only models such as GPT-style language models.</p>
+<p>The main difference is that there is no separate encoder sequence conditioning the prediction.</p>
+<p>The probability factorization becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>x</mi><mi>T</mi></msub><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+P_\theta(x_1,\ldots,x_T)
+=
+\prod_{t=1}^{T}
+P_\theta(x_t\mid x_{&lt;t})
+</annotation></semantics></math></span>
+<p>Consider the text:</p>
+<blockquote class=''>
+<p>Transformers use attention mechanisms.</p>
+</blockquote><p>An illustrative next-token prediction training example looks like this:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Input token</th>
+					<th>Target token</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Transformers</td>
+					<td>use</td>
+			</tr>
+			<tr>
+					<td>use</td>
+					<td>attention</td>
+			</tr>
+			<tr>
+					<td>attention</td>
+					<td>mechanisms</td>
+			</tr>
+			<tr>
+					<td>mechanisms</td>
+					<td>.</td>
+			</tr>
+	</tbody>
+</table>
+<p>During training, the complete text is available, but the causal mask ensures that each position can only attend to its current and preceding input positions.</p>
+<p>The objective is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>log</mi><mo>⁡</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L
+=
+-\sum_{t=1}^{T}
+\log P_\theta(x_t\mid x_{&lt;t})
+</annotation></semantics></math></span>
+<p>This objective is generally referred to as causal language modelling, or CLM.</p>
+<p>It is the foundation of next-token prediction in autoregressive large language models.</p>
+<h2 id="formula-reference">Formula Reference<a class="anchor" href="#formula-reference" aria-label="Link"></a></h2>
+<h3 id="autoregressive-conditional-probability">Autoregressive Conditional Probability<a class="anchor" href="#autoregressive-conditional-probability" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>P</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+P(y\mid x)
+=
+\prod_{t=1}^{T}
+P(y_t\mid y_{&lt;t},x)
+</annotation></semantics></math></span>
+<h3 id="causal-mask">Causal Mask<a class="anchor" href="#causal-mask" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>0</mn><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>&gt;</mo><mi>i</mi></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+M_{ij}=
+\begin{cases}
+0,&amp;j\leq i\\
+-\infty,&amp;j&gt;i
+\end{cases}
+</annotation></semantics></math></span>
+<h3 id="masked-scaled-dot-product-attention">Masked Scaled Dot-Product Attention<a class="anchor" href="#masked-scaled-dot-product-attention" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">Attention</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>Q</mi><mo separator="true">,</mo><mi>K</mi><mo separator="true">,</mo><mi>V</mi><mo separator="true">,</mo><mi>M</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi><mo fence="true">)</mo></mrow><mi>V</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Attention}(Q,K,V,M)
+=
+\operatorname{softmax}
+\left(
+\frac{QK^\top}{\sqrt{d_k}}+M
+\right)V
+</annotation></semantics></math></span>
+<h3 id="token-level-cross-entropy">Token-Level Cross-Entropy<a class="anchor" href="#token-level-cross-entropy" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mi>t</mi></msub><mo>=</mo><mo>−</mo><mi>log</mi><mo>⁡</mo><msub><mi>p</mi><mrow><mi>t</mi><mo separator="true">,</mo><msubsup><mi>y</mi><mi>t</mi><mo>∗</mo></msubsup></mrow></msub></mrow><annotation encoding="application/x-tex">
+\mathcal L_t=-\log p_{t,y_t^*}
+</annotation></semantics></math></span>
+<h3 id="sequence-negative-log-likelihood">Sequence Negative Log-Likelihood<a class="anchor" href="#sequence-negative-log-likelihood" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>log</mi><mo>⁡</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msubsup><mi>y</mi><mi>t</mi><mo>∗</mo></msubsup><mo>∣</mo><msubsup><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow><mo>∗</mo></msubsup><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L
+=
+-\sum_{t=1}^{T}
+\log P_\theta(y_t^*\mid y_{&lt;t}^*,x)
+</annotation></semantics></math></span>
+<h3 id="causal-language-modelling-objective">Causal Language Modelling Objective<a class="anchor" href="#causal-language-modelling-objective" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi mathvariant="script">L</mi><mtext>CLM</mtext></msub><mo>=</mo><mo>−</mo><munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>log</mi><mo>⁡</mo><msub><mi>P</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\mathcal L_{\text{CLM}}
+=
+-\sum_{t=1}^{T}
+\log P_\theta(x_t\mid x_{&lt;t})
+</annotation></semantics></math></span>
+</article>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+
+<div>
+
+</div>
+
+<div>
+
+</div>
+
+</div>
+
+<div class="flex flex-wrap justify-between">
+    <span>
+    
+      <a href="/week-02/04-batch-normalization/" class="flex align-center">
+        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#backward"></use></svg>
+        <span>L8 — Batch Normalization and Residual Connections</span>
+      </a>
+    
+    </span>
+    <span>
+    
+    </span>
+  </div>
+
+ 
+        
+  
+ 
+        
+        
+  
+ 
+        
+  
+    <script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay" aria-hidden="true"></label>
+    </main>
+
+    
+  
+  <aside class="book-toc" aria-label="Table of Contents">
+    <div class="book-toc-content">
+      
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#autoregressive-sequence-generation">Autoregressive Sequence Generation</a></li>
+    <li><a href="#what-happens-at-the-beginning-of-training">What Happens at the Beginning of Training?</a></li>
+    <li><a href="#teacher-forcing">Teacher Forcing</a></li>
+    <li><a href="#teacher-forcing-does-not-mean-ignoring-incorrect-predictions">Teacher Forcing Does Not Mean Ignoring Incorrect Predictions</a></li>
+    <li><a href="#why-not-feed-the-entire-target-sentence">Why Not Feed the Entire Target Sentence?</a></li>
+    <li><a href="#shifting-the-target-sequence">Shifting the Target Sequence</a></li>
+    <li><a href="#masked-self-attention">Masked Self-Attention</a></li>
+    <li><a href="#why-cant-we-simply-set-the-scores-to-zero">Why Can&rsquo;t We Simply Set the Scores to Zero?</a></li>
+    <li><a href="#constructing-the-mask-matrix">Constructing the Mask Matrix</a></li>
+    <li><a href="#numerical-example-of-masked-attention">Numerical Example of Masked Attention</a>
+      <ul>
+        <li><a href="#without-masking">Without Masking</a></li>
+        <li><a href="#add-the-causal-mask">Add the Causal Mask</a></li>
+        <li><a href="#apply-softmax">Apply Softmax</a></li>
+      </ul>
+    </li>
+    <li><a href="#effect-of-masking-on-the-output-representations">Effect of Masking on the Output Representations</a></li>
+    <li><a href="#masked-attention-as-a-conditional-distribution">Masked Attention as a Conditional Distribution</a></li>
+    <li><a href="#does-the-mask-depend-on-the-input-sentence">Does the Mask Depend on the Input Sentence?</a></li>
+    <li><a href="#implementing-masked-self-attention">Implementing Masked Self-Attention</a></li>
+    <li><a href="#does-the-encoder-also-use-masks">Does the Encoder Also Use Masks?</a></li>
+    <li><a href="#padding-masks">Padding Masks</a></li>
+    <li><a href="#combining-causal-and-padding-masks">Combining Causal and Padding Masks</a></li>
+    <li><a href="#why-teacher-forcing-enables-parallel-training">Why Teacher Forcing Enables Parallel Training</a></li>
+    <li><a href="#training-objective">Training Objective</a></li>
+    <li><a href="#numerical-example-of-the-training-loss">Numerical Example of the Training Loss</a></li>
+    <li><a href="#ignoring-padding-in-the-loss">Ignoring Padding in the Loss</a></li>
+    <li><a href="#training-versus-autoregressive-inference">Training Versus Autoregressive Inference</a></li>
+    <li><a href="#exposure-bias">Exposure Bias</a></li>
+    <li><a href="#scheduled-sampling">Scheduled Sampling</a></li>
+    <li><a href="#teacher-forcing-in-decoder-only-language-models">Teacher Forcing in Decoder-Only Language Models</a></li>
+    <li><a href="#formula-reference">Formula Reference</a>
+      <ul>
+        <li><a href="#autoregressive-conditional-probability">Autoregressive Conditional Probability</a></li>
+        <li><a href="#causal-mask">Causal Mask</a></li>
+        <li><a href="#masked-scaled-dot-product-attention">Masked Scaled Dot-Product Attention</a></li>
+        <li><a href="#token-level-cross-entropy">Token-Level Cross-Entropy</a></li>
+        <li><a href="#sequence-negative-log-likelihood">Sequence Negative Log-Likelihood</a></li>
+        <li><a href="#causal-language-modelling-objective">Causal Language Modelling Objective</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+
+
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </div>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

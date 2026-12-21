@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"
+    data-theme="ayu-auto"
+    data-layout="centered">
+
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+  
+  <meta name="generator" content="Hugo 0.168.0">
+  <meta name="generator-theme" content="Book Theme: https://github.com/alex-shpak/hugo-book">
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Positional Encoding Methods and Limitations We have already looked at sinusoidal positional encoding and the mathematics behind it. In this lecture, we take a step back and examine the problem it was designed to solve, along with some alternative ways of representing positions.
+There is no requirement that a Transformer must use sine and cosine functions. That was a particular design choice made in the original Transformer architecture.
+Understanding why simpler alternatives have certain limitations makes the reasoning behind that choice much clearer.
+">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no"><meta property="og:url" content="http://localhost:1313/week-02/03-positional-encoding-methods/">
+	<meta property="og:site_name" content="The LLM Book">
+	<meta property="og:title" content="L7 — Positional Encoding Methods and Limitations">
+	<meta property="og:description" content="Positional Encoding Methods and Limitations We have already looked at sinusoidal positional encoding and the mathematics behind it. In this lecture, we take a step back and examine the problem it was designed to solve, along with some alternative ways of representing positions.
+There is no requirement that a Transformer must use sine and cosine functions. That was a particular design choice made in the original Transformer architecture.
+Understanding why simpler alternatives have certain limitations makes the reasoning behind that choice much clearer.">
+	<meta property="og:locale" content="en">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="docs">
+
+
+	<meta itemprop="name" content="L7 — Positional Encoding Methods and Limitations">
+	<meta itemprop="description" content="Positional Encoding Methods and Limitations We have already looked at sinusoidal positional encoding and the mathematics behind it. In this lecture, we take a step back and examine the problem it was designed to solve, along with some alternative ways of representing positions.
+There is no requirement that a Transformer must use sine and cosine functions. That was a particular design choice made in the original Transformer architecture.
+Understanding why simpler alternatives have certain limitations makes the reasoning behind that choice much clearer.">
+	<meta itemprop="wordCount" content="3086">
+
+<title>L7 — Positional Encoding Methods and Limitations • The LLM Book</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="http://localhost:1313/week-02/03-positional-encoding-methods/">
+<link rel="stylesheet" href="/book.min.3356af1ce034044d429a7f733159991ae643dd20f838cbc39b7e36f1bd2fcb2e.css" integrity="sha256-M1avHOA0BE1Cmn9zMVmZGuZD3SD4OMvDm3428b0vyy4=" crossorigin="anonymous">
+
+
+<script type="module" src="/en.search.min.c1a051b5d14402433812d7de0290961d526e8431b2b2e737080bd65d13c2646f.js" integrity="sha256-waBRtdFEAkM4EtfeApCWHVJuhDGysuc3CAvWXRPCZG8=" crossorigin="anonymous"></script>
+  
+</head>
+
+<body dir="ltr" class="book-kind-page book-type-docs">
+  <div class="book-container flex">
+    
+<aside class="book-menu" aria-label="Menu">
+  <div class="book-menu-content">
+    
+  <nav>
+<div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" role="searchbox" enterkeyhint="search"
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results" aria-live="polite"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+
+
+
+
+
+
+
+
+
+  
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-e27928996df0d46cf2d7dbdbe2e0debc" class="toggle"  />
+    <label for="section-e27928996df0d46cf2d7dbdbe2e0debc" class="flex">
+      <a href="/week-01/" class="">
+        Week 1</a>
+      <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"></use></svg>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/01-introduction/" class="">
+      L1 — Introduction to Transformers</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/02-transformer-architecture/" class="">
+      L2 — Attention Is All You Need</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/03-self-attention/" class="">
+      L3 — Self-Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/04-multi-head-attention/" class="">
+      L4 — Multi-Head Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/05-encoder-parameters/" class="">
+      Counting Encoder Parameters</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-095dd8b9b61780e9850c946455311f5a" class="toggle" checked />
+    <label for="section-095dd8b9b61780e9850c946455311f5a" class="flex">
+      <a href="/week-02/" class="">
+        Week 2</a>
+      <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"></use></svg>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/01-sinusoidal-encoding/" class="">
+      L5 — Sinusoidal Positional Encoding</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/02-decoder-architecture/" class="">
+      L6 — Inside the Transformer Decoder</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/03-positional-encoding-methods/" class="active">
+      L7 — Positional Encoding Methods and Limitations</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/04-batch-normalization/" class="">
+      L8 — Batch Normalization and Residual Connections</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/05-teacher-forcing/" class="">
+      L9 — Teacher Forcing and Masked Attention</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</nav>
+
+
+
+
+  <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
+
+
+
+  </div>
+</aside>
+ 
+
+    <header class="book-header hidden">
+      
+  <div class="flex align-center justify-between gap">
+  <input type="checkbox" class="toggle" id="menu-control" />
+  <label for="menu-control" aria-label="Menu">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#menu"></use></svg>
+  </label>
+
+  <div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+
+  
+  <input type="checkbox" class="toggle" id="toc-control" />
+  <label for="toc-control" aria-label="Table of Contents">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#toc"></use></svg>
+  </label>
+  
+</div>
+
+ 
+    </header>
+
+    <main class="book-page">
+      
+      
+  
+
+      
+  <article class="markdown book-article"><h1 id="positional-encoding-methods-and-limitations">Positional Encoding Methods and Limitations<a class="anchor" href="#positional-encoding-methods-and-limitations" aria-label="Link"></a></h1>
+<p>We have already looked at sinusoidal positional encoding and the mathematics behind it. In this lecture, we take a step back and examine the problem it was designed to solve, along with some alternative ways of representing positions.</p>
+<p>There is no requirement that a Transformer must use sine and cosine functions. That was a particular design choice made in the original Transformer architecture.</p>
+<p>Understanding why simpler alternatives have certain limitations makes the reasoning behind that choice much clearer.</p>
+<h2 id="why-does-word-order-matter">Why Does Word Order Matter?<a class="anchor" href="#why-does-word-order-matter" aria-label="Link"></a></h2>
+<p>Consider the sentence:</p>
+<blockquote class=''>
+<p>I am home today.</p>
+</blockquote><p>Now interchange the last two words:</p>
+<blockquote class=''>
+<p>I am today home.</p>
+</blockquote><p>Both sequences contain the same set of words, but their ordering is different.</p>
+<p>This may not appear to be a significant problem in such a short example. However, in longer sentences, changing the positions of words can completely alter their meaning.</p>
+<p>The issue with ordinary self-attention is that it has no inherent mechanism for identifying the positions of tokens.</p>
+<p>To understand this, let us revisit its computation.</p>
+<p>Suppose the sentence contains four tokens with representations:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>h</mi><mn>2</mn></msub><mo separator="true">,</mo><msub><mi>h</mi><mn>3</mn></msub><mo separator="true">,</mo><msub><mi>h</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">
+h_1,h_2,h_3,h_4
+</annotation></semantics></math></span>
+<p>We want to calculate a contextualized representation for the first token.</p>
+<p>After obtaining its query vector and the keys and values of all four tokens:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>s</mi><mrow><mn>1</mn><mi>j</mi></mrow></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><msubsup><mi>q</mi><mn>1</mn><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>k</mi><mi>j</mi></msub></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>α</mi><mrow><mn>1</mn><mi>j</mi></mrow></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>s</mi><mrow><mn>1</mn><mi>j</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mrow><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>s</mi><mrow><mn>1</mn><mi>r</mi></mrow></msub><mo stretchy="false">)</mo></mrow></mfrac></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+s_{1j}&amp;=\frac{q_1^\top k_j}{\sqrt{d_k}}\\[10pt]
+\alpha_{1j}
+&amp;=\frac{\exp(s_{1j})}
+{\sum_{r=1}^{4}\exp(s_{1r})}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The contextualized representation becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>z</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mn>4</mn></munderover><msub><mi>α</mi><mrow><mn>1</mn><mi>j</mi></mrow></msub><msub><mi>v</mi><mi>j</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>α</mi><mn>11</mn></msub><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>α</mi><mn>12</mn></msub><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><msub><mi>α</mi><mn>13</mn></msub><msub><mi>v</mi><mn>3</mn></msub><mo>+</mo><msub><mi>α</mi><mn>14</mn></msub><msub><mi>v</mi><mn>4</mn></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+z_1
+&amp;=\sum_{j=1}^{4}\alpha_{1j}v_j\\[10pt]
+&amp;=\alpha_{11}v_1+\alpha_{12}v_2
++\alpha_{13}v_3+\alpha_{14}v_4
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Now interchange the third and fourth tokens.</p>
+<p>Their keys and values are interchanged accordingly.</p>
+<p>The resulting representation for the first token is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>z</mi><mn>1</mn><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>=</mo><msub><mi>α</mi><mn>11</mn></msub><msub><mi>v</mi><mn>1</mn></msub><mo>+</mo><msub><mi>α</mi><mn>12</mn></msub><msub><mi>v</mi><mn>2</mn></msub><mo>+</mo><msub><mi>α</mi><mn>14</mn></msub><msub><mi>v</mi><mn>4</mn></msub><mo>+</mo><msub><mi>α</mi><mn>13</mn></msub><msub><mi>v</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">
+z&#x27;_1=
+\alpha_{11}v_1+\alpha_{12}v_2
++\alpha_{14}v_4+\alpha_{13}v_3
+</annotation></semantics></math></span>
+<p>But addition is commutative, so:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>z</mi><mn>1</mn><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>=</mo><msub><mi>z</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">
+z&#x27;_1=z_1
+</annotation></semantics></math></span>
+<p>The order in which these contributions appear in the sum does not matter.</p>
+<p>Without positional information, the representation of a token depends on what other tokens are present but not on the order in which they appear.</p>
+<p>This is the problem we need to address.</p>
+<h2 id="permutation-equivariance-of-self-attention">Permutation Equivariance of Self-Attention<a class="anchor" href="#permutation-equivariance-of-self-attention" aria-label="Link"></a></h2>
+<p>The distinction between permutation invariance and permutation equivariance is worth making here.</p>
+<p>A permutation-invariant function returns exactly the same output when its inputs are rearranged.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>P</mi><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+f(PX)=f(X)
+</annotation></semantics></math></span>
+<p>A permutation-equivariant function rearranges its outputs in the same way as its inputs.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>P</mi><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mi>f</mi><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+f(PX)=Pf(X)
+</annotation></semantics></math></span>
+<p>Ordinary, unmasked self-attention without positional information is permutation equivariant.</p>
+<p>To see why, let:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>Q</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msub><mi>W</mi><mi>Q</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>K</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msub><mi>W</mi><mi>K</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>V</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><msub><mi>W</mi><mi>V</mi></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+Q&amp;=XW_Q\\[8pt]
+K&amp;=XW_K\\[8pt]
+V&amp;=XW_V
+\end{aligned}
+</annotation></semantics></math></span>
+<p>If we rearrange the input sequence using a permutation matrix R:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>X</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>R</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">
+X&#x27;=RX
+</annotation></semantics></math></span>
+<p>The projected matrices become:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>Q</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>R</mi><mi>Q</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>K</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>R</mi><mi>K</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>V</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>R</mi><mi>V</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+Q&#x27;&amp;=RQ\\[8pt]
+K&#x27;&amp;=RK\\[8pt]
+V&#x27;&amp;=RV
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The new attention scores are:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msup><mi>Q</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><msup><mi>K</mi><mrow><mo mathvariant="normal">′</mo><mi mathvariant="normal">⊤</mi></mrow></msup></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo stretchy="false">(</mo><mi>R</mi><mi>Q</mi><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>R</mi><mi>K</mi><msup><mo stretchy="false">)</mo><mi mathvariant="normal">⊤</mi></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>R</mi><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup><msup><mi>R</mi><mi mathvariant="normal">⊤</mi></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+Q&#x27;K&#x27;^\top
+&amp;=(RQ)(RK)^\top\\[8pt]
+&amp;=RQK^\top R^\top
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Applying row-wise softmax to this rearranged score matrix produces a correspondingly rearranged attention matrix.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>A</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>R</mi><mi>A</mi><msup><mi>R</mi><mi mathvariant="normal">⊤</mi></msup></mrow><annotation encoding="application/x-tex">
+A&#x27;=RAR^\top
+</annotation></semantics></math></span>
+<p>The attention output becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>Z</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msup><mi>A</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><msup><mi>V</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>R</mi><mi>A</mi><msup><mi>R</mi><mi mathvariant="normal">⊤</mi></msup><mi>R</mi><mi>V</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>R</mi><mi>A</mi><mi>V</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>R</mi><mi>Z</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+Z&#x27;&amp;=A&#x27;V&#x27;\\[8pt]
+&amp;=RAR^\top RV\\[8pt]
+&amp;=RAV\\[8pt]
+&amp;=RZ
+\end{aligned}
+</annotation></semantics></math></span>
+<p>We used the property of permutation matrices:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>R</mi><mi mathvariant="normal">⊤</mi></msup><mi>R</mi><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">
+R^\top R=I
+</annotation></semantics></math></span>
+<p>Hence:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">SelfAttention</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>R</mi><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mi>R</mi><mi mathvariant="normal">SelfAttention</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{
+\operatorname{SelfAttention}(RX)
+=
+R\operatorname{SelfAttention}(X)
+}
+</annotation></semantics></math></span>
+<p>The underlying representations are simply rearranged.</p>
+<p>This property applies to unmasked attention without positional information. Causal masking introduces an ordering constraint and changes the argument.</p>
+<h2 id="what-happens-in-machine-translation">What Happens in Machine Translation?<a class="anchor" href="#what-happens-in-machine-translation" aria-label="Link"></a></h2>
+<p>Suppose the encoder processes an English sentence and produces contextualized representations for each of its tokens.</p>
+<p>The decoder then attends to these representations using cross-attention.</p>
+<p>If the source sentence is rearranged, an encoder without positional information produces a corresponding rearrangement of its output representations.</p>
+<p>Let the original encoder outputs produce the key and value matrices K and V.</p>
+<p>Rearranging the encoder outputs gives:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>K</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>R</mi><mi>K</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>V</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>R</mi><mi>V</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+K&#x27;&amp;=RK\\[8pt]
+V&#x27;&amp;=RV
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The decoder queries remain unchanged.</p>
+<p>The new cross-attention weights become:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>A</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup><msup><mi>R</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>A</mi><msup><mi>R</mi><mi mathvariant="normal">⊤</mi></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+A&#x27;
+&amp;=
+\operatorname{softmax}
+\left(
+\frac{QK^\top R^\top}{\sqrt{d_k}}
+\right)
+\\[12pt]
+&amp;=AR^\top
+\end{aligned}
+</annotation></semantics></math></span>
+<p>And the cross-attention output is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>Z</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msup><mi>A</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><msup><mi>V</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>A</mi><msup><mi>R</mi><mi mathvariant="normal">⊤</mi></msup><mi>R</mi><mi>V</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>A</mi><mi>V</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>Z</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+Z&#x27;&amp;=A&#x27;V&#x27;\\[8pt]
+&amp;=AR^\top RV\\[8pt]
+&amp;=AV\\[8pt]
+&amp;=Z
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Cross-attention is therefore invariant to the corresponding rearrangement of its keys and values.</p>
+<p>This explains why merely rearranging the encoder representations would not give the decoder enough information to distinguish the original source sentence from a permutation of that sentence.</p>
+<p>We need to break this symmetry by providing the encoder with positional information.</p>
+<h2 id="where-should-positional-information-be-introduced">Where Should Positional Information Be Introduced?<a class="anchor" href="#where-should-positional-information-be-introduced" aria-label="Link"></a></h2>
+<p>A vocabulary embedding matrix stores a vector for every token in the vocabulary.</p>
+<p>For a vocabulary of size V and a model dimension of 512:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>E</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>V</mi><mo>×</mo><mn>512</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+E\in\mathbb{R}^{V\times512}
+</annotation></semantics></math></span>
+<p>Whenever a token appears in a sentence, we retrieve its corresponding row from this matrix.</p>
+<p>Suppose the token <em>I</em> appears at both the first and fifth positions of a sentence.</p>
+<p>Both occurrences initially receive the same embedding.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mrow><mtext>I</mtext><mo separator="true">,</mo><mn>0</mn></mrow></msub><mo>=</mo><msub><mi>h</mi><mrow><mtext>I</mtext><mo separator="true">,</mo><mn>4</mn></mrow></msub></mrow><annotation encoding="application/x-tex">
+h_{\text{I},0}=h_{\text{I},4}
+</annotation></semantics></math></span>
+<p>We would like their input representations to be distinguishable.</p>
+<p>Introduce a position-dependent vector p_j and add it to the token embedding.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>x</mi><mi>j</mi></msub><mo>=</mo><msub><mi>h</mi><mi>j</mi></msub><mo>+</mo><msub><mi>p</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+x_j=h_j+p_j
+</annotation></semantics></math></span>
+<p>The two occurrences of <em>I</em> now become:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>x</mi><mn>0</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>h</mi><mtext>I</mtext></msub><mo>+</mo><msub><mi>p</mi><mn>0</mn></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>x</mi><mn>4</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>h</mi><mtext>I</mtext></msub><mo>+</mo><msub><mi>p</mi><mn>4</mn></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+x_0&amp;=h_{\text{I}}+p_0\\[8pt]
+x_4&amp;=h_{\text{I}}+p_4
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The token information is still present, but the resulting vectors also contain information about their respective positions.</p>
+<p>Since addition requires compatible shapes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mi>j</mi></msub><mo separator="true">,</mo><msub><mi>p</mi><mi>j</mi></msub><mo separator="true">,</mo><msub><mi>x</mi><mi>j</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><msub><mi>d</mi><mtext>model</mtext></msub></msup></mrow><annotation encoding="application/x-tex">
+h_j,p_j,x_j\in\mathbb{R}^{d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>There are several possible choices for the positional vector p_j.</p>
+<h2 id="method-1-constant-positional-vectors">Method 1: Constant Positional Vectors<a class="anchor" href="#method-1-constant-positional-vectors" aria-label="Link"></a></h2>
+<p>Perhaps the simplest approach is to fill every component of the positional vector with the position index.</p>
+<p>For a model dimension of four:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>p</mi><mn>0</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mspace width="2em"/><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>p</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mspace width="2em"/><msub><mi>p</mi><mn>3</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+p_0&amp;=
+\begin{bmatrix}0\\0\\0\\0\end{bmatrix}
+\qquad
+p_1=
+\begin{bmatrix}1\\1\\1\\1\end{bmatrix}
+\\[12pt]
+p_2&amp;=
+\begin{bmatrix}2\\2\\2\\2\end{bmatrix}
+\qquad
+p_3=
+\begin{bmatrix}3\\3\\3\\3\end{bmatrix}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>More generally:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>=</mo><mi>j</mi><mn mathvariant="bold">1</mn></mrow><annotation encoding="application/x-tex">
+p_j=j\mathbf{1}
+</annotation></semantics></math></span>
+<p>Where the vector of ones has the same dimension as the token embedding.</p>
+<p>This does provide positional information. It even provides an exact notion of relative distance.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub><mi>p</mi><mi>j</mi></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi mathvariant="normal">∥</mi><mo stretchy="false">(</mo><mi>i</mi><mo>−</mo><mi>j</mi><mo stretchy="false">)</mo><mn mathvariant="bold">1</mn><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msqrt><msub><mi>d</mi><mtext>model</mtext></msub></msqrt><mi mathvariant="normal">∣</mi><mi>i</mi><mo>−</mo><mi>j</mi><mi mathvariant="normal">∣</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\|p_i-p_j\|_2
+&amp;=\|(i-j)\mathbf{1}\|_2\\[8pt]
+&amp;=\sqrt{d_{\text{model}}}|i-j|
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The main problem is the numerical scale.</p>
+<p>Suppose a token embedding is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.02</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>0.04</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.05</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.01</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+h=
+\begin{bmatrix}
+0.02\\
+-0.04\\
+0.05\\
+0.01
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>If that token occurs at position 256, its positional vector becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mn>256</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>256</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>256</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>256</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>256</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+p_{256}=
+\begin{bmatrix}
+256\\
+256\\
+256\\
+256
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Adding them:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>h</mi><mo>+</mo><msub><mi>p</mi><mn>256</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>256.02</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>255.96</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>256.05</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>256.01</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+h+p_{256}=
+\begin{bmatrix}
+256.02\\
+255.96\\
+256.05\\
+256.01
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The positional component is now overwhelmingly larger than the original embedding values.</p>
+<p>The token information has not mathematically disappeared, but the mismatch in scale can make it harder for the network to use effectively.</p>
+<h3 id="can-we-simply-scale-down-the-position">Can We Simply Scale Down the Position?<a class="anchor" href="#can-we-simply-scale-down-the-position" aria-label="Link"></a></h3>
+<p>We could multiply the position index by some small constant.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>=</mo><mi>c</mi><mi>j</mi><mn mathvariant="bold">1</mn></mrow><annotation encoding="application/x-tex">
+p_j=cj\mathbf{1}
+</annotation></semantics></math></span>
+<p>For example:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>c</mi><mo>=</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>3</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+c=10^{-3}
+</annotation></semantics></math></span>
+<p>The positional vector at position 256 would then contain 0.256 instead of 256.</p>
+<p>This improves the numerical range for that particular sequence length.</p>
+<p>However, the magnitude still grows linearly with the position index.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>j</mi></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo>=</mo><mi mathvariant="normal">∣</mi><mi>c</mi><mi mathvariant="normal">∣</mi><mi>j</mi><msqrt><msub><mi>d</mi><mtext>model</mtext></msub></msqrt></mrow><annotation encoding="application/x-tex">
+\|p_j\|_2=|c|j\sqrt{d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>As we increase the supported sequence length, we eventually run into the same issue again.</p>
+<p>The position vectors also all lie along a single direction in embedding space.</p>
+<p>So while this method can encode exact absolute and relative positions, it is a very restricted representation.</p>
+<h3 id="normalizing-by-maximum-sequence-length">Normalizing by Maximum Sequence Length<a class="anchor" href="#normalizing-by-maximum-sequence-length" aria-label="Link"></a></h3>
+<p>Another possibility would be:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>=</mo><mfrac><mi>j</mi><msub><mi>T</mi><mi>max</mi><mo>⁡</mo></msub></mfrac><mn mathvariant="bold">1</mn></mrow><annotation encoding="application/x-tex">
+p_j=\frac{j}{T_{\max}}\mathbf{1}
+</annotation></semantics></math></span>
+<p>This restricts the values to a reasonable range for positions within the chosen maximum length.</p>
+<p>However, a change in the maximum supported length changes the numerical encoding of every position. The representation also remains confined to one direction.</p>
+<p>The method solves part of the magnitude problem but still lacks the richer structure that we would like the positional vectors to have.</p>
+<h2 id="method-2-one-hot-positional-encoding">Method 2: One-Hot Positional Encoding<a class="anchor" href="#method-2-one-hot-positional-encoding" aria-label="Link"></a></h2>
+<p>We could assign a unique one-hot representation to every possible position.</p>
+<p>For four positions:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+P=
+\begin{bmatrix}
+1&amp;0&amp;0&amp;0\\
+0&amp;1&amp;0&amp;0\\
+0&amp;0&amp;1&amp;0\\
+0&amp;0&amp;0&amp;1
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Unlike the constant-vector approach, the encoding does not grow in magnitude as the position index increases.</p>
+<p>Every position receives a distinct vector, and every vector has a norm of one.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>j</mi></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+\|p_j\|_2=1
+</annotation></semantics></math></span>
+<p>However, the one-hot representation has a couple of limitations.</p>
+<h3 id="dimensionality">Dimensionality<a class="anchor" href="#dimensionality" aria-label="Link"></a></h3>
+<p>For a maximum sequence length of 1024, a direct one-hot positional representation would require 1024 dimensions.</p>
+<p>If the token embedding dimension is 512, we cannot directly add these two vectors.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mi>j</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>512</mn></msup><mo separator="true">,</mo><mspace width="2em"/><msub><mi>p</mi><mi>j</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>1024</mn></msup></mrow><annotation encoding="application/x-tex">
+h_j\in\mathbb{R}^{512},
+\qquad
+p_j\in\mathbb{R}^{1024}
+</annotation></semantics></math></span>
+<p>We would need an additional projection to bring the positional representations into the model dimension.</p>
+<h3 id="sparsity">Sparsity<a class="anchor" href="#sparsity" aria-label="Link"></a></h3>
+<p>Every one-hot vector contains exactly one nonzero value.</p>
+<p>For a maximum sequence length of 1024, each vector contains 1023 zeros.</p>
+<p>While these vectors can be represented efficiently using integer indices, directly using them as dense vectors is unnecessarily sparse.</p>
+<h3 id="lack-of-relative-distance">Lack of Relative Distance<a class="anchor" href="#lack-of-relative-distance" aria-label="Link"></a></h3>
+<p>Consider positions 0, 1 and 3.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mspace width="2em"/><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mspace width="2em"/><msub><mi>p</mi><mn>3</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+p_0=
+\begin{bmatrix}1\\0\\0\\0\end{bmatrix}
+\qquad
+p_1=
+\begin{bmatrix}0\\1\\0\\0\end{bmatrix}
+\qquad
+p_3=
+\begin{bmatrix}0\\0\\0\\1\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Their Euclidean distances are:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msqrt><mn>2</mn></msqrt></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><msub><mi>p</mi><mn>3</mn></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msqrt><mn>2</mn></msqrt></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\|p_0-p_1\|_2&amp;=\sqrt{2}\\[8pt]
+\|p_0-p_3\|_2&amp;=\sqrt{2}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Despite position 1 being closer to position 0 than position 3, the positional representations do not reflect that relationship.</p>
+<p>In fact, any two distinct one-hot vectors are orthogonal.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>p</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>p</mi><mi>j</mi></msub><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>1</mn><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>i</mi><mo>=</mo><mi>j</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>0</mn><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>i</mi><mo mathvariant="normal">≠</mo><mi>j</mi></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+p_i^\top p_j=
+\begin{cases}
+1,&amp;i=j\\
+0,&amp;i\neq j
+\end{cases}
+</annotation></semantics></math></span>
+<p>The representations distinguish absolute positions perfectly but do not intrinsically encode relative proximity.</p>
+<p>This does not mean a model could never learn relationships from one-hot positions. It simply means that those relationships are not built into the initial representation.</p>
+<h2 id="method-3-learned-positional-embeddings">Method 3: Learned Positional Embeddings<a class="anchor" href="#method-3-learned-positional-embeddings" aria-label="Link"></a></h2>
+<p>Instead of manually constructing a positional representation, we could allow the network to learn one.</p>
+<p>This is similar to how we learn token embeddings.</p>
+<p>We maintain a trainable positional embedding table:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mi>max</mi><mo>⁡</mo></msub><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+P\in\mathbb{R}^{T_{\max}\times d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>Each row represents one possible position.</p>
+<p>For a maximum sequence length of 256 and a model dimension of 512:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>256</mn><mo>×</mo><mn>512</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+P\in\mathbb{R}^{256\times512}
+</annotation></semantics></math></span>
+<p>Initially, its values are typically initialized randomly, following the model&rsquo;s chosen parameter initialization scheme.</p>
+<p>During training, gradients update these vectors along with the other model parameters.</p>
+<p>For position j, an illustrative gradient descent update would be:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>←</mo><msub><mi>p</mi><mi>j</mi></msub><mo>−</mo><mi>η</mi><mfrac><mrow><mi mathvariant="normal">∂</mi><mi mathvariant="script">L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><msub><mi>p</mi><mi>j</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+p_j\leftarrow
+p_j-\eta\frac{\partial\mathcal L}{\partial p_j}
+</annotation></semantics></math></span>
+<p>Where:</p>
+<ul>
+<li>Eta is the learning rate.</li>
+<li>L is the training loss.</li>
+<li>The gradient determines how the positional representation should change.</li>
+</ul>
+<p>In practice, language models often use optimizers such as Adam or AdamW rather than plain gradient descent.</p>
+<h3 id="connection-to-one-hot-encoding">Connection to One-Hot Encoding<a class="anchor" href="#connection-to-one-hot-encoding" aria-label="Link"></a></h3>
+<p>A learned embedding lookup can also be understood as multiplying a one-hot position vector by a trainable matrix.</p>
+<p>Let the one-hot vector corresponding to position j be:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>o</mi><mi>j</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>1</mn><mo>×</mo><msub><mi>T</mi><mi>max</mi><mo>⁡</mo></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+o_j\in\mathbb{R}^{1\times T_{\max}}
+</annotation></semantics></math></span>
+<p>Let the positional embedding matrix be:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mi>max</mi><mo>⁡</mo></msub><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+P\in\mathbb{R}^{T_{\max}\times d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>Then:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>=</mo><msub><mi>o</mi><mi>j</mi></msub><mi>P</mi></mrow><annotation encoding="application/x-tex">
+p_j=o_jP
+</annotation></semantics></math></span>
+<p>This operation simply selects the j-th row of P.</p>
+<p>In an actual implementation, there is no need to explicitly construct the one-hot vector. We can use an integer index to retrieve the appropriate row directly.</p>
+<h3 id="parameter-count">Parameter Count<a class="anchor" href="#parameter-count" aria-label="Link"></a></h3>
+<p>The positional embedding table introduces:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mtext>trainable</mtext></msub><mo>=</mo><msub><mi>T</mi><mi>max</mi><mo>⁡</mo></msub><msub><mi>d</mi><mtext>model</mtext></msub></mrow><annotation encoding="application/x-tex">
+P_{\text{trainable}}
+=T_{\max}d_{\text{model}}
+</annotation></semantics></math></span>
+<p>For 256 positions and 512 embedding dimensions:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>trainable</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>256</mn><mo>×</mo><mn>512</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>131</mn><mo separator="true">,</mo><mn>072</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P_{\text{trainable}}
+&amp;=256\times512\\[8pt]
+&amp;=131,072
+\end{aligned}
+</annotation></semantics></math></span>
+<p>For 1024 positions:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>1024</mn><mo>×</mo><mn>512</mn><mo>=</mo><mn>524</mn><mo separator="true">,</mo><mn>288</mn></mrow><annotation encoding="application/x-tex">
+1024\times512=524,288
+</annotation></semantics></math></span>
+<p>The number of trainable parameters increases linearly with the maximum number of supported positions.</p>
+<h2 id="limitations-of-learned-positional-embeddings">Limitations of Learned Positional Embeddings<a class="anchor" href="#limitations-of-learned-positional-embeddings" aria-label="Link"></a></h2>
+<p>Learned positional embeddings are perfectly legitimate and are used by several successful Transformer architectures. The limitations discussed in the lecture mainly concern randomly initialized absolute positional embeddings and their ability to generalize.</p>
+<h3 id="unequal-training-across-positions">Unequal Training Across Positions<a class="anchor" href="#unequal-training-across-positions" aria-label="Link"></a></h3>
+<p>Suppose we allocate positional embeddings for 512 tokens, but every sentence in the training dataset has a length of at most 40 tokens.</p>
+<p>With zero-based indexing, the positions that receive meaningful training are:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>j</mi><mo>∈</mo><mo stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><mn>39</mn><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">
+j\in\{0,1,\ldots,39\}
+</annotation></semantics></math></span>
+<p>The positional representations corresponding to positions 40 through 511 do not appear in real input tokens during training.</p>
+<p>Consequently, they do not receive useful task-driven gradients.</p>
+<p>Ignoring possible optimizer-side effects such as weight decay:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">∂</mi><mi mathvariant="script">L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><msub><mi>p</mi><mi>j</mi></msub></mrow></mfrac><mo>=</mo><mn>0</mn><mo separator="true">,</mo><mspace width="2em"/><mi>j</mi><mo>≥</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">
+\frac{\partial\mathcal L}{\partial p_j}=0,
+\qquad j\geq40
+</annotation></semantics></math></span>
+<p>Now suppose we receive a sentence containing 44 tokens during inference.</p>
+<p>Its last four positions use embeddings that the model has never meaningfully trained.</p>
+<p>The table technically contains entries for those positions, but that does not mean their representations are useful.</p>
+<p>Even among the positions seen during training, later positions may occur less frequently than earlier positions.</p>
+<p>For example:</p>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: right">Position</th>
+					<th style="text-align: right">Illustrative number of training occurrences</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: right">0</td>
+					<td style="text-align: right">10,000</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">10</td>
+					<td style="text-align: right">8,000</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">20</td>
+					<td style="text-align: right">4,000</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">30</td>
+					<td style="text-align: right">500</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">39</td>
+					<td style="text-align: right">20</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">40 and beyond</td>
+					<td style="text-align: right">0</td>
+			</tr>
+	</tbody>
+</table>
+<p>These values are hypothetical, but they illustrate how positional representations can receive different amounts of training depending on the sequence length distribution.</p>
+<h3 id="no-guaranteed-initial-distance-structure">No Guaranteed Initial Distance Structure<a class="anchor" href="#no-guaranteed-initial-distance-structure" aria-label="Link"></a></h3>
+<p>Since the vectors are initialized randomly, there is no guarantee that neighbouring positions will have similar positional representations.</p>
+<p>For example, it is entirely possible for:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mn>20</mn></msub><mo>−</mo><msub><mi>p</mi><mn>21</mn></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo>&gt;</mo><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mn>20</mn></msub><mo>−</mo><msub><mi>p</mi><mn>100</mn></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">
+\|p_{20}-p_{21}\|_2
+&gt;
+\|p_{20}-p_{100}\|_2
+</annotation></semantics></math></span>
+<p>The representations of adjacent positions may initially be farther apart than those of distant positions.</p>
+<p>The model has to learn any useful positional structure from the training objective.</p>
+<p>This is an additional burden compared with a fixed representation in which some of that structure is already present.</p>
+<h3 id="fixed-maximum-position-table">Fixed Maximum Position Table<a class="anchor" href="#fixed-maximum-position-table" aria-label="Link"></a></h3>
+<p>If the learned table contains 512 rows, a position beyond index 511 does not have a corresponding embedding.</p>
+<p>We would need to extend, interpolate or otherwise modify the table to accommodate longer sequences.</p>
+<p>Doing so does not automatically guarantee good performance at those new positions.</p>
+<h2 id="method-4-sinusoidal-positional-encoding">Method 4: Sinusoidal Positional Encoding<a class="anchor" href="#method-4-sinusoidal-positional-encoding" aria-label="Link"></a></h2>
+<p>The original Transformer uses a deterministic encoding instead of learning an independent vector for each position.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>j</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mi>j</mi><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>j</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>cos</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mi>j</mi><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+PE(j,2i)
+&amp;=
+\sin\left(
+\frac{j}{10000^{2i/d_{\text{model}}}}
+\right)
+\\[12pt]
+PE(j,2i+1)
+&amp;=
+\cos\left(
+\frac{j}{10000^{2i/d_{\text{model}}}}
+\right)
+\end{aligned}
+</annotation></semantics></math></span>
+<p>We discussed its calculation in Lecture 5, so we will focus on how it addresses the limitations of the previous methods.</p>
+<h3 id="bounded-numerical-values">Bounded Numerical Values<a class="anchor" href="#bounded-numerical-values" aria-label="Link"></a></h3>
+<p>Unlike constant positional vectors:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo>−</mo><mn>1</mn><mo>≤</mo><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>j</mi><mo separator="true">,</mo><mi>r</mi><mo stretchy="false">)</mo><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+-1\leq PE(j,r)\leq1
+</annotation></semantics></math></span>
+<p>The encoding does not grow indefinitely with the position index.</p>
+<p>This avoids the specific problem of increasingly large positional values overwhelming the token embeddings.</p>
+<h3 id="fixed-representation-dimension">Fixed Representation Dimension<a class="anchor" href="#fixed-representation-dimension" aria-label="Link"></a></h3>
+<p>The dimensionality of the positional vectors is determined by the model dimension rather than the maximum sequence length.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><msub><mi>d</mi><mtext>model</mtext></msub></msup></mrow><annotation encoding="application/x-tex">
+p_j\in\mathbb{R}^{d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>Whether the sequence contains 10 or 1000 tokens, each positional vector still has the same number of dimensions.</p>
+<h3 id="relative-distance-structure">Relative Distance Structure<a class="anchor" href="#relative-distance-structure" aria-label="Link"></a></h3>
+<p>As derived in Lecture 5:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>a</mi></msub><mo>−</mo><msub><mi>p</mi><mi>b</mi></msub><msubsup><mi mathvariant="normal">∥</mi><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>d</mi><mtext>model</mtext></msub><mi mathvariant="normal">/</mi><mn>2</mn><mo>−</mo><mn>1</mn></mrow></munderover><mo stretchy="false">[</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">
+\|p_a-p_b\|_2^2
+=
+2\sum_{i=0}^{d_{\text{model}}/2-1}
+[1-\cos((a-b)\omega_i)]
+</annotation></semantics></math></span>
+<p>Consequently, the distance between two positional vectors depends on their relative separation.</p>
+<p>The representation of position 10 relative to position 14 follows the same distance relationship as position 100 relative to position 104.</p>
+<p>This structure is built into the encoding instead of needing to be learned entirely from scratch.</p>
+<h3 id="positions-beyond-the-training-sequence-length">Positions Beyond the Training Sequence Length<a class="anchor" href="#positions-beyond-the-training-sequence-length" aria-label="Link"></a></h3>
+<p>A sinusoidal encoding can be calculated directly for any position index.</p>
+<p>For example, even if the largest training position was 39, we can evaluate:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mn>40</mn></msub><mo separator="true">,</mo><msub><mi>p</mi><mn>41</mn></msub><mo separator="true">,</mo><msub><mi>p</mi><mn>42</mn></msub><mo separator="true">,</mo><msub><mi>p</mi><mn>43</mn></msub></mrow><annotation encoding="application/x-tex">
+p_{40},p_{41},p_{42},p_{43}
+</annotation></semantics></math></span>
+<p>using the same mathematical formula.</p>
+<p>This gives fixed sinusoidal encodings an advantage over a learned lookup table when dealing with previously unseen positions.</p>
+<p>However, it is important to distinguish mathematical extrapolation from model generalization.</p>
+<p>The encoding can be generated for a larger position, but the model may not necessarily have learned how to use it effectively.</p>
+<h2 id="comparing-positional-encoding-methods">Comparing Positional Encoding Methods<a class="anchor" href="#comparing-positional-encoding-methods" aria-label="Link"></a></h2>
+<table>
+	<thead>
+			<tr>
+					<th>Property</th>
+					<th>Constant vector</th>
+					<th>One-hot</th>
+					<th>Learned absolute</th>
+					<th>Sinusoidal</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Distinguishes positions</td>
+					<td>Yes</td>
+					<td>Yes</td>
+					<td>Yes</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Bounded values by construction</td>
+					<td>No</td>
+					<td>Yes</td>
+					<td>No</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Fixed model dimension</td>
+					<td>Yes</td>
+					<td>Not directly</td>
+					<td>Yes</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Built-in relative distance structure</td>
+					<td>Yes</td>
+					<td>No</td>
+					<td>Not guaranteed</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Trainable parameters</td>
+					<td>0</td>
+					<td>0 before projection</td>
+					<td>T_max × d_model</td>
+					<td>0</td>
+			</tr>
+			<tr>
+					<td>Can generate unseen positions</td>
+					<td>Yes</td>
+					<td>Requires extending representation</td>
+					<td>Not directly</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Uses multiple feature directions</td>
+					<td>No</td>
+					<td>Yes</td>
+					<td>Yes</td>
+					<td>Yes</td>
+			</tr>
+	</tbody>
+</table>
+<p>The constant-vector method has meaningful relative distances, but a restricted representation and potentially problematic magnitude.</p>
+<p>One-hot encoding has unique and bounded representations, but all distinct positions are equally distant.</p>
+<p>Learned positional embeddings are flexible and can adapt to the training objective, but their effectiveness depends on which positions the model encounters.</p>
+<p>Sinusoidal encodings introduce a useful positional structure without requiring additional trainable parameters.</p>
+<p>None of these observations establish that sinusoidal encodings are universally superior. Learned positional representations and several newer positional mechanisms can perform extremely well in practice.</p>
+<h2 id="absolute-and-relative-positional-information">Absolute and Relative Positional Information<a class="anchor" href="#absolute-and-relative-positional-information" aria-label="Link"></a></h2>
+<p>The positional encoding methods discussed so far are primarily absolute positional representations.</p>
+<p>An absolute positional encoding tells the model something about the position of an individual token.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+p_j=f(j)
+</annotation></semantics></math></span>
+<p>For example, position 5 receives a particular encoding regardless of the other words in the sentence.</p>
+<p>A relative positional mechanism instead focuses on the separation between two tokens.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>r</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mi>f</mi><mo stretchy="false">(</mo><mi>i</mi><mo>−</mo><mi>j</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+r_{ij}=f(i-j)
+</annotation></semantics></math></span>
+<p>Consider two instances of adjacent words:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Token positions</th>
+					<th style="text-align: right">Relative displacement</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>2 and 3</td>
+					<td style="text-align: right">1</td>
+			</tr>
+			<tr>
+					<td>10 and 11</td>
+					<td style="text-align: right">1</td>
+			</tr>
+			<tr>
+					<td>100 and 101</td>
+					<td style="text-align: right">1</td>
+			</tr>
+	</tbody>
+</table>
+<p>Although their absolute positions differ, their relative positions are identical.</p>
+<p>This is often useful in language because many relationships do not depend on where in the sentence they occur.</p>
+<p>An adjective appearing immediately before a noun maintains a similar relationship whether it occurs at the beginning or towards the end of a sentence.</p>
+<p>Sinusoidal positional encoding assigns absolute positional vectors, but its mathematical structure also allows relative positional relationships to be expressed.</p>
+<h2 id="beyond-the-original-transformer">Beyond the Original Transformer<a class="anchor" href="#beyond-the-original-transformer" aria-label="Link"></a></h2>
+<p><em>Additional context. The lecture introduces these ideas but leaves their detailed treatment for later in the course.</em></p>
+<p>Positional encoding has changed considerably since the original Transformer was introduced.</p>
+<p>Many architectures represent positional information within the attention mechanism itself rather than simply adding a vector to each input embedding.</p>
+<h3 id="learned-absolute-positional-embeddings">Learned Absolute Positional Embeddings<a class="anchor" href="#learned-absolute-positional-embeddings" aria-label="Link"></a></h3>
+<p>Used in architectures such as BERT and GPT-2.</p>
+<p>A trainable positional vector is retrieved for each token position and added to its token embedding.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>x</mi><mi>j</mi></msub><mo>=</mo><msub><mi>h</mi><mi>j</mi></msub><mo>+</mo><msub><mi>p</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+x_j=h_j+p_j
+</annotation></semantics></math></span>
+<h3 id="relative-positional-bias">Relative Positional Bias<a class="anchor" href="#relative-positional-bias" aria-label="Link"></a></h3>
+<p>Instead of modifying the input embedding, a position-dependent bias is added to the attention scores.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><msubsup><mi>q</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>k</mi><mi>j</mi></msub></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>b</mi><mo stretchy="false">(</mo><mi>i</mi><mo>−</mo><mi>j</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+s_{ij}
+=
+\frac{q_i^\top k_j}{\sqrt{d_k}}
++b(i-j)
+</annotation></semantics></math></span>
+<p>This allows the attention mechanism to account explicitly for the relative separation between queries and keys.</p>
+<p>T5 is an example of an architecture that uses learned relative position biases.</p>
+<h3 id="rotary-positional-embedding-rope">Rotary Positional Embedding (RoPE)<a class="anchor" href="#rotary-positional-embedding-rope" aria-label="Link"></a></h3>
+<p>RoPE introduces positional information by rotating pairs of components in the query and key vectors according to their positions.</p>
+<p>In simplified notation:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msubsup><mi>q</mi><mi>i</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>R</mi><mi>i</mi></msub><msub><mi>q</mi><mi>i</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msubsup><mi>k</mi><mi>j</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>R</mi><mi>j</mi></msub><msub><mi>k</mi><mi>j</mi></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+q_i&#x27;&amp;=R_iq_i\\[8pt]
+k_j&#x27;&amp;=R_jk_j
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The resulting dot product becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo stretchy="false">(</mo><msubsup><mi>q</mi><mi>i</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><msup><mo stretchy="false">)</mo><mi mathvariant="normal">⊤</mi></msup><msubsup><mi>k</mi><mi>j</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msubsup><mi>q</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><msubsup><mi>R</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>R</mi><mi>j</mi></msub><msub><mi>k</mi><mi>j</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msubsup><mi>q</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>R</mi><mrow><mi>j</mi><mo>−</mo><mi>i</mi></mrow></msub><msub><mi>k</mi><mi>j</mi></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+(q_i&#x27;)^\top k_j&#x27;
+&amp;=q_i^\top R_i^\top R_jk_j\\[8pt]
+&amp;=q_i^\top R_{j-i}k_j
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The relative position of the tokens is incorporated directly into the query-key interaction.</p>
+<p>RoPE is used in many decoder-only language model families, including Llama.</p>
+<h3 id="attention-with-linear-biases-alibi">Attention With Linear Biases (ALiBi)<a class="anchor" href="#attention-with-linear-biases-alibi" aria-label="Link"></a></h3>
+<p>ALiBi introduces a distance-dependent penalty into causal attention scores.</p>
+<p>For an attention head h and an allowed key position j:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>s</mi><mrow><mi>i</mi><mi>j</mi></mrow><mrow><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>=</mo><mfrac><mrow><msubsup><mi>q</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>k</mi><mi>j</mi></msub></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>−</mo><msub><mi>m</mi><mi>h</mi></msub><mo stretchy="false">(</mo><mi>i</mi><mo>−</mo><mi>j</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><mi>j</mi><mo>≤</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">
+s_{ij}^{(h)}
+=
+\frac{q_i^\top k_j}{\sqrt{d_k}}
+-m_h(i-j),
+\qquad j\leq i
+</annotation></semantics></math></span>
+<p>Here, m_h is a head-specific positive slope.</p>
+<p>More distant past tokens receive a larger negative positional bias.</p>
+<p>Unlike sinusoidal encoding and learned absolute embeddings, ALiBi does not require a positional vector to be added to the token embedding.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Method</th>
+					<th>Where positional information is introduced</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Sinusoidal encoding</td>
+					<td>Input embeddings</td>
+			</tr>
+			<tr>
+					<td>Learned absolute embeddings</td>
+					<td>Input embeddings</td>
+			</tr>
+			<tr>
+					<td>Relative positional bias</td>
+					<td>Attention scores</td>
+			</tr>
+			<tr>
+					<td>RoPE</td>
+					<td>Query and key vectors</td>
+			</tr>
+			<tr>
+					<td>ALiBi</td>
+					<td>Attention scores</td>
+			</tr>
+	</tbody>
+</table>
+<p>These mechanisms aim to solve broadly the same problem, but differ in where and how they make positional information available to the model.</p>
+<h2 id="are-explicit-positional-encodings-always-necessary">Are Explicit Positional Encodings Always Necessary?<a class="anchor" href="#are-explicit-positional-encodings-always-necessary" aria-label="Link"></a></h2>
+<p>The lecture also raises an interesting question: is it possible to train a Transformer without explicitly providing positional encodings?</p>
+<p>For an ordinary bidirectional Transformer encoder, the permutation equivariance property makes token order ambiguous in the absence of some position-dependent mechanism.</p>
+<p>A causal decoder is a slightly different case.</p>
+<p>The causal mask already provides an asymmetry between positions.</p>
+<p>The first token can only attend to itself, whereas later tokens have access to increasingly long prefixes.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>A</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>0</mn><mspace width="2em"/><mtext>for </mtext><mi>j</mi><mo>&gt;</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">
+A_{ij}=0
+\qquad\text{for }j&gt;i
+</annotation></semantics></math></span>
+<p>This means that causal attention introduces some information about ordering even without explicit positional embeddings.</p>
+<p>There has been research into training causal Transformers without additional positional encodings, sometimes referred to as NoPE architectures.</p>
+<p>The important distinction is that the absence of an explicit positional embedding does not necessarily imply the absence of all positional information.</p>
+<p>Whether that implicit information is sufficient depends on the architecture, training objective, dataset and required sequence lengths.</p>
+<p>We should therefore avoid treating the positional encoding mechanism of the original Transformer as a mandatory design for every language model.</p>
+</article>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+
+<div>
+
+</div>
+
+<div>
+
+</div>
+
+</div>
+
+<div class="flex flex-wrap justify-between">
+    <span>
+    
+      <a href="/week-02/02-decoder-architecture/" class="flex align-center">
+        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#backward"></use></svg>
+        <span>L6 — Inside the Transformer Decoder</span>
+      </a>
+    
+    </span>
+    <span>
+    
+      <a href="/week-02/04-batch-normalization/" class="flex align-center">
+        <span>L8 — Batch Normalization and Residual Connections</span>
+        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#forward"></use></svg>
+      </a>
+    
+    </span>
+  </div>
+
+ 
+        
+  
+ 
+        
+        
+  
+ 
+        
+  
+    <script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay" aria-hidden="true"></label>
+    </main>
+
+    
+  
+  <aside class="book-toc" aria-label="Table of Contents">
+    <div class="book-toc-content">
+      
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#why-does-word-order-matter">Why Does Word Order Matter?</a></li>
+    <li><a href="#permutation-equivariance-of-self-attention">Permutation Equivariance of Self-Attention</a></li>
+    <li><a href="#what-happens-in-machine-translation">What Happens in Machine Translation?</a></li>
+    <li><a href="#where-should-positional-information-be-introduced">Where Should Positional Information Be Introduced?</a></li>
+    <li><a href="#method-1-constant-positional-vectors">Method 1: Constant Positional Vectors</a>
+      <ul>
+        <li><a href="#can-we-simply-scale-down-the-position">Can We Simply Scale Down the Position?</a></li>
+        <li><a href="#normalizing-by-maximum-sequence-length">Normalizing by Maximum Sequence Length</a></li>
+      </ul>
+    </li>
+    <li><a href="#method-2-one-hot-positional-encoding">Method 2: One-Hot Positional Encoding</a>
+      <ul>
+        <li><a href="#dimensionality">Dimensionality</a></li>
+        <li><a href="#sparsity">Sparsity</a></li>
+        <li><a href="#lack-of-relative-distance">Lack of Relative Distance</a></li>
+      </ul>
+    </li>
+    <li><a href="#method-3-learned-positional-embeddings">Method 3: Learned Positional Embeddings</a>
+      <ul>
+        <li><a href="#connection-to-one-hot-encoding">Connection to One-Hot Encoding</a></li>
+        <li><a href="#parameter-count">Parameter Count</a></li>
+      </ul>
+    </li>
+    <li><a href="#limitations-of-learned-positional-embeddings">Limitations of Learned Positional Embeddings</a>
+      <ul>
+        <li><a href="#unequal-training-across-positions">Unequal Training Across Positions</a></li>
+        <li><a href="#no-guaranteed-initial-distance-structure">No Guaranteed Initial Distance Structure</a></li>
+        <li><a href="#fixed-maximum-position-table">Fixed Maximum Position Table</a></li>
+      </ul>
+    </li>
+    <li><a href="#method-4-sinusoidal-positional-encoding">Method 4: Sinusoidal Positional Encoding</a>
+      <ul>
+        <li><a href="#bounded-numerical-values">Bounded Numerical Values</a></li>
+        <li><a href="#fixed-representation-dimension">Fixed Representation Dimension</a></li>
+        <li><a href="#relative-distance-structure">Relative Distance Structure</a></li>
+        <li><a href="#positions-beyond-the-training-sequence-length">Positions Beyond the Training Sequence Length</a></li>
+      </ul>
+    </li>
+    <li><a href="#comparing-positional-encoding-methods">Comparing Positional Encoding Methods</a></li>
+    <li><a href="#absolute-and-relative-positional-information">Absolute and Relative Positional Information</a></li>
+    <li><a href="#beyond-the-original-transformer">Beyond the Original Transformer</a>
+      <ul>
+        <li><a href="#learned-absolute-positional-embeddings">Learned Absolute Positional Embeddings</a></li>
+        <li><a href="#relative-positional-bias">Relative Positional Bias</a></li>
+        <li><a href="#rotary-positional-embedding-rope">Rotary Positional Embedding (RoPE)</a></li>
+        <li><a href="#attention-with-linear-biases-alibi">Attention With Linear Biases (ALiBi)</a></li>
+      </ul>
+    </li>
+    <li><a href="#are-explicit-positional-encodings-always-necessary">Are Explicit Positional Encodings Always Necessary?</a></li>
+  </ul>
+</nav>
+
+
+
+
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </div>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

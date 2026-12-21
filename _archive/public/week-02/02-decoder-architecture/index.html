@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"
+    data-theme="ayu-auto"
+    data-layout="centered">
+
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+  
+  <meta name="generator" content="Hugo 0.168.0">
+  <meta name="generator-theme" content="Book Theme: https://github.com/alex-shpak/hugo-book">
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Inside the Transformer Decoder Until now, most of our discussion has been about the encoder and how self-attention helps construct contextualized representations of an input sequence.
+The decoder has a slightly different job. It needs to generate an output sequence using both the information provided by the encoder and the tokens that have already been generated.
+In the context of machine translation, the encoder processes the source sentence, while the decoder generates the translated sentence.
+">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no"><meta property="og:url" content="http://localhost:1313/week-02/02-decoder-architecture/">
+	<meta property="og:site_name" content="The LLM Book">
+	<meta property="og:title" content="L6 — Inside the Transformer Decoder">
+	<meta property="og:description" content="Inside the Transformer Decoder Until now, most of our discussion has been about the encoder and how self-attention helps construct contextualized representations of an input sequence.
+The decoder has a slightly different job. It needs to generate an output sequence using both the information provided by the encoder and the tokens that have already been generated.
+In the context of machine translation, the encoder processes the source sentence, while the decoder generates the translated sentence.">
+	<meta property="og:locale" content="en">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="docs">
+
+
+	<meta itemprop="name" content="L6 — Inside the Transformer Decoder">
+	<meta itemprop="description" content="Inside the Transformer Decoder Until now, most of our discussion has been about the encoder and how self-attention helps construct contextualized representations of an input sequence.
+The decoder has a slightly different job. It needs to generate an output sequence using both the information provided by the encoder and the tokens that have already been generated.
+In the context of machine translation, the encoder processes the source sentence, while the decoder generates the translated sentence.">
+	<meta itemprop="wordCount" content="2847">
+
+<title>L6 — Inside the Transformer Decoder • The LLM Book</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="http://localhost:1313/week-02/02-decoder-architecture/">
+<link rel="stylesheet" href="/book.min.3356af1ce034044d429a7f733159991ae643dd20f838cbc39b7e36f1bd2fcb2e.css" integrity="sha256-M1avHOA0BE1Cmn9zMVmZGuZD3SD4OMvDm3428b0vyy4=" crossorigin="anonymous">
+
+
+<script type="module" src="/en.search.min.c1a051b5d14402433812d7de0290961d526e8431b2b2e737080bd65d13c2646f.js" integrity="sha256-waBRtdFEAkM4EtfeApCWHVJuhDGysuc3CAvWXRPCZG8=" crossorigin="anonymous"></script>
+  
+</head>
+
+<body dir="ltr" class="book-kind-page book-type-docs">
+  <div class="book-container flex">
+    
+<aside class="book-menu" aria-label="Menu">
+  <div class="book-menu-content">
+    
+  <nav>
+<div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" role="searchbox" enterkeyhint="search"
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results" aria-live="polite"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+
+
+
+
+
+
+
+
+
+  
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-e27928996df0d46cf2d7dbdbe2e0debc" class="toggle"  />
+    <label for="section-e27928996df0d46cf2d7dbdbe2e0debc" class="flex">
+      <a href="/week-01/" class="">
+        Week 1</a>
+      <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"></use></svg>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/01-introduction/" class="">
+      L1 — Introduction to Transformers</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/02-transformer-architecture/" class="">
+      L2 — Attention Is All You Need</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/03-self-attention/" class="">
+      L3 — Self-Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/04-multi-head-attention/" class="">
+      L4 — Multi-Head Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/05-encoder-parameters/" class="">
+      Counting Encoder Parameters</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-095dd8b9b61780e9850c946455311f5a" class="toggle" checked />
+    <label for="section-095dd8b9b61780e9850c946455311f5a" class="flex">
+      <a href="/week-02/" class="">
+        Week 2</a>
+      <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"></use></svg>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/01-sinusoidal-encoding/" class="">
+      L5 — Sinusoidal Positional Encoding</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/02-decoder-architecture/" class="active">
+      L6 — Inside the Transformer Decoder</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/03-positional-encoding-methods/" class="">
+      L7 — Positional Encoding Methods and Limitations</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/04-batch-normalization/" class="">
+      L8 — Batch Normalization and Residual Connections</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/05-teacher-forcing/" class="">
+      L9 — Teacher Forcing and Masked Attention</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</nav>
+
+
+
+
+  <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
+
+
+
+  </div>
+</aside>
+ 
+
+    <header class="book-header hidden">
+      
+  <div class="flex align-center justify-between gap">
+  <input type="checkbox" class="toggle" id="menu-control" />
+  <label for="menu-control" aria-label="Menu">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#menu"></use></svg>
+  </label>
+
+  <div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+
+  
+  <input type="checkbox" class="toggle" id="toc-control" />
+  <label for="toc-control" aria-label="Table of Contents">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#toc"></use></svg>
+  </label>
+  
+</div>
+
+ 
+    </header>
+
+    <main class="book-page">
+      
+      
+  
+
+      
+  <article class="markdown book-article"><h1 id="inside-the-transformer-decoder">Inside the Transformer Decoder<a class="anchor" href="#inside-the-transformer-decoder" aria-label="Link"></a></h1>
+<p>Until now, most of our discussion has been about the encoder and how self-attention helps construct contextualized representations of an input sequence.</p>
+<p>The decoder has a slightly different job. It needs to generate an output sequence using both the information provided by the encoder and the tokens that have already been generated.</p>
+<p>In the context of machine translation, the encoder processes the source sentence, while the decoder generates the translated sentence.</p>
+<p>Consider an English-to-Tamil translation:</p>
+<blockquote class=''>
+<p>I enjoyed the film Transformer.</p>
+</blockquote><blockquote class=''>
+<p>Naan transformer padaththai rasithen.</p>
+</blockquote><p>While generating the Tamil sentence, the decoder needs to know what has already been generated in Tamil, as well as what the original English sentence means.</p>
+<p>These two requirements are handled by two separate attention mechanisms.</p>
+<h2 id="structure-of-a-decoder-layer">Structure of a Decoder Layer<a class="anchor" href="#structure-of-a-decoder-layer" aria-label="Link"></a></h2>
+<p>The original Transformer contains six decoder layers, each consisting of three main sublayers:</p>
+<ol>
+<li>Masked multi-head self-attention.</li>
+<li>Multi-head cross-attention.</li>
+<li>Position-wise feed-forward network.</li>
+</ol>
+<p>Compare this with the encoder, which contains only self-attention and a feed-forward network.</p>
+<p>The additional cross-attention mechanism is what allows the decoder to interact with the encoder.</p>
+<p>Each decoder layer also contains residual connections and layer normalization around its sublayers, which we will discuss in more detail in the subsequent lectures.</p>
+<h2 id="input-to-the-decoder">Input to the Decoder<a class="anchor" href="#input-to-the-decoder" aria-label="Link"></a></h2>
+<p>The encoder receives the source sentence, whereas the decoder receives the target sentence shifted by one position during training.</p>
+<p>For the translation example, the decoder input and expected output would look something like this:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Decoder input</th>
+					<th>Expected prediction</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>&lt;GO&gt;</code></td>
+					<td>Naan</td>
+			</tr>
+			<tr>
+					<td>Naan</td>
+					<td>transformer</td>
+			</tr>
+			<tr>
+					<td>transformer</td>
+					<td>padaththai</td>
+			</tr>
+			<tr>
+					<td>padaththai</td>
+					<td>rasithen</td>
+			</tr>
+			<tr>
+					<td>rasithen</td>
+					<td><code>&lt;EOS&gt;</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>The special token <code>&lt;GO&gt;</code> indicates the beginning of the output sequence, while <code>&lt;EOS&gt;</code> indicates its end.</p>
+<p>Depending on the tokenizer and implementation, these tokens may also be referred to as BOS (Beginning of Sequence) and EOS (End of Sequence).</p>
+<p>The objective is to predict the next token given the tokens that have appeared before it.</p>
+<p>This is known as autoregressive modelling.</p>
+<h2 id="autoregressive-generation">Autoregressive Generation<a class="anchor" href="#autoregressive-generation" aria-label="Link"></a></h2>
+<p>Let the source sequence be:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>x</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>x</mi><msub><mi>T</mi><mtext>enc</mtext></msub></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+x=(x_1,x_2,\ldots,x_{T_{\text{enc}}})
+</annotation></semantics></math></span>
+<p>And let the target sequence be:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>y</mi><msub><mi>T</mi><mtext>dec</mtext></msub></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+y=(y_1,y_2,\ldots,y_{T_{\text{dec}}})
+</annotation></semantics></math></span>
+<p>The conditional probability of generating the entire target sequence is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>T</mi><mtext>dec</mtext></msub></munderover><mi>P</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{
+P(y\mid x)
+=
+\prod_{t=1}^{T_{\text{dec}}}
+P(y_t\mid y_{&lt;t},x)
+}
+</annotation></semantics></math></span>
+<p>Written in expanded form:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>y</mi><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mrow></mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>∣</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>×</mo><mi>P</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mn>2</mn></msub><mo>∣</mo><msub><mi>y</mi><mn>1</mn></msub><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>×</mo><mi>P</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mn>3</mn></msub><mo>∣</mo><msub><mi>y</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>2</mn></msub><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>×</mo><mo>⋯</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P(y\mid x)
+={}&amp;P(y_1\mid x)\\
+&amp;\times P(y_2\mid y_1,x)\\
+&amp;\times P(y_3\mid y_1,y_2,x)\\
+&amp;\times\cdots
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Every prediction depends on the source sentence and the previously available target tokens.</p>
+<p>This also establishes an important restriction: while predicting a token, the decoder must not have access to future target tokens.</p>
+<h2 id="encoder-and-decoder-representations">Encoder and Decoder Representations<a class="anchor" href="#encoder-and-decoder-representations" aria-label="Link"></a></h2>
+<p>The source and target sequences need not have the same length.</p>
+<p>For example, translating a sentence from English to Tamil can produce an output containing a different number of tokens.</p>
+<p>We will use separate symbols for their lengths.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Symbol</th>
+					<th>Meaning</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>T_enc</td>
+					<td>Number of encoder input tokens</td>
+			</tr>
+			<tr>
+					<td>T_dec</td>
+					<td>Number of decoder input tokens</td>
+			</tr>
+			<tr>
+					<td>d_model</td>
+					<td>Model dimension</td>
+			</tr>
+			<tr>
+					<td>d_k</td>
+					<td>Query and key dimension per head</td>
+			</tr>
+			<tr>
+					<td>d_v</td>
+					<td>Value dimension per head</td>
+			</tr>
+	</tbody>
+</table>
+<p>Let the final output of the encoder stack be:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>E</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>e</mi><mn>1</mn><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>e</mi><mn>2</mn><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>e</mi><msub><mi>T</mi><mtext>enc</mtext></msub><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mtext>enc</mtext></msub><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+E=
+\begin{bmatrix}
+e_1^\top\\
+e_2^\top\\
+\vdots\\
+e_{T_{\text{enc}}}^\top
+\end{bmatrix}
+\in\mathbb{R}^{T_{\text{enc}}\times d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>The input to the first decoder layer is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>H</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>h</mi><mn>1</mn><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>h</mi><mn>2</mn><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>h</mi><msub><mi>T</mi><mtext>dec</mtext></msub><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+H=
+\begin{bmatrix}
+h_1^\top\\
+h_2^\top\\
+\vdots\\
+h_{T_{\text{dec}}}^\top
+\end{bmatrix}
+\in\mathbb{R}^{T_{\text{dec}}\times d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>In the first decoder layer, H consists of the target token embeddings with positional information added to them.</p>
+<p>In subsequent decoder layers, H represents the output of the previous layer.</p>
+<h2 id="masked-multi-head-self-attention">Masked Multi-Head Self-Attention<a class="anchor" href="#masked-multi-head-self-attention" aria-label="Link"></a></h2>
+<p>The first operation performed by the decoder is self-attention on the target sequence.</p>
+<p>As before, we construct query, key and value vectors from the input.</p>
+<p>For an individual attention head:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>Q</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>H</mi><msub><mi>W</mi><msub><mi>Q</mi><mn>1</mn></msub></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>K</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>H</mi><msub><mi>W</mi><msub><mi>K</mi><mn>1</mn></msub></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>V</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>H</mi><msub><mi>W</mi><msub><mi>V</mi><mn>1</mn></msub></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+Q_1&amp;=HW_{Q_1}\\[8pt]
+K_1&amp;=HW_{K_1}\\[8pt]
+V_1&amp;=HW_{V_1}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The resulting dimensions are:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>Q</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>K</mi><mn>1</mn></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>k</mi></msub></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>V</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>v</mi></msub></mrow></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+Q_1,K_1&amp;\in\mathbb{R}^{T_{\text{dec}}\times d_k}\\[8pt]
+V_1&amp;\in\mathbb{R}^{T_{\text{dec}}\times d_v}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>So far, this is identical to the self-attention mechanism used in the encoder.</p>
+<p>The difference lies in how we calculate the attention weights.</p>
+<p>During training, the entire target sentence is already available to us. If we performed ordinary self-attention, every target token would be able to attend to every other target token, including words that have not yet been generated at that point.</p>
+<p>This would give the decoder access to information that it will not have during inference.</p>
+<p>We prevent this using a causal mask.</p>
+<h3 id="the-causal-mask">The Causal Mask<a class="anchor" href="#the-causal-mask" aria-label="Link"></a></h3>
+<p>For a target sequence containing five input tokens:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>M</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+M=
+\begin{bmatrix}
+0&amp;-\infty&amp;-\infty&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;-\infty&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;0&amp;-\infty&amp;-\infty\\
+0&amp;0&amp;0&amp;0&amp;-\infty\\
+0&amp;0&amp;0&amp;0&amp;0
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>More generally:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>M</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>0</mn><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>≤</mo><mi>i</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi mathvariant="normal">∞</mi><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>j</mi><mo>&gt;</mo><mi>i</mi></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+M_{ij}=
+\begin{cases}
+0,&amp;j\leq i\\
+-\infty,&amp;j&gt;i
+\end{cases}
+</annotation></semantics></math></span>
+<p>We add this matrix to the scaled attention scores before applying softmax.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>A</mi><mn>1</mn></msub><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><msub><mi>Q</mi><mn>1</mn></msub><msubsup><mi>K</mi><mn>1</mn><mi mathvariant="normal">⊤</mi></msubsup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+A_1=
+\operatorname{softmax}
+\left(
+\frac{Q_1K_1^\top}{\sqrt{d_k}}+M
+\right)
+</annotation></semantics></math></span>
+<p>Since:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>e</mi><mrow><mo>−</mo><mi mathvariant="normal">∞</mi></mrow></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+e^{-\infty}=0
+</annotation></semantics></math></span>
+<p>The masked positions receive zero attention weight.</p>
+<p>The output of a single masked attention head is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>Z</mi><mn>1</mn></msub><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><msub><mi>Q</mi><mn>1</mn></msub><msubsup><mi>K</mi><mn>1</mn><mi mathvariant="normal">⊤</mi></msubsup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo>+</mo><mi>M</mi><mo fence="true">)</mo></mrow><msub><mi>V</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">
+Z_1=
+\operatorname{softmax}
+\left(
+\frac{Q_1K_1^\top}{\sqrt{d_k}}+M
+\right)V_1
+</annotation></semantics></math></span>
+<p>We perform this computation across all the attention heads, concatenate their outputs and apply the output projection.</p>
+<p>Let S denote the resulting decoder representations.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+S\in\mathbb{R}^{T_{\text{dec}}\times d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>Each row of S contains information from the corresponding decoder input token and the tokens preceding it, but not from later positions.</p>
+<p>We will return to the details of teacher forcing and masking in Lecture 9.</p>
+<h2 id="why-self-attention-alone-is-not-enough">Why Self-Attention Alone Is Not Enough<a class="anchor" href="#why-self-attention-alone-is-not-enough" aria-label="Link"></a></h2>
+<p>Imagine that we are translating an English sentence into Tamil.</p>
+<p>Suppose the decoder has generated the word <em>Naan</em> so far.</p>
+<p>Masked self-attention allows the decoder to understand what has already been generated. However, it does not tell the decoder what the original English sentence contains.</p>
+<p>Without some interaction with the encoder, the decoder would essentially behave like an independent language model. It might produce grammatically correct Tamil, but the generated sentence would not necessarily be a translation of the given English sentence.</p>
+<p>We need a way for the decoder to retrieve relevant information from the encoder representations.</p>
+<p>This is where cross-attention comes in.</p>
+<h2 id="multi-head-cross-attention">Multi-Head Cross-Attention<a class="anchor" href="#multi-head-cross-attention" aria-label="Link"></a></h2>
+<p>The idea behind cross-attention is fairly similar to self-attention. The main difference is where we obtain the query, key and value vectors.</p>
+<p>In self-attention, all three come from the same sequence.</p>
+<p>In cross-attention:</p>
+<ul>
+<li>Queries come from the decoder representations.</li>
+<li>Keys come from the encoder representations.</li>
+<li>Values also come from the encoder representations.</li>
+</ul>
+<p>Why arrange them this way?</p>
+<p>Recall that a query represents the token for which we are trying to construct a new representation. The keys and values belong to the tokens from which we want to retrieve information.</p>
+<p>Since we want to update the decoder representations using information from the encoder, the decoder provides the queries and the encoder provides the keys and values.</p>
+<p>Let S be the output of the masked self-attention sublayer and E be the output of the final encoder layer.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>Q</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>S</mi><msub><mi>W</mi><msub><mi>Q</mi><mn>2</mn></msub></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>K</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>E</mi><msub><mi>W</mi><msub><mi>K</mi><mn>2</mn></msub></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>V</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>E</mi><msub><mi>W</mi><msub><mi>V</mi><mn>2</mn></msub></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+Q_2&amp;=SW_{Q_2}\\[8pt]
+K_2&amp;=EW_{K_2}\\[8pt]
+V_2&amp;=EW_{V_2}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Notice that S and E are different matrices. They may even contain different numbers of tokens.</p>
+<p>The resulting attention operation is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>Z</mi><mn>2</mn></msub><mo>=</mo><mi mathvariant="normal">softmax</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mrow><msub><mi>Q</mi><mn>2</mn></msub><msubsup><mi>K</mi><mn>2</mn><mi mathvariant="normal">⊤</mi></msubsup></mrow><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt></mfrac><mo fence="true">)</mo></mrow><msub><mi>V</mi><mn>2</mn></msub></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{
+Z_2=
+\operatorname{softmax}
+\left(
+\frac{Q_2K_2^\top}{\sqrt{d_k}}
+\right)V_2
+}
+</annotation></semantics></math></span>
+<p>The decoder query at position i can collect information from any valid token in the source sentence.</p>
+<p>For an individual decoder position:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>T</mi><mtext>enc</mtext></msub></munderover><msub><mi>α</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><msub><mi>v</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+z_i=
+\sum_{j=1}^{T_{\text{enc}}}
+\alpha_{ij}v_j
+</annotation></semantics></math></span>
+<p>Where:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>α</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msubsup><mi>q</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>k</mi><mi>j</mi></msub><mi mathvariant="normal">/</mi><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt><mo stretchy="false">)</mo></mrow><mstyle scriptlevel="0" displaystyle="true"><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>T</mi><mtext>enc</mtext></msub></munderover><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msubsup><mi>q</mi><mi>i</mi><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>k</mi><mi>r</mi></msub><mi mathvariant="normal">/</mi><msqrt><msub><mi>d</mi><mi>k</mi></msub></msqrt><mo stretchy="false">)</mo></mstyle></mfrac></mrow><annotation encoding="application/x-tex">
+\alpha_{ij}=
+\frac{
+\exp(q_i^\top k_j/\sqrt{d_k})
+}{
+\displaystyle\sum_{r=1}^{T_{\text{enc}}}
+\exp(q_i^\top k_r/\sqrt{d_k})
+}
+</annotation></semantics></math></span>
+<p>The normalization is performed across the encoder positions because those are the positions from which the decoder is retrieving information.</p>
+<h2 id="dimensions-of-cross-attention">Dimensions of Cross-Attention<a class="anchor" href="#dimensions-of-cross-attention" aria-label="Link"></a></h2>
+<p>One of the easier ways to distinguish self-attention from cross-attention is by looking at their matrix dimensions.</p>
+<p>The decoder provides a sequence of length T_dec:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>S</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+S\in\mathbb{R}^{T_{\text{dec}}\times d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>The encoder provides a sequence of length T_enc:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>E</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mtext>enc</mtext></msub><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+E\in\mathbb{R}^{T_{\text{enc}}\times d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>For an individual attention head:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>W</mi><msub><mi>Q</mi><mn>2</mn></msub></msub><mo separator="true">,</mo><msub><mi>W</mi><msub><mi>K</mi><mn>2</mn></msub></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>d</mi><mtext>model</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>k</mi></msub></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>W</mi><msub><mi>V</mi><mn>2</mn></msub></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>d</mi><mtext>model</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>v</mi></msub></mrow></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+W_{Q_2},W_{K_2}
+&amp;\in\mathbb{R}^{d_{\text{model}}\times d_k}\\[8pt]
+W_{V_2}
+&amp;\in\mathbb{R}^{d_{\text{model}}\times d_v}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The query projection becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><munder><mi>S</mi><mo stretchy="true">⏟</mo></munder><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></munder><munder><munder><msub><mi>W</mi><msub><mi>Q</mi><mn>2</mn></msub></msub><mo stretchy="true">⏟</mo></munder><mrow><msub><mi>d</mi><mtext>model</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>k</mi></msub></mrow></munder><mo>=</mo><munder><munder><msub><mi>Q</mi><mn>2</mn></msub><mo stretchy="true">⏟</mo></munder><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>k</mi></msub></mrow></munder></mrow><annotation encoding="application/x-tex">
+\underbrace{S}_{T_{\text{dec}}\times d_{\text{model}}}
+\underbrace{W_{Q_2}}_{d_{\text{model}}\times d_k}
+=
+\underbrace{Q_2}_{T_{\text{dec}}\times d_k}
+</annotation></semantics></math></span>
+<p>The key and value projections have dimensions:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>K</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mtext>enc</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>k</mi></msub></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>V</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mtext>enc</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>v</mi></msub></mrow></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+K_2&amp;\in\mathbb{R}^{T_{\text{enc}}\times d_k}\\[8pt]
+V_2&amp;\in\mathbb{R}^{T_{\text{enc}}\times d_v}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The attention score matrix is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><munder><msub><mi>Q</mi><mn>2</mn></msub><mo stretchy="true">⏟</mo></munder><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>k</mi></msub></mrow></munder><munder><munder><msubsup><mi>K</mi><mn>2</mn><mi mathvariant="normal">⊤</mi></msubsup><mo stretchy="true">⏟</mo></munder><mrow><msub><mi>d</mi><mi>k</mi></msub><mo>×</mo><msub><mi>T</mi><mtext>enc</mtext></msub></mrow></munder><mo>=</mo><munder><munder><mi>B</mi><mo stretchy="true">⏟</mo></munder><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>T</mi><mtext>enc</mtext></msub></mrow></munder></mrow><annotation encoding="application/x-tex">
+\underbrace{Q_2}_{T_{\text{dec}}\times d_k}
+\underbrace{K_2^\top}_{d_k\times T_{\text{enc}}}
+=
+\underbrace{B}_{T_{\text{dec}}\times T_{\text{enc}}}
+</annotation></semantics></math></span>
+<p>And the output is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><munder><msub><mi>A</mi><mn>2</mn></msub><mo stretchy="true">⏟</mo></munder><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>T</mi><mtext>enc</mtext></msub></mrow></munder><munder><munder><msub><mi>V</mi><mn>2</mn></msub><mo stretchy="true">⏟</mo></munder><mrow><msub><mi>T</mi><mtext>enc</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>v</mi></msub></mrow></munder><mo>=</mo><munder><munder><msub><mi>Z</mi><mn>2</mn></msub><mo stretchy="true">⏟</mo></munder><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>d</mi><mi>v</mi></msub></mrow></munder></mrow><annotation encoding="application/x-tex">
+\underbrace{A_2}_{T_{\text{dec}}\times T_{\text{enc}}}
+\underbrace{V_2}_{T_{\text{enc}}\times d_v}
+=
+\underbrace{Z_2}_{T_{\text{dec}}\times d_v}
+</annotation></semantics></math></span>
+<p>The number of output representations is determined by the number of queries, not the number of keys or values.</p>
+<p>This is exactly what we want. We are updating the decoder representations, so the output must contain one representation for every decoder input position.</p>
+<h3 id="example-with-unequal-sequence-lengths">Example With Unequal Sequence Lengths<a class="anchor" href="#example-with-unequal-sequence-lengths" aria-label="Link"></a></h3>
+<p>Suppose we have the following configuration:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Quantity</th>
+					<th style="text-align: right">Value</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Source sequence length</td>
+					<td style="text-align: right">5</td>
+			</tr>
+			<tr>
+					<td>Target sequence length</td>
+					<td style="text-align: right">4</td>
+			</tr>
+			<tr>
+					<td>Model dimension</td>
+					<td style="text-align: right">512</td>
+			</tr>
+			<tr>
+					<td>Number of heads</td>
+					<td style="text-align: right">8</td>
+			</tr>
+			<tr>
+					<td>Head dimension</td>
+					<td style="text-align: right">64</td>
+			</tr>
+	</tbody>
+</table>
+<p>The dimensions within a single cross-attention head become:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Matrix</th>
+					<th>Dimensions</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Encoder representations</td>
+					<td>5 × 512</td>
+			</tr>
+			<tr>
+					<td>Decoder representations</td>
+					<td>4 × 512</td>
+			</tr>
+			<tr>
+					<td>Queries</td>
+					<td>4 × 64</td>
+			</tr>
+			<tr>
+					<td>Keys</td>
+					<td>5 × 64</td>
+			</tr>
+			<tr>
+					<td>Values</td>
+					<td>5 × 64</td>
+			</tr>
+			<tr>
+					<td>Attention scores</td>
+					<td>4 × 5</td>
+			</tr>
+			<tr>
+					<td>Attention weights</td>
+					<td>4 × 5</td>
+			</tr>
+			<tr>
+					<td>Output of one head</td>
+					<td>4 × 64</td>
+			</tr>
+			<tr>
+					<td>Concatenated heads</td>
+					<td>4 × 512</td>
+			</tr>
+			<tr>
+					<td>Final projected output</td>
+					<td>4 × 512</td>
+			</tr>
+	</tbody>
+</table>
+<p>The attention matrix is rectangular rather than square.</p>
+<h2 id="numerical-example-of-cross-attention">Numerical Example of Cross-Attention<a class="anchor" href="#numerical-example-of-cross-attention" aria-label="Link"></a></h2>
+<p>Suppose the encoder has produced representations for three tokens, and the decoder currently contains two token positions.</p>
+<p>For simplicity, let the projected query, key and value vectors have dimension two.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>Q</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mspace width="2em"/><mi>K</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+Q=
+\begin{bmatrix}
+1&amp;0\\
+0&amp;1
+\end{bmatrix}
+\qquad
+K=
+\begin{bmatrix}
+1&amp;0\\
+0&amp;1\\
+1&amp;1
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The encoder value matrix is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>V</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+V=
+\begin{bmatrix}
+2&amp;0\\
+0&amp;2\\
+1&amp;1
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>First, calculate the compatibility scores:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+QK^\top
+&amp;=
+\begin{bmatrix}
+1&amp;0\\
+0&amp;1
+\end{bmatrix}
+\begin{bmatrix}
+1&amp;0&amp;1\\
+0&amp;1&amp;1
+\end{bmatrix}
+\\[12pt]
+&amp;=
+\begin{bmatrix}
+1&amp;0&amp;1\\
+0&amp;1&amp;1
+\end{bmatrix}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Since the query and key dimensions are two, we divide the scores by the square root of two.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi>Q</mi><msup><mi>K</mi><mi mathvariant="normal">⊤</mi></msup></mrow><msqrt><mn>2</mn></msqrt></mfrac><mo>≈</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7071</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7071</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7071</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7071</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\frac{QK^\top}{\sqrt{2}}
+\approx
+\begin{bmatrix}
+0.7071&amp;0&amp;0.7071\\
+0&amp;0.7071&amp;0.7071
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Applying row-wise softmax:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>≈</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.4011</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.1978</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.4011</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.1978</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.4011</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.4011</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+A\approx
+\begin{bmatrix}
+0.4011&amp;0.1978&amp;0.4011\\
+0.1978&amp;0.4011&amp;0.4011
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Finally, multiply the attention weights by the encoder value matrix.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>Z</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>A</mi><mi>V</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.4011</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.1978</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.4011</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.1978</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.4011</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.4011</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.2033</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7967</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7967</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.2033</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+Z&amp;=AV\\[8pt]
+&amp;\approx
+\begin{bmatrix}
+0.4011&amp;0.1978&amp;0.4011\\
+0.1978&amp;0.4011&amp;0.4011
+\end{bmatrix}
+\begin{bmatrix}
+2&amp;0\\
+0&amp;2\\
+1&amp;1
+\end{bmatrix}
+\\[12pt]
+&amp;\approx
+\begin{bmatrix}
+1.2033&amp;0.7967\\
+0.7967&amp;1.2033
+\end{bmatrix}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>We started with two decoder queries and three encoder values.</p>
+<p>The result contains two updated decoder representations, with information gathered from all three encoder positions.</p>
+<h2 id="does-cross-attention-require-causal-masking">Does Cross-Attention Require Causal Masking?<a class="anchor" href="#does-cross-attention-require-causal-masking" aria-label="Link"></a></h2>
+<p>In ordinary machine translation, the complete source sentence is known before generation begins.</p>
+<p>The decoder is therefore allowed to attend to every valid source token, irrespective of the current target position.</p>
+<p>We do not generally apply a causal mask to encoder-decoder cross-attention.</p>
+<p>Padding masks may still be required to prevent attention from being paid to artificial padding tokens.</p>
+<p>The distinction is that a causal mask prevents access to future information, while a padding mask prevents access to positions that do not correspond to meaningful input tokens.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Attention mechanism</th>
+					<th>Causal mask</th>
+					<th>Padding mask when needed</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Encoder self-attention</td>
+					<td>No</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Decoder self-attention</td>
+					<td>Yes</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Encoder-decoder cross-attention</td>
+					<td>Normally no</td>
+					<td>Yes</td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="position-wise-feed-forward-network">Position-Wise Feed-Forward Network<a class="anchor" href="#position-wise-feed-forward-network" aria-label="Link"></a></h2>
+<p>After cross-attention, the decoder has access to both the previously generated target tokens and the source sequence.</p>
+<p>These updated representations are then passed through a feed-forward network.</p>
+<p>The operation is identical to the one used in the encoder.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>z</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">ReLU</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>z</mi><msub><mi>W</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mi>W</mi><mn>2</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">
+\operatorname{FFN}(z)
+=
+\operatorname{ReLU}(zW_1+b_1)W_2+b_2
+</annotation></semantics></math></span>
+<p>For the original Transformer:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>W</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>512</mn><mo>×</mo><mn>2048</mn></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>W</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>2048</mn><mo>×</mo><mn>512</mn></mrow></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+W_1&amp;\in\mathbb{R}^{512\times2048}\\[8pt]
+W_2&amp;\in\mathbb{R}^{2048\times512}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The dimensions change as follows:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><mn>512</mn><mo>⟶</mo><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><mn>2048</mn><mo>⟶</mo><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">
+T_{\text{dec}}\times512
+\longrightarrow
+T_{\text{dec}}\times2048
+\longrightarrow
+T_{\text{dec}}\times512
+</annotation></semantics></math></span>
+<p>The network is applied independently to every decoder position, using the same weights.</p>
+<p>By the end of the decoder layer, the number of token positions and the model dimension are both unchanged.</p>
+<h2 id="a-complete-decoder-layer">A Complete Decoder Layer<a class="anchor" href="#a-complete-decoder-layer" aria-label="Link"></a></h2>
+<p>Including the residual connections and layer normalization operations, the original Transformer decoder can be expressed as follows.</p>
+<p>First, masked self-attention:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>H</mi><mn>1</mn></msub><mo>=</mo><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mi>H</mi><mo>+</mo><mi mathvariant="normal">MaskedMHA</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+H_1=
+\operatorname{LayerNorm}
+\left(
+H+\operatorname{MaskedMHA}(H)
+\right)
+</annotation></semantics></math></span>
+<p>Then, cross-attention:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>H</mi><mn>2</mn></msub><mo>=</mo><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">CrossMHA</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo separator="true">,</mo><mi>E</mi><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+H_2=
+\operatorname{LayerNorm}
+\left(
+H_1+\operatorname{CrossMHA}(H_1,E)
+\right)
+</annotation></semantics></math></span>
+<p>Finally, the feed-forward network:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>H</mi><mn>3</mn></msub><mo>=</mo><mi mathvariant="normal">LayerNorm</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><msub><mi>H</mi><mn>2</mn></msub><mo>+</mo><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>H</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+H_3=
+\operatorname{LayerNorm}
+\left(
+H_2+\operatorname{FFN}(H_2)
+\right)
+</annotation></semantics></math></span>
+<p>Dropout has been omitted here for simplicity.</p>
+<p>Every intermediate representation outside the internal feed-forward expansion has dimensions:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>H</mi><mo separator="true">,</mo><msub><mi>H</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>H</mi><mn>2</mn></msub><mo separator="true">,</mo><msub><mi>H</mi><mn>3</mn></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+H,H_1,H_2,H_3
+\in\mathbb{R}^{T_{\text{dec}}\times d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>This allows us to stack multiple decoder layers without modifying the dimensions of their inputs or outputs.</p>
+<h2 id="stacking-decoder-layers">Stacking Decoder Layers<a class="anchor" href="#stacking-decoder-layers" aria-label="Link"></a></h2>
+<p>The original Transformer uses six decoder layers.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>X</mi><mtext>decoder</mtext></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mrow><mi mathvariant="normal">Decoder</mi><mo>⁡</mo></mrow><mn>1</mn></msub><mo stretchy="false">(</mo><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></msup><mo separator="true">,</mo><mi>E</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mrow><mi mathvariant="normal">Decoder</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mo stretchy="false">(</mo><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msup><mo separator="true">,</mo><mi>E</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mtext>  </mtext><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>6</mn><mo stretchy="false">)</mo></mrow></msup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mrow><mi mathvariant="normal">Decoder</mi><mo>⁡</mo></mrow><mn>6</mn></msub><mo stretchy="false">(</mo><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>5</mn><mo stretchy="false">)</mo></mrow></msup><mo separator="true">,</mo><mi>E</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+H^{(0)}&amp;=X_{\text{decoder}}\\[8pt]
+H^{(1)}&amp;=\operatorname{Decoder}_1(H^{(0)},E)\\[8pt]
+H^{(2)}&amp;=\operatorname{Decoder}_2(H^{(1)},E)\\[8pt]
+&amp;\;\vdots\\[8pt]
+H^{(6)}&amp;=\operatorname{Decoder}_6(H^{(5)},E)
+\end{aligned}
+</annotation></semantics></math></span>
+<p>An important detail here is that every decoder layer has access to the output of the final encoder layer.</p>
+<p>We are not connecting the first encoder layer specifically to the first decoder layer, the second encoder layer to the second decoder layer, and so on.</p>
+<p>Instead, the final encoder representation E is supplied to the cross-attention mechanism in every decoder layer.</p>
+<p>The encoder representations are shared, but every decoder layer has its own trainable cross-attention projection matrices.</p>
+<h2 id="why-masking-is-required-at-every-decoder-layer">Why Masking Is Required at Every Decoder Layer<a class="anchor" href="#why-masking-is-required-at-every-decoder-layer" aria-label="Link"></a></h2>
+<p>It might seem that masking in the first decoder layer should be sufficient. After all, we have already ensured that the first layer does not look at future tokens.</p>
+<p>However, consider four decoder input positions.</p>
+<p>After the first masked self-attention operation:</p>
+<ul>
+<li>Position 1 contains information from position 1.</li>
+<li>Position 2 contains information from positions 1 and 2.</li>
+<li>Position 3 contains information from positions 1, 2 and 3.</li>
+<li>Position 4 contains information from positions 1, 2, 3 and 4.</li>
+</ul>
+<p>Now suppose we remove masking from the second decoder layer.</p>
+<p>Position 2 would be able to attend to the representation at position 4.</p>
+<p>But that representation already contains information from positions 3 and 4, which position 2 is not supposed to know about.</p>
+<p>Even though the first layer followed the causal constraint, the second layer would indirectly introduce future information.</p>
+<p>This is why the causal mask must be applied to decoder self-attention in every layer of the stack.</p>
+<p>It is not enough to mask just the original input.</p>
+<h2 id="decoder-output-layer">Decoder Output Layer<a class="anchor" href="#decoder-output-layer" aria-label="Link"></a></h2>
+<p>After passing through all six decoder layers, we obtain a contextualized representation for every input position.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>6</mn><mo stretchy="false">)</mo></mrow></msup><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><mn>512</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+H^{(6)}
+\in\mathbb{R}^{T_{\text{dec}}\times512}
+</annotation></semantics></math></span>
+<p>However, a 512-dimensional hidden representation is not yet a prediction over the vocabulary.</p>
+<p>Suppose the target vocabulary contains 37,000 tokens.</p>
+<p>For every decoder position, we want to obtain a vector containing one score for each of those tokens.</p>
+<p>We introduce a linear projection:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>W</mi><mi>D</mi></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>512</mn><mo>×</mo><mn>37000</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+W_D\in\mathbb{R}^{512\times37000}
+</annotation></semantics></math></span>
+<p>Applying the projection:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>L</mi><mo>=</mo><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>6</mn><mo stretchy="false">)</mo></mrow></msup><msub><mi>W</mi><mi>D</mi></msub><mo>+</mo><msub><mi>b</mi><mi>D</mi></msub></mrow><annotation encoding="application/x-tex">
+L=H^{(6)}W_D+b_D
+</annotation></semantics></math></span>
+<p>The resulting dimensions are:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><munder><msup><mi>H</mi><mrow><mo stretchy="false">(</mo><mn>6</mn><mo stretchy="false">)</mo></mrow></msup><mo stretchy="true">⏟</mo></munder><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><mn>512</mn></mrow></munder><munder><munder><msub><mi>W</mi><mi>D</mi></msub><mo stretchy="true">⏟</mo></munder><mrow><mn>512</mn><mo>×</mo><mn>37000</mn></mrow></munder><mo>=</mo><munder><munder><mi>L</mi><mo stretchy="true">⏟</mo></munder><mrow><msub><mi>T</mi><mtext>dec</mtext></msub><mo>×</mo><mn>37000</mn></mrow></munder></mrow><annotation encoding="application/x-tex">
+\underbrace{H^{(6)}}_{T_{\text{dec}}\times512}
+\underbrace{W_D}_{512\times37000}
+=
+\underbrace{L}_{T_{\text{dec}}\times37000}
+</annotation></semantics></math></span>
+<p>The values in L are referred to as logits.</p>
+<p>They are unnormalized scores, not probabilities.</p>
+<p>To convert them into a probability distribution over the target vocabulary, we apply softmax independently at each decoder position.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>y</mi><mi>t</mi></msub><mo>=</mo><mi>v</mi><mo>∣</mo><msub><mi>y</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo separator="true">,</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><mi>t</mi><mo separator="true">,</mo><mi>v</mi></mrow></msub><mo stretchy="false">)</mo></mrow><mstyle scriptlevel="0" displaystyle="true"><munderover><mo>∑</mo><mrow><mi>u</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi mathvariant="normal">∣</mi><mi mathvariant="script">V</mi><mi mathvariant="normal">∣</mi></mrow></munderover><mi>exp</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>L</mi><mrow><mi>t</mi><mo separator="true">,</mo><mi>u</mi></mrow></msub><mo stretchy="false">)</mo></mstyle></mfrac></mrow><annotation encoding="application/x-tex">
+P(y_t=v\mid y_{&lt;t},x)
+=
+\frac{\exp(L_{t,v})}
+{\displaystyle\sum_{u=1}^{|\mathcal V|}
+\exp(L_{t,u})}
+</annotation></semantics></math></span>
+<p>During training, we obtain predictions for all target positions in parallel.</p>
+<p>During autoregressive inference, we primarily use the distribution corresponding to the last available position to generate the next token.</p>
+<h2 id="counting-decoder-parameters">Counting Decoder Parameters<a class="anchor" href="#counting-decoder-parameters" aria-label="Link"></a></h2>
+<p>We already calculated the parameter count of an encoder layer in Week 1.</p>
+<p>A decoder layer contains an additional multi-head attention mechanism, so its parameter count is naturally larger.</p>
+<p>Consider the original Transformer configuration.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Hyperparameter</th>
+					<th style="text-align: right">Value</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Model dimension</td>
+					<td style="text-align: right">512</td>
+			</tr>
+			<tr>
+					<td>Number of attention heads</td>
+					<td style="text-align: right">8</td>
+			</tr>
+			<tr>
+					<td>Head dimension</td>
+					<td style="text-align: right">64</td>
+			</tr>
+			<tr>
+					<td>FFN intermediate dimension</td>
+					<td style="text-align: right">2048</td>
+			</tr>
+			<tr>
+					<td>Number of decoder layers</td>
+					<td style="text-align: right">6</td>
+			</tr>
+			<tr>
+					<td>Example vocabulary size</td>
+					<td style="text-align: right">37,000</td>
+			</tr>
+	</tbody>
+</table>
+<p>Following the counting convention used in the lecture, we initially exclude attention biases and layer normalization parameters.</p>
+<h3 id="masked-self-attention">Masked Self-Attention<a class="anchor" href="#masked-self-attention" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>self</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>4</mn><msubsup><mi>d</mi><mtext>model</mtext><mn>2</mn></msubsup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>4</mn><mo stretchy="false">(</mo><mn>512</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>1</mn><mo separator="true">,</mo><mn>048</mn><mo separator="true">,</mo><mn>576</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P_{\text{self}}
+&amp;=4d_{\text{model}}^2\\[8pt]
+&amp;=4(512)^2\\[8pt]
+&amp;=1,048,576
+\end{aligned}
+</annotation></semantics></math></span>
+<h3 id="cross-attention">Cross-Attention<a class="anchor" href="#cross-attention" aria-label="Link"></a></h3>
+<p>The cross-attention layer also has query, key, value and output projection matrices.</p>
+<p>Since the encoder and decoder share the same model dimension in the original architecture:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>cross</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>4</mn><msubsup><mi>d</mi><mtext>model</mtext><mn>2</mn></msubsup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>1</mn><mo separator="true">,</mo><mn>048</mn><mo separator="true">,</mo><mn>576</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P_{\text{cross}}
+&amp;=4d_{\text{model}}^2\\[8pt]
+&amp;=1,048,576
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Even though queries and keys come from different sequences, the number of projection weights is the same.</p>
+<h3 id="feed-forward-network">Feed-Forward Network<a class="anchor" href="#feed-forward-network" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>FFN</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>2</mn><mo stretchy="false">(</mo><mn>512</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mn>2048</mn><mo stretchy="false">)</mo><mo>+</mo><mn>2048</mn><mo>+</mo><mn>512</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>2</mn><mo separator="true">,</mo><mn>099</mn><mo separator="true">,</mo><mn>712</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P_{\text{FFN}}
+&amp;=2(512)(2048)+2048+512\\[8pt]
+&amp;=2,099,712
+\end{aligned}
+</annotation></semantics></math></span>
+<h3 id="total-parameters-per-decoder-layer">Total Parameters per Decoder Layer<a class="anchor" href="#total-parameters-per-decoder-layer" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>decoder</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>P</mi><mtext>self</mtext></msub><mo>+</mo><msub><mi>P</mi><mtext>cross</mtext></msub><mo>+</mo><msub><mi>P</mi><mtext>FFN</mtext></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>1</mn><mo separator="true">,</mo><mn>048</mn><mo separator="true">,</mo><mn>576</mn><mo>+</mo><mn>1</mn><mo separator="true">,</mo><mn>048</mn><mo separator="true">,</mo><mn>576</mn><mo>+</mo><mn>2</mn><mo separator="true">,</mo><mn>099</mn><mo separator="true">,</mo><mn>712</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>4</mn><mo separator="true">,</mo><mn>196</mn><mo separator="true">,</mo><mn>864</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P_{\text{decoder}}
+&amp;=P_{\text{self}}+P_{\text{cross}}+P_{\text{FFN}}\\[8pt]
+&amp;=1,048,576+1,048,576+2,099,712\\[8pt]
+&amp;=4,196,864
+\end{aligned}
+</annotation></semantics></math></span>
+<p>This is approximately 4.2 million parameters per decoder layer.</p>
+<p>Across six layers:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>decoder stack</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>6</mn><mo>×</mo><mn>4</mn><mo separator="true">,</mo><mn>196</mn><mo separator="true">,</mo><mn>864</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>25</mn><mo separator="true">,</mo><mn>181</mn><mo separator="true">,</mo><mn>184</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P_{\text{decoder stack}}
+&amp;=6\times4,196,864\\[8pt]
+&amp;=25,181,184
+\end{aligned}
+</annotation></semantics></math></span>
+<h3 id="vocabulary-projection">Vocabulary Projection<a class="anchor" href="#vocabulary-projection" aria-label="Link"></a></h3>
+<p>The output projection contains:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><msub><mi>W</mi><mi>D</mi></msub></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>512</mn><mo>×</mo><mn>37000</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>18</mn><mo separator="true">,</mo><mn>944</mn><mo separator="true">,</mo><mn>000</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P_{W_D}&amp;=512\times37000\\[8pt]
+&amp;=18,944,000
+\end{aligned}
+</annotation></semantics></math></span>
+<p>That is nearly 19 million weights in just the final vocabulary projection.</p>
+<p>Including its bias:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mtext>output</mtext></msub><mo>=</mo><mn>18</mn><mo separator="true">,</mo><mn>944</mn><mo separator="true">,</mo><mn>000</mn><mo>+</mo><mn>37</mn><mo separator="true">,</mo><mn>000</mn><mo>=</mo><mn>18</mn><mo separator="true">,</mo><mn>981</mn><mo separator="true">,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">
+P_{\text{output}}
+=
+18,944,000+37,000
+=
+18,981,000
+</annotation></semantics></math></span>
+<p>This is why vocabulary size can have such a significant effect on the parameter count of a language model.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Component</th>
+					<th style="text-align: right">Approximate parameters</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Six encoder layers</td>
+					<td style="text-align: right">18.89 million</td>
+			</tr>
+			<tr>
+					<td>Six decoder layers</td>
+					<td style="text-align: right">25.18 million</td>
+			</tr>
+			<tr>
+					<td>Vocabulary output weights</td>
+					<td style="text-align: right">18.94 million</td>
+			</tr>
+			<tr>
+					<td><strong>Subtotal</strong></td>
+					<td style="text-align: right"><strong>63.01 million</strong></td>
+			</tr>
+	</tbody>
+</table>
+<p>The lecture describes the overall architecture as having roughly 65 million parameters. This subtotal is close to that estimate, but it is not a complete model count.</p>
+<p>Exact counts depend on the vocabulary sizes, embedding matrices, weight sharing, biases and layer normalization parameters.</p>
+<p>In particular, embedding matrices and vocabulary projection weights may be shared rather than counted as independent parameters.</p>
+<h3 id="including-all-biases-and-layer-normalization">Including All Biases and Layer Normalization<a class="anchor" href="#including-all-biases-and-layer-normalization" aria-label="Link"></a></h3>
+<p>For completeness, a decoder layer with two attention mechanisms, a two-layer FFN and three affine layer normalization operations has:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>attention</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>8</mn><msubsup><mi>d</mi><mtext>model</mtext><mn>2</mn></msubsup><mo>+</mo><mn>8</mn><msub><mi>d</mi><mtext>model</mtext></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>FFN</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>2</mn><msub><mi>d</mi><mtext>model</mtext></msub><msub><mi>d</mi><mtext>ff</mtext></msub><mo>+</mo><msub><mi>d</mi><mtext>ff</mtext></msub><mo>+</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>LN</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>6</mn><msub><mi>d</mi><mtext>model</mtext></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P_{\text{attention}}
+&amp;=8d_{\text{model}}^2+8d_{\text{model}}\\[10pt]
+P_{\text{FFN}}
+&amp;=2d_{\text{model}}d_{\text{ff}}
++d_{\text{ff}}+d_{\text{model}}\\[10pt]
+P_{\text{LN}}
+&amp;=6d_{\text{model}}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Adding everything together:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>P</mi><mtext>decoder</mtext></msub><mo>=</mo><mn>8</mn><msubsup><mi>d</mi><mtext>model</mtext><mn>2</mn></msubsup><mo>+</mo><mn>2</mn><msub><mi>d</mi><mtext>model</mtext></msub><msub><mi>d</mi><mtext>ff</mtext></msub><mo>+</mo><msub><mi>d</mi><mtext>ff</mtext></msub><mo>+</mo><mn>15</mn><msub><mi>d</mi><mtext>model</mtext></msub></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{
+P_{\text{decoder}}
+=
+8d_{\text{model}}^2
++2d_{\text{model}}d_{\text{ff}}
++d_{\text{ff}}
++15d_{\text{model}}
+}
+</annotation></semantics></math></span>
+<p>For the original Transformer dimensions, this gives:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>decoder</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>4</mn><mo separator="true">,</mo><mn>204</mn><mo separator="true">,</mo><mn>032</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>decoder stack</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>25</mn><mo separator="true">,</mo><mn>224</mn><mo separator="true">,</mo><mn>192</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P_{\text{decoder}}&amp;=4,204,032\\[8pt]
+P_{\text{decoder stack}}&amp;=25,224,192
+\end{aligned}
+</annotation></semantics></math></span>
+<h2 id="training-versus-inference">Training Versus Inference<a class="anchor" href="#training-versus-inference" aria-label="Link"></a></h2>
+<p>During training, the correct target sentence is available to us. We can feed the entire shifted target sequence into the decoder, apply causal masking and calculate predictions at every position simultaneously.</p>
+<p>During inference, the correct target sequence is not available.</p>
+<p>The decoder must start with a beginning-of-sequence token, generate a token, append it to its input and repeat the process until an end-of-sequence token or another stopping condition is reached.</p>
+<p>There is a mismatch between these two situations.</p>
+<p>During training with teacher forcing, the model is always given the correct preceding tokens. During inference, it has to work with its own previous predictions, which may contain errors.</p>
+<p>This mismatch is commonly referred to as exposure bias.</p>
+<p>The lecture suggests gradually moving from ground-truth inputs to using the model&rsquo;s own predictions during training. This is related to a family of training techniques known as scheduled sampling.</p>
+<p>It is worth noting that scheduled sampling is not a mandatory part of standard Transformer training. Many language models are trained entirely using teacher-forced next-token prediction.</p>
+<p>We will revisit the training objective and the role of teacher forcing in Lecture 9.</p>
+</article>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+
+<div>
+
+</div>
+
+<div>
+
+</div>
+
+</div>
+
+<div class="flex flex-wrap justify-between">
+    <span>
+    
+      <a href="/week-02/01-sinusoidal-encoding/" class="flex align-center">
+        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#backward"></use></svg>
+        <span>L5 — Sinusoidal Positional Encoding</span>
+      </a>
+    
+    </span>
+    <span>
+    
+      <a href="/week-02/03-positional-encoding-methods/" class="flex align-center">
+        <span>L7 — Positional Encoding Methods and Limitations</span>
+        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#forward"></use></svg>
+      </a>
+    
+    </span>
+  </div>
+
+ 
+        
+  
+ 
+        
+        
+  
+ 
+        
+  
+    <script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay" aria-hidden="true"></label>
+    </main>
+
+    
+  
+  <aside class="book-toc" aria-label="Table of Contents">
+    <div class="book-toc-content">
+      
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#structure-of-a-decoder-layer">Structure of a Decoder Layer</a></li>
+    <li><a href="#input-to-the-decoder">Input to the Decoder</a></li>
+    <li><a href="#autoregressive-generation">Autoregressive Generation</a></li>
+    <li><a href="#encoder-and-decoder-representations">Encoder and Decoder Representations</a></li>
+    <li><a href="#masked-multi-head-self-attention">Masked Multi-Head Self-Attention</a>
+      <ul>
+        <li><a href="#the-causal-mask">The Causal Mask</a></li>
+      </ul>
+    </li>
+    <li><a href="#why-self-attention-alone-is-not-enough">Why Self-Attention Alone Is Not Enough</a></li>
+    <li><a href="#multi-head-cross-attention">Multi-Head Cross-Attention</a></li>
+    <li><a href="#dimensions-of-cross-attention">Dimensions of Cross-Attention</a>
+      <ul>
+        <li><a href="#example-with-unequal-sequence-lengths">Example With Unequal Sequence Lengths</a></li>
+      </ul>
+    </li>
+    <li><a href="#numerical-example-of-cross-attention">Numerical Example of Cross-Attention</a></li>
+    <li><a href="#does-cross-attention-require-causal-masking">Does Cross-Attention Require Causal Masking?</a></li>
+    <li><a href="#position-wise-feed-forward-network">Position-Wise Feed-Forward Network</a></li>
+    <li><a href="#a-complete-decoder-layer">A Complete Decoder Layer</a></li>
+    <li><a href="#stacking-decoder-layers">Stacking Decoder Layers</a></li>
+    <li><a href="#why-masking-is-required-at-every-decoder-layer">Why Masking Is Required at Every Decoder Layer</a></li>
+    <li><a href="#decoder-output-layer">Decoder Output Layer</a></li>
+    <li><a href="#counting-decoder-parameters">Counting Decoder Parameters</a>
+      <ul>
+        <li><a href="#masked-self-attention">Masked Self-Attention</a></li>
+        <li><a href="#cross-attention">Cross-Attention</a></li>
+        <li><a href="#feed-forward-network">Feed-Forward Network</a></li>
+        <li><a href="#total-parameters-per-decoder-layer">Total Parameters per Decoder Layer</a></li>
+        <li><a href="#vocabulary-projection">Vocabulary Projection</a></li>
+        <li><a href="#including-all-biases-and-layer-normalization">Including All Biases and Layer Normalization</a></li>
+      </ul>
+    </li>
+    <li><a href="#training-versus-inference">Training Versus Inference</a></li>
+  </ul>
+</nav>
+
+
+
+
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </div>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

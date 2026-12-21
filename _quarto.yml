@@ -1,0 +1,39 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Large Language Models"
+  navbar:
+    background: transparent
+    search: true
+    # left:
+    #   - text: "Syllabus"
+    #     href: index.qmd
+    right:
+      - icon: github
+        href: https://github.com/watham15/llm
+        aria-label: GitHub
+  # subtitle: "Lecture Notes & Reading Materials"
+  author: "Watham Sabyasachi"
+  search: true
+  chapters:
+    - index.qmd
+    - part: "Week 01"
+      chapters:
+        - week-01/lecture-01.qmd
+        - week-01/lecture-02.qmd
+        - week-01/lecture-03.qmd
+        - week-01/lecture-04.qmd
+        - week-01/lecture-05.qmd
+
+format:
+  html:
+    theme:
+      light: cosmo    # Clean, modern light theme
+      dark: darkly
+    toc: true
+    toc-depth: 3
+    toc-location: right
+    code-fold: false
+    html-math-method: mathjax

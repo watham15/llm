@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"
+    data-theme="ayu-auto"
+    data-layout="centered">
+
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+  
+  <meta name="generator" content="Hugo 0.168.0">
+  <meta name="generator-theme" content="Book Theme: https://github.com/alex-shpak/hugo-book">
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Sinusoidal Positional Encoding The Problem with Token Order One thing we haven’t properly accounted for in our discussion of self-attention is the order in which words appear in a sentence.
+Consider these two sentences:
+The dog chased the cat.
+The cat chased the dog.
+The words are identical, but the sentences mean completely different things.
+In an RNN, positional information is inherently available because the sequence is processed one token at a time. The hidden state at a particular position depends on the hidden states that came before it.
+">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no"><meta property="og:url" content="http://localhost:1313/01-sinusoidal-encoding/">
+	<meta property="og:site_name" content="The LLM Book">
+	<meta property="og:title" content="L5 — Sinusoidal Positional Encoding">
+	<meta property="og:description" content="Sinusoidal Positional Encoding The Problem with Token Order One thing we haven’t properly accounted for in our discussion of self-attention is the order in which words appear in a sentence.
+Consider these two sentences:
+The dog chased the cat.
+The cat chased the dog.
+The words are identical, but the sentences mean completely different things.
+In an RNN, positional information is inherently available because the sequence is processed one token at a time. The hidden state at a particular position depends on the hidden states that came before it.">
+	<meta property="og:locale" content="en">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="docs">
+
+
+	<meta itemprop="name" content="L5 — Sinusoidal Positional Encoding">
+	<meta itemprop="description" content="Sinusoidal Positional Encoding The Problem with Token Order One thing we haven’t properly accounted for in our discussion of self-attention is the order in which words appear in a sentence.
+Consider these two sentences:
+The dog chased the cat.
+The cat chased the dog.
+The words are identical, but the sentences mean completely different things.
+In an RNN, positional information is inherently available because the sequence is processed one token at a time. The hidden state at a particular position depends on the hidden states that came before it.">
+	<meta itemprop="wordCount" content="2691">
+
+<title>L5 — Sinusoidal Positional Encoding • The LLM Book</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="http://localhost:1313/01-sinusoidal-encoding/">
+<link rel="stylesheet" href="/book.min.3356af1ce034044d429a7f733159991ae643dd20f838cbc39b7e36f1bd2fcb2e.css" integrity="sha256-M1avHOA0BE1Cmn9zMVmZGuZD3SD4OMvDm3428b0vyy4=" crossorigin="anonymous">
+
+
+<script type="module" src="/en.search.min.c1a051b5d14402433812d7de0290961d526e8431b2b2e737080bd65d13c2646f.js" integrity="sha256-waBRtdFEAkM4EtfeApCWHVJuhDGysuc3CAvWXRPCZG8=" crossorigin="anonymous"></script>
+  
+</head>
+
+<body dir="ltr" class="book-kind-page book-type-docs">
+  <div class="book-container flex">
+    
+<aside class="book-menu" aria-label="Menu">
+  <div class="book-menu-content">
+    
+  <nav>
+<div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" role="searchbox" enterkeyhint="search"
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results" aria-live="polite"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+
+
+
+
+
+
+
+
+
+  
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/01-sinusoidal-encoding/" class="active">
+      L5 — Sinusoidal Positional Encoding</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-e27928996df0d46cf2d7dbdbe2e0debc" class="toggle"  />
+    <label for="section-e27928996df0d46cf2d7dbdbe2e0debc" class="flex">
+      <a href="/week-01/" class="">
+        Week 1</a>
+      <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"></use></svg>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/01-introduction/" class="">
+      L1 — Introduction to Transformers</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/02-transformer-architecture/" class="">
+      L2 — Attention Is All You Need</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/03-self-attention/" class="">
+      L3 — Self-Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/04-multi-head-attention/" class="">
+      L4 — Multi-Head Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/05-encoder-parameters/" class="">
+      Counting Encoder Parameters</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</nav>
+
+
+
+
+  <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
+
+
+
+  </div>
+</aside>
+ 
+
+    <header class="book-header hidden">
+      
+  <div class="flex align-center justify-between gap">
+  <input type="checkbox" class="toggle" id="menu-control" />
+  <label for="menu-control" aria-label="Menu">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#menu"></use></svg>
+  </label>
+
+  <div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+
+  
+  <input type="checkbox" class="toggle" id="toc-control" />
+  <label for="toc-control" aria-label="Table of Contents">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#toc"></use></svg>
+  </label>
+  
+</div>
+
+ 
+    </header>
+
+    <main class="book-page">
+      
+      
+  
+
+      
+  <article class="markdown book-article"><h1 id="sinusoidal-positional-encoding">Sinusoidal Positional Encoding<a class="anchor" href="#sinusoidal-positional-encoding" aria-label="Link"></a></h1>
+<h2 id="the-problem-with-token-order">The Problem with Token Order<a class="anchor" href="#the-problem-with-token-order" aria-label="Link"></a></h2>
+<p>One thing we haven&rsquo;t properly accounted for in our discussion of self-attention is the order in which words appear in a sentence.</p>
+<p>Consider these two sentences:</p>
+<blockquote class=''>
+<p>The dog chased the cat.</p>
+</blockquote><blockquote class=''>
+<p>The cat chased the dog.</p>
+</blockquote><p>The words are identical, but the sentences mean completely different things.</p>
+<p>In an RNN, positional information is inherently available because the sequence is processed one token at a time. The hidden state at a particular position depends on the hidden states that came before it.</p>
+<p>With Transformers, we deliberately got rid of this sequential computation so that all input tokens could be processed in parallel. The downside is that self-attention, by itself, has no explicit notion of token order.</p>
+<p>If we rearrange the input embeddings, unmasked self-attention simply produces a corresponding rearrangement of the output representations.</p>
+<p>Let the input embedding matrix be:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mn>1</mn><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mn>2</mn><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mi>T</mi><mi mathvariant="normal">⊤</mi></msubsup></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+X=
+\begin{bmatrix}
+x_1^\top\\
+x_2^\top\\
+\vdots\\
+x_T^\top
+\end{bmatrix}
+\in\mathbb{R}^{T\times d_{\text{model}}}
+</annotation></semantics></math></span><link rel="stylesheet" href="/katex/katex.min.css" />
+<p>If we rearrange its rows using a permutation matrix P:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>X</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msup><mo>=</mo><mi>P</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">
+X&#x27;=PX
+</annotation></semantics></math></span>
+<p>The corresponding self-attention output becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">SelfAttention</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>P</mi><mi>X</mi><mo stretchy="false">)</mo><mo>=</mo><mi>P</mi><mi mathvariant="normal">SelfAttention</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\operatorname{SelfAttention}(PX)
+=
+P\operatorname{SelfAttention}(X)
+</annotation></semantics></math></span>
+<p>This property is more precisely known as permutation equivariance.</p>
+<p>The model can establish relationships between words, but without additional information, it cannot distinguish their original positions in the sentence.</p>
+<p>We therefore need to explicitly introduce positional information into the input representations.</p>
+<h2 id="adding-positional-information">Adding Positional Information<a class="anchor" href="#adding-positional-information" aria-label="Link"></a></h2>
+<p>Suppose the maximum sequence length supported by our model is 256 and the embedding dimension is 512.</p>
+<p>For each possible position, we construct a positional vector of dimension 512.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>p</mi><mn>0</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>512</mn></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>p</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>512</mn></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mtext>  </mtext><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>p</mi><mn>255</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>512</mn></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+p_0&amp;\in\mathbb{R}^{512}\\[8pt]
+p_1&amp;\in\mathbb{R}^{512}\\[8pt]
+&amp;\;\vdots\\[8pt]
+p_{255}&amp;\in\mathbb{R}^{512}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The positional vector is added to the embedding of the token appearing at that position.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>h</mi><mi>j</mi><mo mathvariant="normal" lspace="0em" rspace="0em">′</mo></msubsup><mo>=</mo><msub><mi>h</mi><mi>j</mi></msub><mo>+</mo><msub><mi>p</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+h&#x27;_j=h_j+p_j
+</annotation></semantics></math></span>
+<p>Here:</p>
+<ul>
+<li><code>j</code> is the position of the token in the sequence.</li>
+<li><code>h_j</code> is the original token embedding.</li>
+<li><code>p_j</code> is the positional encoding.</li>
+<li><code>h'_j</code> is the representation containing both token and positional information.</li>
+</ul>
+<p>For an entire sequence:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>X</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>E</mi><mo>+</mo><mi>P</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>E</mi><mo separator="true">,</mo><mi>P</mi><mo separator="true">,</mo><mi>X</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+X&amp;=E+P\\[10pt]
+E,P,X&amp;\in\mathbb{R}^{T\times d_{\text{model}}}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>We add the vectors rather than concatenate them so that the resulting representation retains the original model dimension.</p>
+<p>The first token of every sentence receives the same positional encoding for position 0, irrespective of what that token actually is.</p>
+<p>Similarly, the second token receives the encoding for position 1, and so on.</p>
+<p>The question now is how we should construct these positional vectors.</p>
+<h2 id="what-makes-a-good-positional-encoding">What Makes a Good Positional Encoding?<a class="anchor" href="#what-makes-a-good-positional-encoding" aria-label="Link"></a></h2>
+<p>There are a couple of properties we would ideally like the positional representations to have.</p>
+<p>Firstly, the values should depend on the position itself. Otherwise, every token would receive essentially the same additional information.</p>
+<p>Secondly, the representations should provide some notion of relative distance.</p>
+<p>For example, positions 3 and 4 are adjacent to each other, while positions 3 and 50 are considerably farther apart. It would be useful if this relationship were reflected in their positional representations.</p>
+<p>We would also prefer an encoding that:</p>
+<ul>
+<li>Keeps its values within a reasonable numerical range.</li>
+<li>Can accommodate different sequence lengths.</li>
+<li>Does not unnecessarily increase the model&rsquo;s parameter count.</li>
+<li>Allows the model to learn relationships between positions.</li>
+</ul>
+<p>There are several ways of constructing such representations. The approach used in the original Transformer is based on sine and cosine functions.</p>
+<h2 id="sinusoidal-encoding">Sinusoidal Encoding<a class="anchor" href="#sinusoidal-encoding" aria-label="Link"></a></h2>
+<p>The idea is to represent every position using a combination of sinusoidal functions operating at different frequencies.</p>
+<p>The original Transformer defines positional encodings as follows:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>j</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mi>j</mi><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>j</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>cos</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mi>j</mi><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+PE(j,2i)
+&amp;=
+\sin\left(
+\frac{j}{10000^{2i/d_{\text{model}}}}
+\right)
+\\[12pt]
+PE(j,2i+1)
+&amp;=
+\cos\left(
+\frac{j}{10000^{2i/d_{\text{model}}}}
+\right)
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The notation can initially look more complicated than the actual operation.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Symbol</th>
+					<th>Meaning</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>j</td>
+					<td>Position of the token in the sequence</td>
+			</tr>
+			<tr>
+					<td>i</td>
+					<td>Index of a sine-cosine dimension pair</td>
+			</tr>
+			<tr>
+					<td>2i</td>
+					<td>Even embedding dimension</td>
+			</tr>
+			<tr>
+					<td>2i + 1</td>
+					<td>Odd embedding dimension</td>
+			</tr>
+			<tr>
+					<td>d_model</td>
+					<td>Model embedding dimension</td>
+			</tr>
+			<tr>
+					<td>10000</td>
+					<td>Constant controlling the range of frequencies</td>
+			</tr>
+	</tbody>
+</table>
+<p>For a 512-dimensional model, there are 256 pairs of sine and cosine values.</p>
+<p>The even dimensions use sine, while the odd dimensions use cosine.</p>
+<p>Both dimensions within a pair use the same frequency.</p>
+<blockquote class=''>
+<p>The index i in these equations refers to a pair of dimensions, not the absolute column index. This distinction is important when implementing the formula.</p>
+</blockquote><p>We can write the complete positional vector as:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mn>0</mn></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mn>255</mn></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mn>255</mn></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+p_j=
+\begin{bmatrix}
+\sin(j\omega_0)\\
+\cos(j\omega_0)\\
+\sin(j\omega_1)\\
+\cos(j\omega_1)\\
+\vdots\\
+\sin(j\omega_{255})\\
+\cos(j\omega_{255})
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Where:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>ω</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac></mrow><annotation encoding="application/x-tex">
+\omega_i=
+\frac{1}{10000^{2i/d_{\text{model}}}}
+</annotation></semantics></math></span>
+<p>Each pair of dimensions therefore represents the position using a different frequency.</p>
+<h2 id="understanding-the-encoding-numerically">Understanding the Encoding Numerically<a class="anchor" href="#understanding-the-encoding-numerically" aria-label="Link"></a></h2>
+<h3 id="position-0">Position 0<a class="anchor" href="#position-0" aria-label="Link"></a></h3>
+<p>Let us first calculate the positional encoding for the very first token of a sentence.</p>
+<p>Since we are using zero-based indexing:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+j=0
+</annotation></semantics></math></span>
+<p>For every even embedding dimension:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo stretchy="false">)</mo><mo>=</mo><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mn>0</mn><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+PE(0,2i)
+=
+\sin\left(
+\frac{0}{10000^{2i/d_{\text{model}}}}
+\right)
+=0
+</annotation></semantics></math></span>
+<p>For every odd embedding dimension:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mn>0</mn><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mi>cos</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mn>0</mn><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+PE(0,2i+1)
+=
+\cos\left(
+\frac{0}{10000^{2i/d_{\text{model}}}}
+\right)
+=1
+</annotation></semantics></math></span>
+<p>The positional encoding for the first token is consequently:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mn>512</mn></msup></mrow><annotation encoding="application/x-tex">
+p_0=
+\begin{bmatrix}
+0\\
+1\\
+0\\
+1\\
+\vdots\\
+0\\
+1
+\end{bmatrix}
+\in\mathbb{R}^{512}
+</annotation></semantics></math></span>
+<p>It does not matter whether the first word of a sentence is <em>the</em>, <em>I</em>, <em>transformer</em>, or anything else. This same positional pattern is added to its token embedding.</p>
+<h3 id="position-4-dimension-0">Position 4, Dimension 0<a class="anchor" href="#position-4-dimension-0" aria-label="Link"></a></h3>
+<p>Consider the first embedding dimension of the token appearing at position 4.</p>
+<p>Since dimension 0 is even, we use the sine function.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mn>0</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mn>4</mn><msup><mn>10000</mn><mrow><mn>0</mn><mi mathvariant="normal">/</mi><mn>512</mn></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mo>−</mo><mn>0.7568</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+PE(4,0)
+&amp;=\sin\left(\frac{4}{10000^{0/512}}\right)\\[10pt]
+&amp;=\sin(4)\\[8pt]
+&amp;\approx-0.7568
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Similarly, the next dimension uses cosine at the same frequency.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mn>4</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mo>−</mo><mn>0.6536</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+PE(4,1)&amp;=\cos(4)\\[8pt]
+&amp;\approx-0.6536
+\end{aligned}
+</annotation></semantics></math></span>
+<p>All angles are measured in radians.</p>
+<h3 id="position-7-dimension-32">Position 7, Dimension 32<a class="anchor" href="#position-7-dimension-32" aria-label="Link"></a></h3>
+<p>The lecture also considers a smaller example with an embedding dimension of 64.</p>
+<p>For dimension 32, the corresponding pair index is 16.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mn>7</mn><mo separator="true">,</mo><mn>32</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mn>7</mn><msup><mn>10000</mn><mrow><mn>32</mn><mi mathvariant="normal">/</mi><mn>64</mn></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mn>7</mn><msup><mn>10000</mn><mrow><mn>1</mn><mi mathvariant="normal">/</mi><mn>2</mn></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mn>7</mn><mn>100</mn></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.07</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mn>0.06994</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+PE(7,32)
+&amp;=\sin\left(\frac{7}{10000^{32/64}}\right)\\[10pt]
+&amp;=\sin\left(\frac{7}{10000^{1/2}}\right)\\[10pt]
+&amp;=\sin\left(\frac{7}{100}\right)\\[10pt]
+&amp;=\sin(0.07)\\[8pt]
+&amp;\approx0.06994
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The value in the next dimension is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mn>7</mn><mo separator="true">,</mo><mn>33</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mn>0.07</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mn>0.99755</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+PE(7,33)&amp;=\cos(0.07)\\[8pt]
+&amp;\approx0.99755
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Notice how the sine value is relatively close to zero and the cosine value is close to one.</p>
+<p>This becomes increasingly common in higher embedding dimensions when the position index is small, since the denominator grows as we move through the dimension pairs.</p>
+<h2 id="constructing-a-positional-encoding-matrix">Constructing a Positional Encoding Matrix<a class="anchor" href="#constructing-a-positional-encoding-matrix" aria-label="Link"></a></h2>
+<p>To make the calculation a little easier to follow, consider a Transformer with a model dimension of four and a sequence length of four.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>d</mi><mtext>model</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>4</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>T</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>4</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+d_{\text{model}}&amp;=4\\[8pt]
+T&amp;=4
+\end{aligned}
+</annotation></semantics></math></span>
+<p>There are two pairs of embedding dimensions.</p>
+<p>The frequency of the first pair is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>ω</mi><mn>0</mn></msub><mo>=</mo><mfrac><mn>1</mn><msup><mn>10000</mn><mrow><mn>0</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow></msup></mfrac><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+\omega_0=\frac{1}{10000^{0/4}}=1
+</annotation></semantics></math></span>
+<p>The frequency of the second pair is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>ω</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>1</mn><msup><mn>10000</mn><mrow><mn>2</mn><mi mathvariant="normal">/</mi><mn>4</mn></mrow></msup></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>1</mn><mn>100</mn></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0.01</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\omega_1
+&amp;=\frac{1}{10000^{2/4}}\\[8pt]
+&amp;=\frac{1}{100}\\[8pt]
+&amp;=0.01
+\end{aligned}
+</annotation></semantics></math></span>
+<p>For any position j, its encoding can now be written as:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><mi mathvariant="normal">/</mi><mn>100</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><mi mathvariant="normal">/</mi><mn>100</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+p_j=
+\begin{bmatrix}
+\sin(j)\\
+\cos(j)\\
+\sin(j/100)\\
+\cos(j/100)
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Calculating the encoding for positions 0 through 3 gives us:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo>≈</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.0000</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.0000</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.0000</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.0000</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.8415</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.5403</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.0100</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.9999</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.9093</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>0.4161</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.0200</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.9998</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.1411</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>0.9900</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.0300</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.9996</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+P\approx
+\begin{bmatrix}
+0.0000&amp;1.0000&amp;0.0000&amp;1.0000\\
+0.8415&amp;0.5403&amp;0.0100&amp;0.9999\\
+0.9093&amp;-0.4161&amp;0.0200&amp;0.9998\\
+0.1411&amp;-0.9900&amp;0.0300&amp;0.9996
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Each row corresponds to a position in the sequence, while each column corresponds to an embedding dimension.</p>
+<p>Now suppose our original token embedding matrix is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>E</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.4</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.6</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.8</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.5</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.4</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.8</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.6</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.5</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.6</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.8</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+E=
+\begin{bmatrix}
+0.2&amp;0.4&amp;0.6&amp;0.8\\
+0.1&amp;0.3&amp;0.5&amp;0.7\\
+0.4&amp;0.2&amp;0.8&amp;0.6\\
+0.5&amp;0.6&amp;0.7&amp;0.8
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Adding the positional encoding matrix gives:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>X</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>E</mi><mo>+</mo><mi>P</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.2000</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.4000</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.6000</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.8000</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.9415</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.8403</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.5100</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.6999</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.3093</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>0.2161</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.8200</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.5998</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.6411</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>0.3900</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.7300</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.7996</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+X&amp;=E+P\\[12pt]
+&amp;\approx
+\begin{bmatrix}
+0.2000&amp;1.4000&amp;0.6000&amp;1.8000\\
+0.9415&amp;0.8403&amp;0.5100&amp;1.6999\\
+1.3093&amp;-0.2161&amp;0.8200&amp;1.5998\\
+0.6411&amp;-0.3900&amp;0.7300&amp;1.7996
+\end{bmatrix}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>This is what is passed into the encoder or decoder instead of the original token embeddings alone.</p>
+<p>The original Transformer additionally scales the token embeddings by the square root of the model dimension before adding the positional encodings.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><msqrt><msub><mi>d</mi><mtext>model</mtext></msub></msqrt><mtext> </mtext><mi>E</mi><mo>+</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">
+X=\sqrt{d_{\text{model}}}\,E+P
+</annotation></semantics></math></span>
+<p>We omitted this scaling in the numerical example to focus on the positional addition itself.</p>
+<h2 id="why-use-different-frequencies">Why Use Different Frequencies?<a class="anchor" href="#why-use-different-frequencies" aria-label="Link"></a></h2>
+<p>Consider these three functions:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>f</mi><mn>3</mn></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mi mathvariant="normal">/</mi><mn>10</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+f_1(x)&amp;=\sin(x)\\[8pt]
+f_2(x)&amp;=\sin(x/2)\\[8pt]
+f_3(x)&amp;=\sin(x/10)
+\end{aligned}
+</annotation></semantics></math></span>
+<p>All three are sine functions, but they oscillate at different rates.</p>
+<p>The first completes one cycle over an interval of 2π.</p>
+<p>The second takes an interval of 4π to complete a cycle.</p>
+<p>The third takes an interval of 20π.</p>
+<p>Dividing the input to a sinusoidal function by a larger number reduces its frequency.</p>
+<p>For the positional encoding function:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mi>j</mi><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+\sin\left(
+\frac{j}{10000^{2i/d_{\text{model}}}}
+\right)
+</annotation></semantics></math></span>
+<p>Increasing i increases the denominator and consequently decreases the frequency.</p>
+<p>This means that lower embedding dimensions change relatively quickly as we move across token positions, while higher dimensions change much more slowly.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Embedding dimensions</th>
+					<th>Behaviour across positions</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Lower dimensions</td>
+					<td>Rapid oscillations</td>
+			</tr>
+			<tr>
+					<td>Middle dimensions</td>
+					<td>Moderate oscillations</td>
+			</tr>
+			<tr>
+					<td>Higher dimensions</td>
+					<td>Slow oscillations</td>
+			</tr>
+	</tbody>
+</table>
+<p>The faster-changing dimensions provide finer positional distinctions, while the slower-changing dimensions provide information over much longer ranges.</p>
+<p>Instead of relying on a single number to represent a position, the model has access to an entire collection of periodic signals operating at different scales.</p>
+<p>A useful analogy is the second, minute and hour hands of a clock. Each moves at a different rate, but their combined positions give us more information about time than any one hand provides individually.</p>
+<h2 id="why-not-just-use-sine">Why Not Just Use Sine?<a class="anchor" href="#why-not-just-use-sine" aria-label="Link"></a></h2>
+<p>A single sine function repeats periodically.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mn>2</mn><mi>π</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\sin(x)=\sin(x+2\pi)
+</annotation></semantics></math></span>
+<p>Sine is also not one-to-one within an individual cycle.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo><mo>=</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>π</mi><mo>−</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\sin(\theta)=\sin(\pi-\theta)
+</annotation></semantics></math></span>
+<p>Using both sine and cosine allows us to distinguish these different phases more effectively.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix}
+\sin(\theta)\\
+\cos(\theta)
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The combination represents a point on a unit circle.</p>
+<p>There is nothing particularly special about assigning sine exclusively to even dimensions and cosine to odd dimensions. Reversing the assignment would also work, provided we consistently preserve the pairing.</p>
+<p>What is useful is having both functions at each frequency.</p>
+<p>Together with the different frequencies, these pairs provide a richer representation of position.</p>
+<p>There is also a more interesting mathematical reason for using both functions, which has to do with representing relative positions.</p>
+<h2 id="encoding-relative-distance">Encoding Relative Distance<a class="anchor" href="#encoding-relative-distance" aria-label="Link"></a></h2>
+<p>Consider the sequence used in the lecture:</p>
+<blockquote class=''>
+<p>I enjoyed the film Transformer.</p>
+</blockquote><p>We can assign positions to its five words.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Word</th>
+					<th style="text-align: right">Position</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>I</td>
+					<td style="text-align: right">0</td>
+			</tr>
+			<tr>
+					<td>enjoyed</td>
+					<td style="text-align: right">1</td>
+			</tr>
+			<tr>
+					<td>the</td>
+					<td style="text-align: right">2</td>
+			</tr>
+			<tr>
+					<td>film</td>
+					<td style="text-align: right">3</td>
+			</tr>
+			<tr>
+					<td>Transformer</td>
+					<td style="text-align: right">4</td>
+			</tr>
+	</tbody>
+</table>
+<p>The absolute positional distance between any two words is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>i</mi><mo separator="true">,</mo><mi>j</mi><mo stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">∣</mi><mi>i</mi><mo>−</mo><mi>j</mi><mi mathvariant="normal">∣</mi></mrow><annotation encoding="application/x-tex">
+D(i,j)=|i-j|
+</annotation></semantics></math></span>
+<p>Constructing a distance matrix for this sentence:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>D</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>4</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>4</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+D=
+\begin{bmatrix}
+0&amp;1&amp;2&amp;3&amp;4\\
+1&amp;0&amp;1&amp;2&amp;3\\
+2&amp;1&amp;0&amp;1&amp;2\\
+3&amp;2&amp;1&amp;0&amp;1\\
+4&amp;3&amp;2&amp;1&amp;0
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>There are a few observations we can make here.</p>
+<p>The diagonal contains zeros, since the distance of a position from itself is zero.</p>
+<p>The matrix is symmetric.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>D</mi><mo stretchy="false">(</mo><mi>i</mi><mo separator="true">,</mo><mi>j</mi><mo stretchy="false">)</mo><mo>=</mo><mi>D</mi><mo stretchy="false">(</mo><mi>j</mi><mo separator="true">,</mo><mi>i</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+D(i,j)=D(j,i)
+</annotation></semantics></math></span>
+<p>A word is equally distant from its immediate left and right neighbours.</p>
+<p>For example:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>D</mi><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">)</mo><mo>=</mo><mi>D</mi><mo stretchy="false">(</mo><mn>2</mn><mo separator="true">,</mo><mn>3</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+D(2,1)=D(2,3)=1
+</annotation></semantics></math></span>
+<p>What we would like to see is some reflection of these properties in the distances between the positional encoding vectors themselves.</p>
+<h2 id="distance-between-sinusoidal-encodings">Distance Between Sinusoidal Encodings<a class="anchor" href="#distance-between-sinusoidal-encodings" aria-label="Link"></a></h2>
+<p>The Euclidean distance between the positional representations of positions a and b is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>a</mi></msub><mo>−</mo><msub><mi>p</mi><mi>b</mi></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>r</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>d</mi><mtext>model</mtext></msub><mo>−</mo><mn>1</mn></mrow></munderover><msup><mrow><mo fence="true">(</mo><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>r</mi><mo stretchy="false">)</mo><mo>−</mo><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>b</mi><mo separator="true">,</mo><mi>r</mi><mo stretchy="false">)</mo><mo fence="true">)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">
+\|p_a-p_b\|_2
+=
+\sqrt{
+\sum_{r=0}^{d_{\text{model}}-1}
+\left(PE(a,r)-PE(b,r)\right)^2
+}
+</annotation></semantics></math></span>
+<p>Consider just one sine-cosine pair with frequency omega.</p>
+<p>The squared distance contributed by that pair is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msubsup><mi>D</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mrow></mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo stretchy="false">(</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mi>ω</mi><mo stretchy="false">)</mo><mo>−</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><mi>ω</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>+</mo><mo stretchy="false">(</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mi>ω</mi><mo stretchy="false">)</mo><mo>−</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><mi>ω</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+D_i^2(a,b)
+={}&amp;
+(\sin(a\omega)-\sin(b\omega))^2\\
+&amp;+
+(\cos(a\omega)-\cos(b\omega))^2
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Expanding the expression and applying the trigonometric identities:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>+</mo><msup><mrow><mi>cos</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>1</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo><mo>+</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\sin^2(x)+\cos^2(x)&amp;=1\\[10pt]
+\cos(x-y)&amp;=\cos(x)\cos(y)+\sin(x)\sin(y)
+\end{aligned}
+</annotation></semantics></math></span>
+<p>We obtain:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>D</mi><mi>i</mi><mn>2</mn></msubsup><mo stretchy="false">(</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo><mi>ω</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+D_i^2(a,b)
+=
+2-2\cos((a-b)\omega)
+</annotation></semantics></math></span>
+<p>Summing across all frequency pairs gives us:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>a</mi></msub><mo>−</mo><msub><mi>p</mi><mi>b</mi></msub><msubsup><mi mathvariant="normal">∥</mi><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>d</mi><mtext>model</mtext></msub><mi mathvariant="normal">/</mi><mn>2</mn><mo>−</mo><mn>1</mn></mrow></munderover><mrow><mo fence="true">[</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo fence="true">]</mo></mrow></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{
+\|p_a-p_b\|_2^2
+=
+2\sum_{i=0}^{d_{\text{model}}/2-1}
+\left[
+1-\cos((a-b)\omega_i)
+\right]
+}
+</annotation></semantics></math></span>
+<p>The interesting part is that the expression depends on the difference between the two positions, rather than their absolute values independently.</p>
+<p>For example:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><msub><mi>p</mi><mn>4</mn></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo>=</mo><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mn>20</mn></msub><mo>−</mo><msub><mi>p</mi><mn>24</mn></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">
+\|p_0-p_4\|_2
+=
+\|p_{20}-p_{24}\|_2
+</annotation></semantics></math></span>
+<p>Both pairs have the same relative separation.</p>
+<p>Since cosine is an even function:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\cos(-x)=\cos(x)
+</annotation></semantics></math></span>
+<p>We also obtain:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>j</mi></msub><mo>−</mo><msub><mi>p</mi><mrow><mi>j</mi><mo>+</mo><mi>k</mi></mrow></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo>=</mo><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>j</mi></msub><mo>−</mo><msub><mi>p</mi><mrow><mi>j</mi><mo>−</mo><mi>k</mi></mrow></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">
+\|p_j-p_{j+k}\|_2
+=
+\|p_j-p_{j-k}\|_2
+</annotation></semantics></math></span>
+<p>This accounts for the symmetry observed in the positional distance plots shown in the lecture.</p>
+<p>One clarification is worth making here. Although nearby positions generally have similar encodings, sinusoidal encoding distances are not guaranteed to increase monotonically for all possible positional separations. The underlying functions are periodic.</p>
+<p>The exact property we can establish mathematically is that the distance depends on relative displacement and is symmetric with respect to it.</p>
+<h2 id="dot-product-between-positional-encodings">Dot Product Between Positional Encodings<a class="anchor" href="#dot-product-between-positional-encodings" aria-label="Link"></a></h2>
+<p>There is another way of looking at this which is particularly relevant to attention, since attention uses dot products to calculate compatibility.</p>
+<p>For a single sine-cosine pair:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mspace width="2em"/><mo>+</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+&amp;\sin(a\omega_i)\sin(b\omega_i)\\
+&amp;\qquad+\cos(a\omega_i)\cos(b\omega_i)\\[8pt]
+&amp;=\cos((a-b)\omega_i)
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Therefore, the dot product between two complete positional encodings is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><msubsup><mi>p</mi><mi>a</mi><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>p</mi><mi>b</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>d</mi><mtext>model</mtext></msub><mi mathvariant="normal">/</mi><mn>2</mn><mo>−</mo><mn>1</mn></mrow></munderover><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{
+p_a^\top p_b
+=
+\sum_{i=0}^{d_{\text{model}}/2-1}
+\cos((a-b)\omega_i)
+}
+</annotation></semantics></math></span>
+<p>Once again, the expression depends only on the relative separation between the positions.</p>
+<p>This does not mean that the actual attention weights depend only on positional distance. The model uses token embeddings, positional encodings and learned projections together.</p>
+<p>Rather, it means that the positional encoding itself contains a useful mathematical structure from which relative positional relationships can be learned.</p>
+<h2 id="a-useful-property-of-sine-and-cosine">A Useful Property of Sine and Cosine<a class="anchor" href="#a-useful-property-of-sine-and-cosine" aria-label="Link"></a></h2>
+<p><em>Additional mathematical explanation beyond the lecture.</em></p>
+<p>One of the motivations for using sinusoidal positional encodings in the original Transformer is that the encoding of a position shifted by some fixed offset can be expressed as a linear transformation of the original positional encoding.</p>
+<p>Recall the angle addition identities:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>+</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>−</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\sin(a+b)&amp;=\sin(a)\cos(b)+\cos(a)\sin(b)\\[10pt]
+\cos(a+b)&amp;=\cos(a)\cos(b)-\sin(a)\sin(b)
+\end{aligned}
+</annotation></semantics></math></span>
+<p>For a position j and a displacement k:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>j</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo><mi>ω</mi><mo stretchy="false">)</mo><mo>=</mo><mrow></mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>+</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>j</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo><mi>ω</mi><mo stretchy="false">)</mo><mo>=</mo><mrow></mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>−</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\sin((j+k)\omega)
+={}&amp;\sin(j\omega)\cos(k\omega)\\
+&amp;+\cos(j\omega)\sin(k\omega)
+\\[12pt]
+\cos((j+k)\omega)
+={}&amp;\cos(j\omega)\cos(k\omega)\\
+&amp;-\sin(j\omega)\sin(k\omega)
+\end{aligned}
+</annotation></semantics></math></span>
+<p>We can express these two equations as a matrix multiplication.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>j</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>j</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>k</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>j</mi><mi>ω</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\begin{bmatrix}
+\sin((j+k)\omega)\\
+\cos((j+k)\omega)
+\end{bmatrix}
+=
+\begin{bmatrix}
+\cos(k\omega)&amp;\sin(k\omega)\\
+-\sin(k\omega)&amp;\cos(k\omega)
+\end{bmatrix}
+\begin{bmatrix}
+\sin(j\omega)\\
+\cos(j\omega)
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The transformation matrix depends on the displacement k and the frequency omega, but not on the original position j.</p>
+<p>For the complete positional vector, these transformations can be combined into a block-diagonal matrix.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>p</mi><mrow><mi>j</mi><mo>+</mo><mi>k</mi></mrow></msub><mo>=</mo><msub><mi>R</mi><mi>k</mi></msub><msub><mi>p</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">
+p_{j+k}=R_kp_j
+</annotation></semantics></math></span>
+<p>This gives us a way of relating positions through linear transformations.</p>
+<p>In principle, it makes it possible for the model to learn patterns such as attending to a token a few positions away, regardless of where the current token happens to be in the sentence.</p>
+<p>This is one of the more elegant properties of sinusoidal positional encoding.</p>
+<h2 id="comparing-with-one-hot-positional-encoding">Comparing With One-Hot Positional Encoding<a class="anchor" href="#comparing-with-one-hot-positional-encoding" aria-label="Link"></a></h2>
+<p>One alternative would be to assign a one-hot vector to every position.</p>
+<p>For a sequence of four tokens:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mtext>one-hot</mtext></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+P_{\text{one-hot}}=
+\begin{bmatrix}
+1&amp;0&amp;0&amp;0\\
+0&amp;1&amp;0&amp;0\\
+0&amp;0&amp;1&amp;0\\
+0&amp;0&amp;0&amp;1
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Each position has a distinct representation, so the model can distinguish between them.</p>
+<p>However, consider the Euclidean distance between positions 0 and 1.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msqrt><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>0</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>0</mn><mo>−</mo><mn>1</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow></msqrt></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msqrt><mn>2</mn></msqrt></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\|p_0-p_1\|_2
+&amp;=\sqrt{(1-0)^2+(0-1)^2}\\[8pt]
+&amp;=\sqrt{2}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Now calculate the distance between positions 0 and 3:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mn>0</mn></msub><mo>−</mo><msub><mi>p</mi><mn>3</mn></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo>=</mo><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">
+\|p_0-p_3\|_2=\sqrt{2}
+</annotation></semantics></math></span>
+<p>More generally:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>i</mi></msub><mo>−</mo><msub><mi>p</mi><mi>j</mi></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo>=</mo><mrow><mo fence="true">{</mo><mtable rowspacing="0.36em" columnalign="left left" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mn>0</mn><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>i</mi><mo>=</mo><mi>j</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><msqrt><mn>2</mn></msqrt><mo separator="true">,</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>i</mi><mo mathvariant="normal">≠</mo><mi>j</mi></mrow></mstyle></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+\|p_i-p_j\|_2=
+\begin{cases}
+0,&amp;i=j\\
+\sqrt{2},&amp;i\neq j
+\end{cases}
+</annotation></semantics></math></span>
+<p>The squared Euclidean distance is always two for distinct positions.</p>
+<p>A token at position 1 and a token at position 100 are therefore equally distant from position 0 in the one-hot representation.</p>
+<p>There is no inherent notion of relative proximity.</p>
+<p>Another limitation is that the dimensionality of a direct one-hot positional representation depends on the number of positions we want to support.</p>
+<p>Sinusoidal positional encoding avoids this by generating a vector of the model dimension for any position.</p>
+<h2 id="length-and-dimensionality-of-positional-encodings">Length and Dimensionality of Positional Encodings<a class="anchor" href="#length-and-dimensionality-of-positional-encodings" aria-label="Link"></a></h2>
+<p>The lecture visualizes positional encoding matrices using two configurations.</p>
+<table>
+	<thead>
+			<tr>
+					<th style="text-align: right">Sequence length</th>
+					<th style="text-align: right">Model dimension</th>
+					<th style="text-align: right">Matrix dimensions</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td style="text-align: right">8</td>
+					<td style="text-align: right">64</td>
+					<td style="text-align: right">8 × 64</td>
+			</tr>
+			<tr>
+					<td style="text-align: right">96</td>
+					<td style="text-align: right">512</td>
+					<td style="text-align: right">96 × 512</td>
+			</tr>
+	</tbody>
+</table>
+<p>Both matrices are generated using exactly the same formula.</p>
+<p>For a general sequence of length T:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>T</mi><mo>×</mo><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow><annotation encoding="application/x-tex">
+P\in\mathbb{R}^{T\times d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>We can generate a positional encoding matrix in advance for the maximum sequence length we intend to use.</p>
+<p>For a maximum length of 256 and a model dimension of 512:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mi>max</mi><mo>⁡</mo></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>256</mn><mo>×</mo><mn>512</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+P_{\max}\in\mathbb{R}^{256\times512}
+</annotation></semantics></math></span>
+<p>This matrix contains:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>256</mn><mo>×</mo><mn>512</mn><mo>=</mo><mn>131</mn><mo separator="true">,</mo><mn>072</mn></mrow><annotation encoding="application/x-tex">
+256\times512=131,072
+</annotation></semantics></math></span>
+<p>numerical values.</p>
+<p>However, none of these values are trainable.</p>
+<p>If an input sentence contains only 20 tokens, we simply use the first 20 rows of the positional encoding matrix.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munder><munder><mi>E</mi><mo stretchy="true">⏟</mo></munder><mrow><mn>20</mn><mo>×</mo><mn>512</mn></mrow></munder><mo>+</mo><munder><munder><msub><mi>P</mi><mrow><mn>0</mn><mo>:</mo><mn>20</mn></mrow></msub><mo stretchy="true">⏟</mo></munder><mrow><mn>20</mn><mo>×</mo><mn>512</mn></mrow></munder><mo>=</mo><munder><munder><mi>X</mi><mo stretchy="true">⏟</mo></munder><mrow><mn>20</mn><mo>×</mo><mn>512</mn></mrow></munder></mrow><annotation encoding="application/x-tex">
+\underbrace{E}_{20\times512}
++
+\underbrace{P_{0:20}}_{20\times512}
+=
+\underbrace{X}_{20\times512}
+</annotation></semantics></math></span>
+<p>The same model can therefore handle sequences of different lengths without changing its positional encoding parameters.</p>
+<h2 id="are-positional-encodings-trainable">Are Positional Encodings Trainable?<a class="anchor" href="#are-positional-encodings-trainable" aria-label="Link"></a></h2>
+<p>Sinusoidal positional encodings are deterministic. Every value is calculated using the sine and cosine formulas.</p>
+<p>There is nothing to learn in the positional encoding matrix itself.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>P</mi><mtext>trainable</mtext><mtext>sinusoidal</mtext></msubsup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+P_{\text{trainable}}^{\text{sinusoidal}}=0
+</annotation></semantics></math></span>
+<p>This should not be confused with learned positional embeddings, where we maintain a trainable embedding vector for each possible position.</p>
+<p>For learned positional embeddings:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>P</mi><mtext>trainable</mtext><mtext>learned</mtext></msubsup><mo>=</mo><msub><mi>T</mi><mi>max</mi><mo>⁡</mo></msub><msub><mi>d</mi><mtext>model</mtext></msub></mrow><annotation encoding="application/x-tex">
+P_{\text{trainable}}^{\text{learned}}
+=
+T_{\max}d_{\text{model}}
+</annotation></semantics></math></span>
+<p>For the configuration discussed above, learned positional embeddings would introduce 131,072 parameters, while sinusoidal encoding introduces none.</p>
+<h2 id="properties-and-limitations">Properties and Limitations<a class="anchor" href="#properties-and-limitations" aria-label="Link"></a></h2>
+<p>Sinusoidal positional encoding provides a fixed, bounded representation of position.</p>
+<p>Since we are using sine and cosine:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mo>−</mo><mn>1</mn><mo>≤</mo><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>j</mi><mo separator="true">,</mo><mi>r</mi><mo stretchy="false">)</mo><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+-1\leq PE(j,r)\leq1
+</annotation></semantics></math></span>
+<p>There is also a useful property of the norm of each positional vector.</p>
+<p>Each sine-cosine pair contributes exactly one to the squared norm.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mrow><mi>sin</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>+</mo><msup><mrow><mi>cos</mi><mo>⁡</mo></mrow><mn>2</mn></msup><mo stretchy="false">(</mo><mi>j</mi><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">
+\sin^2(j\omega_i)+\cos^2(j\omega_i)=1
+</annotation></semantics></math></span>
+<p>For an even model dimension:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>j</mi></msub><msubsup><mi mathvariant="normal">∥</mi><mn>2</mn><mn>2</mn></msubsup></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><msub><mi>d</mi><mtext>model</mtext></msub><mn>2</mn></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>j</mi></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msqrt><mfrac><msub><mi>d</mi><mtext>model</mtext></msub><mn>2</mn></mfrac></msqrt></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\|p_j\|_2^2&amp;=\frac{d_{\text{model}}}{2}\\[8pt]
+\|p_j\|_2&amp;=\sqrt{\frac{d_{\text{model}}}{2}}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>For a 512-dimensional positional encoding:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>j</mi></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo>=</mo><msqrt><mn>256</mn></msqrt><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">
+\|p_j\|_2=\sqrt{256}=16
+</annotation></semantics></math></span>
+<p>All positions have positional vectors of the same magnitude.</p>
+<p>The encoding can also be evaluated for positions beyond those encountered during training, since it is generated from a mathematical function rather than retrieved from a learned lookup table.</p>
+<p>This does not, however, guarantee that a trained Transformer will perform well on arbitrarily long sequences. Being able to generate a positional representation and being able to generalize to longer contexts are two different things.</p>
+<h2 id="formula-reference">Formula Reference<a class="anchor" href="#formula-reference" aria-label="Link"></a></h2>
+<h3 id="positional-encoding">Positional Encoding<a class="anchor" href="#positional-encoding" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>j</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>sin</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mi>j</mi><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>P</mi><mi>E</mi><mo stretchy="false">(</mo><mi>j</mi><mo separator="true">,</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>cos</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mfrac><mi>j</mi><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mfrac><mo fence="true">)</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+PE(j,2i)
+&amp;=\sin\left(\frac{j}{10000^{2i/d_{\text{model}}}}\right)
+\\[12pt]
+PE(j,2i+1)
+&amp;=\cos\left(\frac{j}{10000^{2i/d_{\text{model}}}}\right)
+\end{aligned}
+</annotation></semantics></math></span>
+<h3 id="angular-frequency-and-wavelength">Angular Frequency and Wavelength<a class="anchor" href="#angular-frequency-and-wavelength" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>ω</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msup><mn>10000</mn><mrow><mo>−</mo><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>λ</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>2</mn><mi>π</mi><mo>⋅</mo><msup><mn>10000</mn><mrow><mn>2</mn><mi>i</mi><mi mathvariant="normal">/</mi><msub><mi>d</mi><mtext>model</mtext></msub></mrow></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\omega_i&amp;=10000^{-2i/d_{\text{model}}}\\[8pt]
+\lambda_i&amp;=2\pi\cdot10000^{2i/d_{\text{model}}}
+\end{aligned}
+</annotation></semantics></math></span>
+<h3 id="combining-token-and-positional-representations">Combining Token and Positional Representations<a class="anchor" href="#combining-token-and-positional-representations" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><mi>E</mi><mo>+</mo><mi>P</mi></mrow><annotation encoding="application/x-tex">
+X=E+P
+</annotation></semantics></math></span>
+<h3 id="squared-euclidean-distance">Squared Euclidean Distance<a class="anchor" href="#squared-euclidean-distance" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>a</mi></msub><mo>−</mo><msub><mi>p</mi><mi>b</mi></msub><msubsup><mi mathvariant="normal">∥</mi><mn>2</mn><mn>2</mn></msubsup><mo>=</mo><mn>2</mn><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>d</mi><mtext>model</mtext></msub><mi mathvariant="normal">/</mi><mn>2</mn><mo>−</mo><mn>1</mn></mrow></munderover><mo stretchy="false">[</mo><mn>1</mn><mo>−</mo><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">
+\|p_a-p_b\|_2^2
+=
+2\sum_{i=0}^{d_{\text{model}}/2-1}
+[1-\cos((a-b)\omega_i)]
+</annotation></semantics></math></span>
+<h3 id="dot-product">Dot Product<a class="anchor" href="#dot-product" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>p</mi><mi>a</mi><mi mathvariant="normal">⊤</mi></msubsup><msub><mi>p</mi><mi>b</mi></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><msub><mi>d</mi><mtext>model</mtext></msub><mi mathvariant="normal">/</mi><mn>2</mn><mo>−</mo><mn>1</mn></mrow></munderover><mi>cos</mi><mo>⁡</mo><mo stretchy="false">(</mo><mo stretchy="false">(</mo><mi>a</mi><mo>−</mo><mi>b</mi><mo stretchy="false">)</mo><msub><mi>ω</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+p_a^\top p_b
+=
+\sum_{i=0}^{d_{\text{model}}/2-1}
+\cos((a-b)\omega_i)
+</annotation></semantics></math></span>
+<h3 id="norm-of-a-positional-encoding">Norm of a Positional Encoding<a class="anchor" href="#norm-of-a-positional-encoding" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∥</mi><msub><mi>p</mi><mi>j</mi></msub><msub><mi mathvariant="normal">∥</mi><mn>2</mn></msub><mo>=</mo><msqrt><mfrac><msub><mi>d</mi><mtext>model</mtext></msub><mn>2</mn></mfrac></msqrt></mrow><annotation encoding="application/x-tex">
+\|p_j\|_2=\sqrt{\frac{d_{\text{model}}}{2}}
+</annotation></semantics></math></span>
+<h3 id="trainable-parameters">Trainable Parameters<a class="anchor" href="#trainable-parameters" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>sinusoidal</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>P</mi><mtext>learned</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>T</mi><mi>max</mi><mo>⁡</mo></msub><msub><mi>d</mi><mtext>model</mtext></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+P_{\text{sinusoidal}}&amp;=0\\[8pt]
+P_{\text{learned}}&amp;=T_{\max}d_{\text{model}}
+\end{aligned}
+</annotation></semantics></math></span>
+</article>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+
+<div>
+
+</div>
+
+<div>
+
+</div>
+
+</div>
+
+<div class="flex flex-wrap justify-between">
+    <span>
+    
+    </span>
+    <span>
+    
+      <a href="/week-01/" class="flex align-center">
+        <span>Week 1</span>
+        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#forward"></use></svg>
+      </a>
+    
+    </span>
+  </div>
+
+ 
+        
+  
+ 
+        
+        
+  
+ 
+        
+  
+    <script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay" aria-hidden="true"></label>
+    </main>
+
+    
+  
+  <aside class="book-toc" aria-label="Table of Contents">
+    <div class="book-toc-content">
+      
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#the-problem-with-token-order">The Problem with Token Order</a></li>
+    <li><a href="#adding-positional-information">Adding Positional Information</a></li>
+    <li><a href="#what-makes-a-good-positional-encoding">What Makes a Good Positional Encoding?</a></li>
+    <li><a href="#sinusoidal-encoding">Sinusoidal Encoding</a></li>
+    <li><a href="#understanding-the-encoding-numerically">Understanding the Encoding Numerically</a>
+      <ul>
+        <li><a href="#position-0">Position 0</a></li>
+        <li><a href="#position-4-dimension-0">Position 4, Dimension 0</a></li>
+        <li><a href="#position-7-dimension-32">Position 7, Dimension 32</a></li>
+      </ul>
+    </li>
+    <li><a href="#constructing-a-positional-encoding-matrix">Constructing a Positional Encoding Matrix</a></li>
+    <li><a href="#why-use-different-frequencies">Why Use Different Frequencies?</a></li>
+    <li><a href="#why-not-just-use-sine">Why Not Just Use Sine?</a></li>
+    <li><a href="#encoding-relative-distance">Encoding Relative Distance</a></li>
+    <li><a href="#distance-between-sinusoidal-encodings">Distance Between Sinusoidal Encodings</a></li>
+    <li><a href="#dot-product-between-positional-encodings">Dot Product Between Positional Encodings</a></li>
+    <li><a href="#a-useful-property-of-sine-and-cosine">A Useful Property of Sine and Cosine</a></li>
+    <li><a href="#comparing-with-one-hot-positional-encoding">Comparing With One-Hot Positional Encoding</a></li>
+    <li><a href="#length-and-dimensionality-of-positional-encodings">Length and Dimensionality of Positional Encodings</a></li>
+    <li><a href="#are-positional-encodings-trainable">Are Positional Encodings Trainable?</a></li>
+    <li><a href="#properties-and-limitations">Properties and Limitations</a></li>
+    <li><a href="#formula-reference">Formula Reference</a>
+      <ul>
+        <li><a href="#positional-encoding">Positional Encoding</a></li>
+        <li><a href="#angular-frequency-and-wavelength">Angular Frequency and Wavelength</a></li>
+        <li><a href="#combining-token-and-positional-representations">Combining Token and Positional Representations</a></li>
+        <li><a href="#squared-euclidean-distance">Squared Euclidean Distance</a></li>
+        <li><a href="#dot-product">Dot Product</a></li>
+        <li><a href="#norm-of-a-positional-encoding">Norm of a Positional Encoding</a></li>
+        <li><a href="#trainable-parameters">Trainable Parameters</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+
+
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </div>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

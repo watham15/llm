@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"
+    data-theme="ayu-auto"
+    data-layout="centered">
+
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+  
+  <meta name="generator" content="Hugo 0.168.0">
+  <meta name="generator-theme" content="Book Theme: https://github.com/alex-shpak/hugo-book">
+
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Batch Normalization and Residual Connections We have now looked at most of the individual components that make up the Transformer. What remains is understanding how these components are put together in a way that makes the entire network trainable.
+There are two problems that become particularly important as neural networks get deeper.
+The first is ensuring that gradients can successfully propagate through the network. The second is maintaining reasonably stable activation distributions during training.
+">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#2e3440">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no"><meta property="og:url" content="http://localhost:1313/week-02/04-batch-normalization/">
+	<meta property="og:site_name" content="The LLM Book">
+	<meta property="og:title" content="L8 — Batch Normalization and Residual Connections">
+	<meta property="og:description" content="Batch Normalization and Residual Connections We have now looked at most of the individual components that make up the Transformer. What remains is understanding how these components are put together in a way that makes the entire network trainable.
+There are two problems that become particularly important as neural networks get deeper.
+The first is ensuring that gradients can successfully propagate through the network. The second is maintaining reasonably stable activation distributions during training.">
+	<meta property="og:locale" content="en">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="docs">
+
+
+	<meta itemprop="name" content="L8 — Batch Normalization and Residual Connections">
+	<meta itemprop="description" content="Batch Normalization and Residual Connections We have now looked at most of the individual components that make up the Transformer. What remains is understanding how these components are put together in a way that makes the entire network trainable.
+There are two problems that become particularly important as neural networks get deeper.
+The first is ensuring that gradients can successfully propagate through the network. The second is maintaining reasonably stable activation distributions during training.">
+	<meta itemprop="wordCount" content="2565">
+
+<title>L8 — Batch Normalization and Residual Connections • The LLM Book</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<link rel="manifest" href="/manifest.json">
+<link rel="canonical" href="http://localhost:1313/week-02/04-batch-normalization/">
+<link rel="stylesheet" href="/book.min.3356af1ce034044d429a7f733159991ae643dd20f838cbc39b7e36f1bd2fcb2e.css" integrity="sha256-M1avHOA0BE1Cmn9zMVmZGuZD3SD4OMvDm3428b0vyy4=" crossorigin="anonymous">
+
+
+<script type="module" src="/en.search.min.c1a051b5d14402433812d7de0290961d526e8431b2b2e737080bd65d13c2646f.js" integrity="sha256-waBRtdFEAkM4EtfeApCWHVJuhDGysuc3CAvWXRPCZG8=" crossorigin="anonymous"></script>
+  
+</head>
+
+<body dir="ltr" class="book-kind-page book-type-docs">
+  <div class="book-container flex">
+    
+<aside class="book-menu" aria-label="Menu">
+  <div class="book-menu-content">
+    
+  <nav>
+<div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+<div class="book-search hidden">
+  <input id="book-search-input" type="text" role="searchbox" enterkeyhint="search"
+    placeholder="Search"
+    aria-label="Search"
+    maxlength="64" />
+  <div class="book-search-spinner hidden"></div>
+  <ul id="book-search-results" aria-live="polite"></ul>
+</div>
+<script>document.querySelector(".book-search").classList.remove("hidden")</script>
+
+
+
+
+
+
+
+
+
+
+
+  
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-e27928996df0d46cf2d7dbdbe2e0debc" class="toggle"  />
+    <label for="section-e27928996df0d46cf2d7dbdbe2e0debc" class="flex">
+      <a href="/week-01/" class="">
+        Week 1</a>
+      <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"></use></svg>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/01-introduction/" class="">
+      L1 — Introduction to Transformers</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/02-transformer-architecture/" class="">
+      L2 — Attention Is All You Need</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/03-self-attention/" class="">
+      L3 — Self-Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/04-multi-head-attention/" class="">
+      L4 — Multi-Head Attention</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-01/05-encoder-parameters/" class="">
+      Counting Encoder Parameters</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <input type="checkbox" id="section-095dd8b9b61780e9850c946455311f5a" class="toggle" checked />
+    <label for="section-095dd8b9b61780e9850c946455311f5a" class="flex">
+      <a href="/week-02/" class="">
+        Week 2</a>
+      <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#chevron-right"></use></svg>
+    </label>
+  
+
+          
+  <ul>
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/01-sinusoidal-encoding/" class="">
+      L5 — Sinusoidal Positional Encoding</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/02-decoder-architecture/" class="">
+      L6 — Inside the Transformer Decoder</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/03-positional-encoding-methods/" class="">
+      L7 — Positional Encoding Methods and Limitations</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/04-batch-normalization/" class="active">
+      L8 — Batch Normalization and Residual Connections</a>
+  
+
+        </li>
+      
+    
+      
+        <li>
+          
+  
+  
+
+  
+    <a href="/week-02/05-teacher-forcing/" class="">
+      L9 — Teacher Forcing and Masked Attention</a>
+  
+
+        </li>
+      
+    
+  </ul>
+
+        </li>
+      
+    
+  </ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</nav>
+
+
+
+
+  <script>(function(){var e=document.querySelector("aside .book-menu-content");addEventListener("beforeunload",function(){localStorage.setItem("menu.scrollTop",e.scrollTop)}),e.scrollTop=localStorage.getItem("menu.scrollTop")})()</script>
+
+
+
+  </div>
+</aside>
+ 
+
+    <header class="book-header hidden">
+      
+  <div class="flex align-center justify-between gap">
+  <input type="checkbox" class="toggle" id="menu-control" />
+  <label for="menu-control" aria-label="Menu">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#menu"></use></svg>
+  </label>
+
+  <div class="book-brand">
+  <a class="flex align-center" href="/"><span>The LLM Book</span>
+  </a>
+</div>
+
+
+  
+  <input type="checkbox" class="toggle" id="toc-control" />
+  <label for="toc-control" aria-label="Table of Contents">
+    <svg class="book-icon"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#toc"></use></svg>
+  </label>
+  
+</div>
+
+ 
+    </header>
+
+    <main class="book-page">
+      
+      
+  
+
+      
+  <article class="markdown book-article"><h1 id="batch-normalization-and-residual-connections">Batch Normalization and Residual Connections<a class="anchor" href="#batch-normalization-and-residual-connections" aria-label="Link"></a></h1>
+<p>We have now looked at most of the individual components that make up the Transformer. What remains is understanding how these components are put together in a way that makes the entire network trainable.</p>
+<p>There are two problems that become particularly important as neural networks get deeper.</p>
+<p>The first is ensuring that gradients can successfully propagate through the network. The second is maintaining reasonably stable activation distributions during training.</p>
+<p>These are addressed through residual connections and normalization.</p>
+<h2 id="how-deep-is-a-transformer">How Deep Is a Transformer?<a class="anchor" href="#how-deep-is-a-transformer" aria-label="Link"></a></h2>
+<p>The original Transformer contains six encoder layers and six decoder layers.</p>
+<p>At first, twelve layers might not sound particularly deep. However, each of these layers contains several internal operations.</p>
+<p>For a rough comparison with conventional neural networks, we can count the attention mechanisms and the individual linear transformations of the feed-forward networks as separate processing layers.</p>
+<p>An encoder layer consists of:</p>
+<ul>
+<li>One multi-head attention mechanism.</li>
+<li>Two linear layers in the feed-forward network.</li>
+</ul>
+<p>A decoder layer consists of:</p>
+<ul>
+<li>One masked multi-head self-attention mechanism.</li>
+<li>One multi-head cross-attention mechanism.</li>
+<li>Two linear layers in the feed-forward network.</li>
+</ul>
+<p>This gives us the following rough count:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>L</mi><mtext>encoder</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>6</mn><mo>×</mo><mn>3</mn><mo>=</mo><mn>18</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>L</mi><mtext>decoder</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>6</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>24</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>L</mi><mtext>total</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>18</mn><mo>+</mo><mn>24</mn><mo>=</mo><mn>42</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+L_{\text{encoder}}&amp;=6\times3=18\\[8pt]
+L_{\text{decoder}}&amp;=6\times4=24\\[8pt]
+L_{\text{total}}&amp;=18+24=42
+\end{aligned}
+</annotation></semantics></math></span>
+<p>This is not the conventional way of reporting Transformer depth. An architecture with six encoder blocks and six decoder blocks is still described as such. The calculation simply illustrates how many transformations information may have to pass through.</p>
+<p>The same problems encountered when training deep convolutional networks and feed-forward networks can therefore arise here as well.</p>
+<h2 id="the-vanishing-gradient-problem">The Vanishing Gradient Problem<a class="anchor" href="#the-vanishing-gradient-problem" aria-label="Link"></a></h2>
+<p>During backpropagation, we calculate how a change in a parameter affects the final loss.</p>
+<p>For a network containing several transformations:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>h</mi><mi>l</mi></msub><mo>=</mo><msub><mi>f</mi><mi>l</mi></msub><mo stretchy="false">(</mo><msub><mi>h</mi><mrow><mi>l</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+h_l=f_l(h_{l-1})
+</annotation></semantics></math></span>
+<p>The gradient of the loss with respect to an earlier representation is obtained using the chain rule.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">∂</mi><mi mathvariant="script">L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><msub><mi>h</mi><mn>0</mn></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><mi mathvariant="script">L</mi></mrow><mrow><mi mathvariant="normal">∂</mi><msub><mi>h</mi><mi>L</mi></msub></mrow></mfrac><mfrac><mrow><mi mathvariant="normal">∂</mi><msub><mi>h</mi><mi>L</mi></msub></mrow><mrow><mi mathvariant="normal">∂</mi><msub><mi>h</mi><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></mfrac><mo>⋯</mo><mfrac><mrow><mi mathvariant="normal">∂</mi><msub><mi>h</mi><mn>1</mn></msub></mrow><mrow><mi mathvariant="normal">∂</mi><msub><mi>h</mi><mn>0</mn></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\frac{\partial\mathcal L}{\partial h_0}
+=
+\frac{\partial\mathcal L}{\partial h_L}
+\frac{\partial h_L}{\partial h_{L-1}}
+\cdots
+\frac{\partial h_1}{\partial h_0}
+</annotation></semantics></math></span>
+<p>The gradient has to pass through a sequence of derivatives.</p>
+<p>Suppose, for simplicity, that each derivative is a scalar equal to 0.5.</p>
+<p>For ten transformations:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><munderover><mo>∏</mo><mrow><mi>l</mi><mo>=</mo><mn>1</mn></mrow><mn>10</mn></munderover><mn>0.5</mn><mo>=</mo><msup><mn>0.5</mn><mn>10</mn></msup><mo>≈</mo><mn>0.0009766</mn></mrow><annotation encoding="application/x-tex">
+\prod_{l=1}^{10}0.5
+=
+0.5^{10}
+\approx0.0009766
+</annotation></semantics></math></span>
+<p>For 42 transformations:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mn>0.5</mn><mn>42</mn></msup><mo>≈</mo><mn>2.27</mn><mo>×</mo><msup><mn>10</mn><mrow><mo>−</mo><mn>13</mn></mrow></msup></mrow><annotation encoding="application/x-tex">
+0.5^{42}
+\approx2.27\times10^{-13}
+</annotation></semantics></math></span>
+<p>The gradient reaching the earlier layers becomes extremely small.</p>
+<p>Since gradient-based optimizers update parameters using gradients, very small gradients can make it difficult for earlier layers to learn.</p>
+<p>The opposite problem occurs if gradients are repeatedly multiplied by sufficiently large factors. This is known as the exploding gradient problem.</p>
+<p>Real neural networks involve Jacobian matrices rather than a sequence of identical scalar derivatives, but this example captures the underlying intuition.</p>
+<h2 id="residual-connections">Residual Connections<a class="anchor" href="#residual-connections" aria-label="Link"></a></h2>
+<p>The idea of residual connections was popularized by ResNet architectures.</p>
+<p>Rather than asking a layer to completely replace its input representation, we allow it to learn a modification to that representation.</p>
+<p>Consider an ordinary transformation:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+y=F(x)
+</annotation></semantics></math></span>
+<p>A residual connection changes it to:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{y=x+F(x)}
+</annotation></semantics></math></span>
+<p>The original input is added back to the transformed output.</p>
+<p>This gives the network the option of preserving information that was already present in the input while learning additional features.</p>
+<p>If the required transformation happens to be close to the identity function, the residual branch only needs to learn:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>≈</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">
+F(x)\approx0
+</annotation></semantics></math></span>
+<p>Which naturally gives:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>≈</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">
+y\approx x
+</annotation></semantics></math></span>
+<p>The network does not need to learn the entire identity mapping from scratch.</p>
+<h2 id="how-residual-connections-help-gradients">How Residual Connections Help Gradients<a class="anchor" href="#how-residual-connections-help-gradients" aria-label="Link"></a></h2>
+<p>Consider the residual operation:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+y=x+F(x)
+</annotation></semantics></math></span>
+<p>Differentiating with respect to x:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">∂</mi><mi>y</mi></mrow><mrow><mi mathvariant="normal">∂</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mi>I</mi><mo>+</mo><msub><mi>J</mi><mi>F</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">
+\frac{\partial y}{\partial x}
+=
+I+J_F(x)
+</annotation></semantics></math></span>
+<p>Here, I is the identity matrix and the Jacobian of F describes how its output changes with respect to its input.</p>
+<p>Using the chain rule:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi mathvariant="normal">∇</mi><mi>x</mi></msub><mi mathvariant="script">L</mi></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mo stretchy="false">(</mo><mi>I</mi><mo>+</mo><msub><mi>J</mi><mi>F</mi></msub><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><msup><mo stretchy="false">)</mo><mi mathvariant="normal">⊤</mi></msup><msub><mi mathvariant="normal">∇</mi><mi>y</mi></msub><mi mathvariant="script">L</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi mathvariant="normal">∇</mi><mi>y</mi></msub><mi mathvariant="script">L</mi><mo>+</mo><msub><mi>J</mi><mi>F</mi></msub><mo stretchy="false">(</mo><mi>x</mi><msup><mo stretchy="false">)</mo><mi mathvariant="normal">⊤</mi></msup><msub><mi mathvariant="normal">∇</mi><mi>y</mi></msub><mi mathvariant="script">L</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\nabla_x\mathcal L
+&amp;=
+(I+J_F(x))^\top\nabla_y\mathcal L
+\\[12pt]
+&amp;=
+\nabla_y\mathcal L+
+J_F(x)^\top\nabla_y\mathcal L
+\end{aligned}
+</annotation></semantics></math></span>
+<p>There is a contribution to the gradient that does not require multiplication by the Jacobian of the residual transformation.</p>
+<p>In simpler terms, the gradient now has a more direct path through the network.</p>
+<p>Residual connections do not guarantee that gradients will never vanish or explode. Other transformations, including normalization layers, still affect gradient propagation. They nevertheless make deep networks considerably easier to optimize.</p>
+<h2 id="a-numerical-example">A Numerical Example<a class="anchor" href="#a-numerical-example" aria-label="Link"></a></h2>
+<p>Suppose an attention sublayer receives the following token representation:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+x=
+\begin{bmatrix}
+1\\
+2\\
+3
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>And the attention operation produces:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.5</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>0.2</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.8</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+F(x)=
+\begin{bmatrix}
+0.5\\
+-0.2\\
+0.8
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Without a residual connection, the next sublayer receives F(x).</p>
+<p>With a residual connection:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>y</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>x</mi><mo>+</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mo>+</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.5</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>0.2</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0.8</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.5</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.8</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3.8</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+y&amp;=x+F(x)\\[10pt]
+&amp;=
+\begin{bmatrix}
+1\\2\\3
+\end{bmatrix}
++
+\begin{bmatrix}
+0.5\\-0.2\\0.8
+\end{bmatrix}
+\\[12pt]
+&amp;=
+\begin{bmatrix}
+1.5\\1.8\\3.8
+\end{bmatrix}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The resulting representation combines the original features with the newly obtained features.</p>
+<p>This is particularly useful in Transformers because an attention operation may gather information from other tokens, while the residual connection retains a direct contribution from the token&rsquo;s original representation.</p>
+<h2 id="residual-connections-in-transformers">Residual Connections in Transformers<a class="anchor" href="#residual-connections-in-transformers" aria-label="Link"></a></h2>
+<p>Residual connections are placed around each major sublayer of the Transformer.</p>
+<p>For an encoder, these are:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><mo>+</mo><mi mathvariant="normal">MHA</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>H</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+H_1&amp;=X+\operatorname{MHA}(X)\\[10pt]
+H_2&amp;=H_1+\operatorname{FFN}(H_1)
+\end{aligned}
+</annotation></semantics></math></span>
+<p>For a decoder:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>X</mi><mo>+</mo><mi mathvariant="normal">MaskedMHA</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>H</mi><mn>1</mn></msub><mo>+</mo><mi mathvariant="normal">CrossMHA</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo separator="true">,</mo><mi>E</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>3</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>H</mi><mn>2</mn></msub><mo>+</mo><mi mathvariant="normal">FFN</mi><mo>⁡</mo><mo stretchy="false">(</mo><msub><mi>H</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+H_1&amp;=X+\operatorname{MaskedMHA}(X)\\[10pt]
+H_2&amp;=H_1+\operatorname{CrossMHA}(H_1,E)\\[10pt]
+H_3&amp;=H_2+\operatorname{FFN}(H_2)
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Normalization and dropout have been omitted from these equations for now.</p>
+<p>One consequence of using residual connections is that the input and output of each sublayer must have compatible dimensions.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>x</mi><mo separator="true">,</mo><mi>F</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><msub><mi>d</mi><mtext>model</mtext></msub></msup></mrow><annotation encoding="application/x-tex">
+x,F(x)\in\mathbb{R}^{d_{\text{model}}}
+</annotation></semantics></math></span>
+<p>This explains why the feed-forward network expands the model dimension and then projects it back.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mn>512</mn><mo>⟶</mo><mn>2048</mn><mo>⟶</mo><mn>512</mn></mrow><annotation encoding="application/x-tex">
+512\longrightarrow2048\longrightarrow512
+</annotation></semantics></math></span>
+<p>Without the final projection back to 512 dimensions, we would not be able to directly add the original input to the output.</p>
+<p>The same reasoning applies to the output projection in multi-head attention.</p>
+<h2 id="why-normalize-activations">Why Normalize Activations?<a class="anchor" href="#why-normalize-activations" aria-label="Link"></a></h2>
+<p>Before discussing layer normalization, it is useful to revisit batch normalization.</p>
+<p>In conventional machine learning, we often standardize input features before training a model.</p>
+<p>For a feature x with mean mu and variance sigma squared:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><msqrt><msup><mi>σ</mi><mn>2</mn></msup></msqrt></mfrac></mrow><annotation encoding="application/x-tex">
+\hat{x}=\frac{x-\mu}{\sqrt{\sigma^2}}
+</annotation></semantics></math></span>
+<p>This gives the transformed feature a mean of zero and a variance of one, assuming the original variance is nonzero.</p>
+<p>Standardization is useful when different features operate on very different numerical scales.</p>
+<p>For example, suppose our dataset contains someone&rsquo;s age and annual income.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Feature</th>
+					<th style="text-align: right">Example value</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Age</td>
+					<td style="text-align: right">25</td>
+			</tr>
+			<tr>
+					<td>Annual income</td>
+					<td style="text-align: right">600,000</td>
+			</tr>
+	</tbody>
+</table>
+<p>The values differ by several orders of magnitude.</p>
+<p>Standardizing them places their numerical scales on a more comparable footing.</p>
+<p>The interesting observation made in the lecture is that the original input is not the only input to a neural network.</p>
+<p>Consider the activations of a deep network:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>f</mi><mn>1</mn></msub><mo stretchy="false">(</mo><mi>X</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>f</mi><mn>2</mn></msub><mo stretchy="false">(</mo><msub><mi>H</mi><mn>1</mn></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>H</mi><mn>3</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msub><mi>f</mi><mn>3</mn></msub><mo stretchy="false">(</mo><msub><mi>H</mi><mn>2</mn></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+H_1&amp;=f_1(X)\\[8pt]
+H_2&amp;=f_2(H_1)\\[8pt]
+H_3&amp;=f_3(H_2)
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The output H_1 of the first layer becomes the input to the second layer. Likewise, H_2 becomes the input to the third layer.</p>
+<p>Even if X has been standardized, there is no guarantee that any of these intermediate activations remain standardized.</p>
+<p>The weights and biases of each transformation can change their distributions.</p>
+<p>Batch normalization extends the idea of standardizing the input to intermediate activations within the network.</p>
+<h2 id="batch-normalization">Batch Normalization<a class="anchor" href="#batch-normalization" aria-label="Link"></a></h2>
+<p>Suppose we pass a mini-batch containing m training samples through a hidden layer with d neurons.</p>
+<p>Let:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>x</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo separator="true">,</mo><mi>l</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">
+x_i^{(j,l)}
+</annotation></semantics></math></span>
+<p>denote the activation of neuron i, for training sample j, in layer l.</p>
+<p>There are three indices involved here.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Index</th>
+					<th>Meaning</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>i</td>
+					<td>Feature or neuron</td>
+			</tr>
+			<tr>
+					<td>j</td>
+					<td>Training sample within the batch</td>
+			</tr>
+			<tr>
+					<td>l</td>
+					<td>Network layer</td>
+			</tr>
+	</tbody>
+</table>
+<p>For now, consider just one layer and omit the layer index.</p>
+<p>The activation matrix can be represented as:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mn>1</mn><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mn>2</mn><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋯</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mi>d</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mn>1</mn><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mn>2</mn><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋯</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mi>d</mi><mrow><mo stretchy="false">(</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></msubsup></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋱</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">⋮</mi><mpadded height="0em" voffset="0em"><mspace mathbackground="black" width="0em" height="1.5em"></mspace></mpadded></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mn>1</mn><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mn>2</mn><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mo lspace="0em" rspace="0em">⋯</mo></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><msubsup><mi>x</mi><mi>d</mi><mrow><mo stretchy="false">(</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msubsup></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+X=
+\begin{bmatrix}
+x_1^{(1)}&amp;x_2^{(1)}&amp;\cdots&amp;x_d^{(1)}\\
+x_1^{(2)}&amp;x_2^{(2)}&amp;\cdots&amp;x_d^{(2)}\\
+\vdots&amp;\vdots&amp;\ddots&amp;\vdots\\
+x_1^{(m)}&amp;x_2^{(m)}&amp;\cdots&amp;x_d^{(m)}
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>The dimensions are:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>m</mi><mo>×</mo><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+X\in\mathbb{R}^{m\times d}
+</annotation></semantics></math></span>
+<p>Each row represents one training sample and each column represents the activations of a particular neuron.</p>
+<p>Batch normalization operates across the batch dimension.</p>
+<p>In the above matrix, we independently normalize each column using statistics obtained from all the samples in the mini-batch.</p>
+<h2 id="the-batch-normalization-equations">The Batch Normalization Equations<a class="anchor" href="#the-batch-normalization-equations" aria-label="Link"></a></h2>
+<h3 id="step-1-calculate-the-mean">Step 1: Calculate the Mean<a class="anchor" href="#step-1-calculate-the-mean" aria-label="Link"></a></h3>
+<p>For the i-th feature:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>μ</mi><mi>i</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><msubsup><mi>x</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">
+\mu_i=\frac{1}{m}\sum_{j=1}^{m}x_i^{(j)}
+</annotation></semantics></math></span>
+<p>Notice that the feature index i remains fixed while the sample index j varies.</p>
+<p>We calculate a separate mean for every feature.</p>
+<h3 id="step-2-calculate-the-variance">Step 2: Calculate the Variance<a class="anchor" href="#step-2-calculate-the-variance" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>=</mo><mfrac><mn>1</mn><mi>m</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>m</mi></munderover><mo stretchy="false">(</mo><msubsup><mi>x</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>−</mo><msub><mi>μ</mi><mi>i</mi></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+\sigma_i^2
+=
+\frac{1}{m}
+\sum_{j=1}^{m}
+(x_i^{(j)}-\mu_i)^2
+</annotation></semantics></math></span>
+<p>Again, this is calculated independently for each feature across the entire mini-batch.</p>
+<h3 id="step-3-standardize-the-activations">Step 3: Standardize the Activations<a class="anchor" href="#step-3-standardize-the-activations" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>=</mo><mfrac><mrow><msubsup><mi>x</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>−</mo><msub><mi>μ</mi><mi>i</mi></msub></mrow><msqrt><mrow><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac></mrow><annotation encoding="application/x-tex">
+\hat{x}_i^{(j)}
+=
+\frac{x_i^{(j)}-\mu_i}
+{\sqrt{\sigma_i^2+\epsilon}}
+</annotation></semantics></math></span>
+<p>Epsilon is a small positive constant that prevents division by zero and improves numerical stability.</p>
+<p>Note that we divide by the standard deviation, not the variance.</p>
+<h3 id="step-4-scale-and-shift">Step 4: Scale and Shift<a class="anchor" href="#step-4-scale-and-shift" aria-label="Link"></a></h3>
+<p>Batch normalization introduces two additional trainable parameters for every feature.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>y</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>=</mo><msub><mi>γ</mi><mi>i</mi></msub><msubsup><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>+</mo><msub><mi>β</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+y_i^{(j)}
+=
+\gamma_i\hat{x}_i^{(j)}+\beta_i
+</annotation></semantics></math></span>
+<p>Gamma controls the scale of the normalized activations, while beta controls their shift.</p>
+<p>Combining the normalization and affine transformation:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><msubsup><mi>y</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>=</mo><msub><mi>γ</mi><mi>i</mi></msub><mfrac><mrow><msubsup><mi>x</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mi>j</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>−</mo><msub><mi>μ</mi><mi>i</mi></msub></mrow><msqrt><mrow><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac><mo>+</mo><msub><mi>β</mi><mi>i</mi></msub></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{
+y_i^{(j)}
+=
+\gamma_i
+\frac{x_i^{(j)}-\mu_i}
+{\sqrt{\sigma_i^2+\epsilon}}
++\beta_i
+}
+</annotation></semantics></math></span>
+<p>This is the complete batch normalization operation.</p>
+<h2 id="worked-example">Worked Example<a class="anchor" href="#worked-example" aria-label="Link"></a></h2>
+<p>Consider a batch containing three training samples, each having three hidden features.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>4</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>2</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>8</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>5</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>8</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>12</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+X=
+\begin{bmatrix}
+1&amp;2&amp;4\\
+3&amp;2&amp;8\\
+5&amp;8&amp;12
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Here:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>m</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>3</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>d</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>3</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+m&amp;=3\\[8pt]
+d&amp;=3
+\end{aligned}
+</annotation></semantics></math></span>
+<h3 id="calculate-the-mean-of-each-feature">Calculate the Mean of Each Feature<a class="anchor" href="#calculate-the-mean-of-each-feature" aria-label="Link"></a></h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>μ</mi><mn>1</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>5</mn></mrow><mn>3</mn></mfrac><mo>=</mo><mn>3</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>μ</mi><mn>2</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>8</mn></mrow><mn>3</mn></mfrac><mo>=</mo><mn>4</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>μ</mi><mn>3</mn></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><mn>4</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>12</mn></mrow><mn>3</mn></mfrac><mo>=</mo><mn>8</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\mu_1&amp;=\frac{1+3+5}{3}=3\\[10pt]
+\mu_2&amp;=\frac{2+2+8}{3}=4\\[10pt]
+\mu_3&amp;=\frac{4+8+12}{3}=8
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The mean vector is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>μ</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>3</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>4</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>8</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\mu=
+\begin{bmatrix}
+3&amp;4&amp;8
+\end{bmatrix}
+</annotation></semantics></math></span>
+<h3 id="calculate-the-variances">Calculate the Variances<a class="anchor" href="#calculate-the-variances" aria-label="Link"></a></h3>
+<p>For the first feature:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msubsup><mi>σ</mi><mn>1</mn><mn>2</mn></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>3</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>3</mn><mo>−</mo><mn>3</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>5</mn><mo>−</mo><mn>3</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mn>3</mn></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>8</mn><mn>3</mn></mfrac></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\sigma_1^2
+&amp;=\frac{(1-3)^2+(3-3)^2+(5-3)^2}{3}\\[10pt]
+&amp;=\frac{8}{3}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>For the second feature:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msubsup><mi>σ</mi><mn>2</mn><mn>2</mn></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mn>2</mn><mo>−</mo><mn>4</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>2</mn><mo>−</mo><mn>4</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>8</mn><mo>−</mo><mn>4</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mn>3</mn></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>8</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\sigma_2^2
+&amp;=\frac{(2-4)^2+(2-4)^2+(8-4)^2}{3}\\[10pt]
+&amp;=8
+\end{aligned}
+</annotation></semantics></math></span>
+<p>For the third feature:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msubsup><mi>σ</mi><mn>3</mn><mn>2</mn></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mn>4</mn><mo>−</mo><mn>8</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>8</mn><mo>−</mo><mn>8</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false">(</mo><mn>12</mn><mo>−</mo><mn>8</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><mn>3</mn></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mn>32</mn><mn>3</mn></mfrac></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\sigma_3^2
+&amp;=\frac{(4-8)^2+(8-8)^2+(12-8)^2}{3}\\[10pt]
+&amp;=\frac{32}{3}
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The variance vector becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>8</mn><mn>3</mn></mfrac></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>8</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mfrac><mn>32</mn><mn>3</mn></mfrac></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\sigma^2=
+\begin{bmatrix}
+\frac{8}{3}&amp;8&amp;\frac{32}{3}
+\end{bmatrix}
+</annotation></semantics></math></span>
+<h3 id="normalize-the-activations">Normalize the Activations<a class="anchor" href="#normalize-the-activations" aria-label="Link"></a></h3>
+<p>Ignoring epsilon for this calculation, the first feature of the first sample becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msubsup><mover accent="true"><mi>x</mi><mo>^</mo></mover><mn>1</mn><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mn>3</mn></mrow><msqrt><mrow><mn>8</mn><mi mathvariant="normal">/</mi><mn>3</mn></mrow></msqrt></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><mo>−</mo><mn>1.2247</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\hat{x}_1^{(1)}
+&amp;=\frac{1-3}{\sqrt{8/3}}\\[8pt]
+&amp;\approx-1.2247
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Repeating the operation for every sample and feature:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>X</mi><mo>^</mo></mover><mo>≈</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center center center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>1.2247</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>0.7071</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>1.2247</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mn>0.7071</mn></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>0</mn></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.2247</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.4142</mn></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="false"><mn>1.2247</mn></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">
+\hat{X}\approx
+\begin{bmatrix}
+-1.2247&amp;-0.7071&amp;-1.2247\\
+0&amp;-0.7071&amp;0\\
+1.2247&amp;1.4142&amp;1.2247
+\end{bmatrix}
+</annotation></semantics></math></span>
+<p>Each column now has approximately zero mean and unit variance.</p>
+<p>Notice that we did not normalize across the rows. The statistics of each training sample independently are not what batch normalization is concerned with.</p>
+<h2 id="why-do-we-need-gamma-and-beta">Why Do We Need Gamma and Beta?<a class="anchor" href="#why-do-we-need-gamma-and-beta" aria-label="Link"></a></h2>
+<p>At first glance, forcing every hidden feature to have zero mean and unit variance seems reasonable.</p>
+<p>However, what if a network actually needs a particular feature to have a nonzero mean or a larger variance to solve the task?</p>
+<p>Standardizing the activations without giving the network any control over their final distribution would unnecessarily restrict the representations it can learn.</p>
+<p>Gamma and beta give the network that flexibility.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>γ</mi><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>+</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">
+y=\gamma\hat{x}+\beta
+</annotation></semantics></math></span>
+<p>Suppose:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>γ</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>1</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>β</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\gamma&amp;=1\\[8pt]
+\beta&amp;=0
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Then:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover></mrow><annotation encoding="application/x-tex">
+y=\hat{x}
+</annotation></semantics></math></span>
+<p>The normalized values remain unchanged.</p>
+<p>If gamma and beta instead take the values:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>γ</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msqrt><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>β</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>μ</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\gamma&amp;=\sqrt{\sigma^2+\epsilon}\\[8pt]
+\beta&amp;=\mu
+\end{aligned}
+</annotation></semantics></math></span>
+<p>We obtain:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>y</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msqrt><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mi>ϵ</mi></mrow></msqrt><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><msqrt><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac><mo>+</mo><mi>μ</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>x</mi><mo>−</mo><mi>μ</mi><mo>+</mo><mi>μ</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>x</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+y
+&amp;=\sqrt{\sigma^2+\epsilon}
+\frac{x-\mu}{\sqrt{\sigma^2+\epsilon}}
++\mu\\[12pt]
+&amp;=x-\mu+\mu\\[8pt]
+&amp;=x
+\end{aligned}
+</annotation></semantics></math></span>
+<p>In theory, the original non-normalized representation can be recovered for a particular set of statistics.</p>
+<p>One qualification is that gamma and beta are learned parameters shared across batches, while the batch statistics can change from one batch to another. They cannot necessarily undo normalization exactly for every possible mini-batch.</p>
+<p>The purpose of this example is to illustrate the flexibility introduced by the affine transformation.</p>
+<h3 id="mean-and-variance-after-scaling">Mean and Variance After Scaling<a class="anchor" href="#mean-and-variance-after-scaling" aria-label="Link"></a></h3>
+<p>Given:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>y</mi><mo>=</mo><mi>γ</mi><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo>+</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">
+y=\gamma\hat{x}+\beta
+</annotation></semantics></math></span>
+<p>The mean becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mi>y</mi><mo stretchy="false">]</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>γ</mi><mi mathvariant="double-struck">E</mi><mo stretchy="false">[</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">]</mo><mo>+</mo><mi>β</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>β</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\mathbb{E}[y]
+&amp;=\gamma\mathbb{E}[\hat{x}]+\beta\\[8pt]
+&amp;=\beta
+\end{aligned}
+</annotation></semantics></math></span>
+<p>And the variance becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>y</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msup><mi>γ</mi><mn>2</mn></msup><mi mathvariant="normal">Var</mi><mo>⁡</mo><mo stretchy="false">(</mo><mover accent="true"><mi>x</mi><mo>^</mo></mover><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>≈</mo><msup><mi>γ</mi><mn>2</mn></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\operatorname{Var}(y)
+&amp;=\gamma^2\operatorname{Var}(\hat{x})\\[8pt]
+&amp;\approx\gamma^2
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The approximation comes from the small epsilon term used in normalization.</p>
+<p>Thus, beta controls the mean of the transformed distribution and the magnitude of gamma controls its standard deviation.</p>
+<h2 id="is-batch-normalization-differentiable">Is Batch Normalization Differentiable?<a class="anchor" href="#is-batch-normalization-differentiable" aria-label="Link"></a></h2>
+<p>We cannot arbitrarily insert transformations into a neural network without considering whether gradients can propagate through them.</p>
+<p>Fortunately, the batch normalization operations involve differentiable calculations:</p>
+<ul>
+<li>Computing a mean.</li>
+<li>Computing a variance.</li>
+<li>Subtraction.</li>
+<li>Division by a positive square root.</li>
+<li>Multiplication and addition.</li>
+</ul>
+<p>Suppose a hidden layer produces:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>H</mi><mo>=</mo><mi>X</mi><mi>W</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">
+H=XW+b
+</annotation></semantics></math></span>
+<p>After normalization and affine transformation:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mover accent="true"><mi>H</mi><mo>^</mo></mover></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi mathvariant="normal">Normalize</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>H</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mi>Y</mi></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mi>γ</mi><mo>⊙</mo><mover accent="true"><mi>H</mi><mo>^</mo></mover><mo>+</mo><mi>β</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\hat{H}&amp;=\operatorname{Normalize}(H)\\[8pt]
+Y&amp;=\gamma\odot\hat{H}+\beta
+\end{aligned}
+</annotation></semantics></math></span>
+<p>Backpropagation can pass through Y, the normalization operation and the original linear transformation.</p>
+<p>The trainable parameters of the preceding layer, along with gamma and beta, can all be updated using the gradient of the final loss.</p>
+<p>The normalization means and variances themselves are computed statistics rather than directly optimized parameters.</p>
+<p>One interesting consequence of batch normalization is that the normalized activation of one sample depends on the other samples in its mini-batch.</p>
+<p>Its gradients therefore also account for those dependencies.</p>
+<h2 id="number-of-trainable-parameters">Number of Trainable Parameters<a class="anchor" href="#number-of-trainable-parameters" aria-label="Link"></a></h2>
+<p>For a hidden layer containing d features, batch normalization introduces:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>γ</mi><mo separator="true">,</mo><mi>β</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mi>d</mi></msup></mrow><annotation encoding="application/x-tex">
+\gamma,\beta\in\mathbb{R}^{d}
+</annotation></semantics></math></span>
+<p>The number of additional trainable parameters is:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><menclose notation="box"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="false"><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>P</mi><mtext>BN</mtext></msub><mo>=</mo><mn>2</mn><mi>d</mi></mrow></mstyle></mstyle></mstyle></menclose></mrow><annotation encoding="application/x-tex">
+\boxed{P_{\text{BN}}=2d}
+</annotation></semantics></math></span>
+<p>For 512 features:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>P</mi><mtext>BN</mtext></msub><mo>=</mo><mn>2</mn><mo>×</mo><mn>512</mn><mo>=</mo><mn>1024</mn></mrow><annotation encoding="application/x-tex">
+P_{\text{BN}}=2\times512=1024
+</annotation></semantics></math></span>
+<p>There may also be stored running means and variances, but these are not trainable parameters.</p>
+<h2 id="why-use-mini-batch-statistics">Why Use Mini-Batch Statistics?<a class="anchor" href="#why-use-mini-batch-statistics" aria-label="Link"></a></h2>
+<p>When standardizing a conventional dataset, we can calculate the mean and variance of each feature using the entire training dataset.</p>
+<p>This is not practical for intermediate neural network activations.</p>
+<p>The activations depend on the current weights of the model. Those weights are constantly changing as training progresses.</p>
+<p>To compute exact activation statistics across the entire training dataset at every optimization step, we would repeatedly have to pass all training samples through the current network.</p>
+<p>Instead, batch normalization estimates these statistics using the samples currently present in the mini-batch.</p>
+<p>This is also where the name <em>batch normalization</em> comes from.</p>
+<h2 id="batch-normalization-during-training-and-inference">Batch Normalization During Training and Inference<a class="anchor" href="#batch-normalization-during-training-and-inference" aria-label="Link"></a></h2>
+<p><em>Additional implementation detail.</em></p>
+<p>During training, batch normalization typically uses the current mini-batch statistics.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>μ</mi><mi mathvariant="script">B</mi></msub><mo separator="true">,</mo><msubsup><mi>σ</mi><mi mathvariant="script">B</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">
+\mu_{\mathcal B},\sigma_{\mathcal B}^2
+</annotation></semantics></math></span>
+<p>It also maintains running estimates of the activation means and variances.</p>
+<p>An exponential moving average can be expressed as:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>μ</mi><mtext>running</mtext></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>←</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false">)</mo><msub><mi>μ</mi><mtext>running</mtext></msub><mo>+</mo><mi>ρ</mi><msub><mi>μ</mi><mi mathvariant="script">B</mi></msub></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msubsup><mi>σ</mi><mtext>running</mtext><mn>2</mn></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>←</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo stretchy="false">)</mo><msubsup><mi>σ</mi><mtext>running</mtext><mn>2</mn></msubsup><mo>+</mo><mi>ρ</mi><msubsup><mi>σ</mi><mi mathvariant="script">B</mi><mn>2</mn></msubsup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\mu_{\text{running}}
+&amp;\leftarrow
+(1-\rho)\mu_{\text{running}}
++\rho\mu_{\mathcal B}
+\\[12pt]
+\sigma_{\text{running}}^2
+&amp;\leftarrow
+(1-\rho)\sigma_{\text{running}}^2
++\rho\sigma_{\mathcal B}^2
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The exact treatment of variance estimators and momentum depends on the implementation.</p>
+<p>During inference, the stored running statistics are normally used rather than statistics from the current inference batch.</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>γ</mi><mi>i</mi></msub><mfrac><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>μ</mi><mrow><mtext>running</mtext><mo separator="true">,</mo><mi>i</mi></mrow></msub></mrow><msqrt><mrow><msubsup><mi>σ</mi><mrow><mtext>running</mtext><mo separator="true">,</mo><mi>i</mi></mrow><mn>2</mn></msubsup><mo>+</mo><mi>ϵ</mi></mrow></msqrt></mfrac><mo>+</mo><msub><mi>β</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+y_i=
+\gamma_i
+\frac{x_i-\mu_{\text{running},i}}
+{\sqrt{\sigma_{\text{running},i}^2+\epsilon}}
++\beta_i
+</annotation></semantics></math></span>
+<p>This ensures that predictions do not unnecessarily depend on which other samples happen to be processed in the same inference batch.</p>
+<h2 id="limitations-of-batch-normalization">Limitations of Batch Normalization<a class="anchor" href="#limitations-of-batch-normalization" aria-label="Link"></a></h2>
+<p>Batch normalization works very well in many architectures, particularly convolutional neural networks.</p>
+<p>However, its dependence on batch statistics introduces some difficulties.</p>
+<h3 id="small-batch-sizes">Small Batch Sizes<a class="anchor" href="#small-batch-sizes" aria-label="Link"></a></h3>
+<p>The mean and variance calculated from a small number of samples may be poor estimates of the actual activation distribution.</p>
+<p>This can introduce considerable variation between training batches.</p>
+<h3 id="batch-size-of-one">Batch Size of One<a class="anchor" href="#batch-size-of-one" aria-label="Link"></a></h3>
+<p>Consider the simple case in which batch normalization calculates statistics across the sample dimension alone, and the batch contains one sample.</p>
+<p>Then:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msub><mi>μ</mi><mi>i</mi></msub></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><msubsup><mi>x</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\mu_i&amp;=x_i^{(1)}\\[8pt]
+\sigma_i^2&amp;=0
+\end{aligned}
+</annotation></semantics></math></span>
+<p>The normalized activation becomes:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="right left" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><msubsup><mover accent="true"><mi>x</mi><mo>^</mo></mover><mi>i</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mfrac><mrow><msubsup><mi>x</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup><mo>−</mo><msubsup><mi>x</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow><msqrt><mi>ϵ</mi></msqrt></mfrac></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow></mrow></mstyle></mtd><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mrow></mrow><mo>=</mo><mn>0</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\hat{x}_i^{(1)}
+&amp;=
+\frac{x_i^{(1)}-x_i^{(1)}}{\sqrt{\epsilon}}\\[8pt]
+&amp;=0
+\end{aligned}
+</annotation></semantics></math></span>
+<p>After scaling and shifting:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>y</mi><mi>i</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup><mo>=</mo><msub><mi>β</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">
+y_i^{(1)}=\beta_i
+</annotation></semantics></math></span>
+<p>The original sample-dependent activation is lost.</p>
+<p>This illustrates why batch normalization across samples alone is unsuitable when there is only one value available per feature for estimating statistics.</p>
+<p>Some variants of batch normalization also aggregate over spatial or temporal dimensions, so a batch size of one is not universally impossible.</p>
+<h3 id="variable-length-sequences">Variable-Length Sequences<a class="anchor" href="#variable-length-sequences" aria-label="Link"></a></h3>
+<p>Unlike ordinary tabular data, Transformer inputs contain sequences of tokens with varying lengths.</p>
+<p>A batch of sentences may contain substantial amounts of padding.</p>
+<p>If normalization statistics are calculated across token positions without accounting for padding, these artificial tokens can distort the statistics.</p>
+<h3 id="dependency-between-samples">Dependency Between Samples<a class="anchor" href="#dependency-between-samples" aria-label="Link"></a></h3>
+<p>A batch-normalized representation can depend on the other samples present in the batch during training.</p>
+<p>For Transformer architectures, it is often more convenient for the normalization of a token representation to be independent of other sequences.</p>
+<p>The lecture also mentions PowerNorm, a modified normalization technique proposed after studying the limitations of ordinary batch normalization in Transformers.</p>
+<p>The original Transformer instead uses a simpler alternative known as layer normalization.</p>
+<h2 id="batch-normalization-and-layer-normalization">Batch Normalization and Layer Normalization<a class="anchor" href="#batch-normalization-and-layer-normalization" aria-label="Link"></a></h2>
+<p>The fundamental difference between the two methods lies in which dimension we use to calculate the mean and variance.</p>
+<p>Consider an activation matrix of shape:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>X</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>m</mi><mo>×</mo><mi>d</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+X\in\mathbb{R}^{m\times d}
+</annotation></semantics></math></span>
+<p>Batch normalization operates across the m training samples for each feature.</p>
+<p>Layer normalization operates across the d features of each individual sample.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Property</th>
+					<th>Batch Normalization</th>
+					<th>Layer Normalization</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Statistics calculated across</td>
+					<td>Batch dimension</td>
+					<td>Feature dimension</td>
+			</tr>
+			<tr>
+					<td>Depends on other samples</td>
+					<td>Yes, during training</td>
+					<td>No</td>
+			</tr>
+			<tr>
+					<td>Suitable for a single sample</td>
+					<td>Inference or other aggregation axes</td>
+					<td>Yes</td>
+			</tr>
+			<tr>
+					<td>Running statistics required</td>
+					<td>Usually</td>
+					<td>No</td>
+			</tr>
+			<tr>
+					<td>Common applications</td>
+					<td>CNNs</td>
+					<td>Transformers</td>
+			</tr>
+	</tbody>
+</table>
+<p>In the context of Transformers, each token&rsquo;s hidden representation has its own feature dimension.</p>
+<p>Layer normalization allows us to normalize that representation without depending on other tokens or examples in the batch.</p>
+<p>We will work through its mathematical formulation in Lecture 10.</p>
+</article>
+ 
+      
+
+      <footer class="book-footer">
+        
+  <div class="flex flex-wrap justify-between">
+
+<div>
+
+</div>
+
+<div>
+
+</div>
+
+</div>
+
+<div class="flex flex-wrap justify-between">
+    <span>
+    
+      <a href="/week-02/03-positional-encoding-methods/" class="flex align-center">
+        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#backward"></use></svg>
+        <span>L7 — Positional Encoding Methods and Limitations</span>
+      </a>
+    
+    </span>
+    <span>
+    
+      <a href="/week-02/05-teacher-forcing/" class="flex align-center">
+        <span>L9 — Teacher Forcing and Masked Attention</span>
+        <svg class="book-icon" aria-hidden="true"><use href="/iconset.min.075abc2f4b2a115c7499b9f31325aecb3d24f471b1e8f41b8a634e4913b10214.svg#forward"></use></svg>
+      </a>
+    
+    </span>
+  </div>
+
+ 
+        
+  
+ 
+        
+        
+  
+ 
+        
+  
+    <script>(function(){document.querySelectorAll("pre:has(code)").forEach(e=>{e.addEventListener("click",e.focus),e.addEventListener("copy",function(t){if(t.preventDefault(),navigator.clipboard){const t=window.getSelection().toString()||e.textContent;navigator.clipboard.writeText(t)}})})})()</script>
+  
+
+      </footer>
+
+      <label for="menu-control" class="hidden book-menu-overlay" aria-hidden="true"></label>
+    </main>
+
+    
+  
+  <aside class="book-toc" aria-label="Table of Contents">
+    <div class="book-toc-content">
+      
+  
+<nav id="TableOfContents">
+  <ul>
+    <li><a href="#how-deep-is-a-transformer">How Deep Is a Transformer?</a></li>
+    <li><a href="#the-vanishing-gradient-problem">The Vanishing Gradient Problem</a></li>
+    <li><a href="#residual-connections">Residual Connections</a></li>
+    <li><a href="#how-residual-connections-help-gradients">How Residual Connections Help Gradients</a></li>
+    <li><a href="#a-numerical-example">A Numerical Example</a></li>
+    <li><a href="#residual-connections-in-transformers">Residual Connections in Transformers</a></li>
+    <li><a href="#why-normalize-activations">Why Normalize Activations?</a></li>
+    <li><a href="#batch-normalization">Batch Normalization</a></li>
+    <li><a href="#the-batch-normalization-equations">The Batch Normalization Equations</a>
+      <ul>
+        <li><a href="#step-1-calculate-the-mean">Step 1: Calculate the Mean</a></li>
+        <li><a href="#step-2-calculate-the-variance">Step 2: Calculate the Variance</a></li>
+        <li><a href="#step-3-standardize-the-activations">Step 3: Standardize the Activations</a></li>
+        <li><a href="#step-4-scale-and-shift">Step 4: Scale and Shift</a></li>
+      </ul>
+    </li>
+    <li><a href="#worked-example">Worked Example</a>
+      <ul>
+        <li><a href="#calculate-the-mean-of-each-feature">Calculate the Mean of Each Feature</a></li>
+        <li><a href="#calculate-the-variances">Calculate the Variances</a></li>
+        <li><a href="#normalize-the-activations">Normalize the Activations</a></li>
+      </ul>
+    </li>
+    <li><a href="#why-do-we-need-gamma-and-beta">Why Do We Need Gamma and Beta?</a>
+      <ul>
+        <li><a href="#mean-and-variance-after-scaling">Mean and Variance After Scaling</a></li>
+      </ul>
+    </li>
+    <li><a href="#is-batch-normalization-differentiable">Is Batch Normalization Differentiable?</a></li>
+    <li><a href="#number-of-trainable-parameters">Number of Trainable Parameters</a></li>
+    <li><a href="#why-use-mini-batch-statistics">Why Use Mini-Batch Statistics?</a></li>
+    <li><a href="#batch-normalization-during-training-and-inference">Batch Normalization During Training and Inference</a></li>
+    <li><a href="#limitations-of-batch-normalization">Limitations of Batch Normalization</a>
+      <ul>
+        <li><a href="#small-batch-sizes">Small Batch Sizes</a></li>
+        <li><a href="#batch-size-of-one">Batch Size of One</a></li>
+        <li><a href="#variable-length-sequences">Variable-Length Sequences</a></li>
+        <li><a href="#dependency-between-samples">Dependency Between Samples</a></li>
+      </ul>
+    </li>
+    <li><a href="#batch-normalization-and-layer-normalization">Batch Normalization and Layer Normalization</a></li>
+  </ul>
+</nav>
+
+
+
+
+
+
+
+    </div>
+  </aside>
+  
+ 
+  </div>
+
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
